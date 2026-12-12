@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SPMB Online SMK Sahid Jakarta — Tahun Pelajaran 2027/2028</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- TOP NAVBAR -->
+  <header class="navbar no-print">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-logo">SS</div>
+        <div>
+          <div class="brand-title">SMK SAHID JAKARTA</div>
+          <div class="brand-sub" id="navSubtitle">SPMB Tahun Pelajaran 2027/2028</div>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <button class="nav-btn active" data-tab="beranda">Beranda & Kuota</button>
+        <button class="nav-btn" data-tab="daftar">Daftar Online</button>
+        <button class="nav-btn" data-tab="cek">Cek Status & Kartu</button>
+        <button class="nav-btn nav-admin" data-tab="admin">Panel Admin</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO BANNER -->
+  <section class="hero no-print">
+    <div class="hero-inner">
+      <span class="hero-badge" id="heroStatus">Memuat status pendaftaran...</span>
+      <h1>Sistem Penerimaan Murid Baru (SPMB) Online</h1>
+      <p id="heroAnnouncement">Menghubungkan ke server database SMK Sahid Jakarta...</p>
+      <div class="hero-meta">
+        <span id="heroWave">Jadwal: -</span>
+        <span id="heroFee">Promo: -</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-wrap">
+    <!-- TAB 1: BERANDA & KUOTA LIVE -->
+    <section id="tab-beranda" class="tab-panel active">
+      <div class="section-head">
+        <h2>Ketersediaan Kuota Kompetensi Keahlian (Real-Time)</h2>
+        <button class="btn btn-outline btn-sm" onclick="loadInitialData()">Refresh Data Server</button>
+      </div>
+      <div id="quotaGrid" class="quota-grid">
+        <div class="skeleton">Memuat data kuota dari Google Sheets...</div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h3>Alur Pendaftaran 5 Tahap</h3>
+          <ol>
+            <li>Isi formulir pendaftaran online secara lengkap (siapkan NISN 10 digit & NIK 16 digit).</li>
+            <li>Simpan atau cetak <b>Kartu Bukti Pendaftaran</b> bernomor unik <code>SPMB27-XXXX</code>.</li>
+            <li>Datang ke Sekretariat SMK Sahid Jakarta membawa berkas fisik untuk verifikasi.</li>
+            <li>Ikuti tes pemetaan minat bakat dan wawancara bersama tim seleksi.</li>
+            <li>Pantau hasil seleksi di menu <b>Cek Status & Kartu</b> dan lakukan daftar ulang.</li>
+          </ol>
+        </div>
+        <div class="info-box">
+          <h3>Persyaratan Berkas Verifikasi</h3>
+          <ul>
+            <li>Fotokopi Akta Kelahiran (2 lembar)</li>
+            <li>Fotokopi Kartu Keluarga / KK (2 lembar)</li>
+            <li>Fotokopi Rapor SMP/MTs Semester 1–5 dilegalisir (1 rangkap)</li>
+            <li>Pas foto berwarna ukuran 3x4 latar belakang merah (3 lembar)</li>
+            <li>SKL / Ijazah SMP (menyusul jika belum terbit) & Sertifikat Prestasi/KIP (jika ada)</li>
+          </ul>
+          <a id="waHelpLink" href="https://wa.me/6281234567890" target="_blank" class="btn btn-wa">Hubungi Panitia via WhatsApp</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FORMULIR PENDAFTARAN -->
+    <section id="tab-daftar" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <h2>Formulir Pendaftaran Calon Murid Baru</h2>
+          <span class="draft-note" id="draftIndicator">Draf otomatis aktif</span>
+        </div>
+        <div id="daftarAlert"></div>
+
+        <form id="spmbForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Nama Lengkap (Sesuai Akta/Ijazah) *</label>
+              <input type="text" id="f_nama" required placeholder="Contoh: Alya Putri Ramadhani">
+            </div>
+            <div class="form-group">
+              <label>NISN (10 Digit Angka) *</label>
+              <input type="text" id="f_nisn" required pattern="[0-9]{10}" maxlength="10" placeholder="0091234567">
+            </div>
+            <div class="form-group">
+              <label>NIK (16 Digit Angka) *</label>
+              <input type="text" id="f_nik" required pattern="[0-9]{16}" maxlength="16" placeholder="3171012345670001">
+            </div>
+            <div class="form-group">
+              <label>Jenis Kelamin *</label>
+              <select id="f_jk" required>
+                <option value="">-- Pilih Jenis Kelamin --</option>
+                <option value="Laki-laki">Laki-laki</option>
+                <option value="Perempuan">Perempuan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tempat Lahir *</label>
+              <input type="text" id="f_tempatLahir" required placeholder="Contoh: Jakarta">
+            </div>
+            <div class="form-group">
+              <label>Tanggal Lahir *</label>
+              <input type="date" id="f_tanggalLahir" required>
+            </div>
+            <div class="form-group">
+              <label>Asal Sekolah (SMP/MTs) *</label>
+              <input type="text" id="f_asalSekolah" required placeholder="Contoh: SMP Negeri 115 Jakarta">
+            </div>
+            <div class="form-group">
+              <label>Jalur Pendaftaran *</label>
+              <select id="f_jalur" required>
+                <option value="Reguler">Jalur Reguler</option>
+                <option value="Prestasi Akademik/Non-Akademik">Jalur Prestasi</option>
+                <option value="Beasiswa Yayasan Sahid">Jalur Beasiswa Yayasan Sahid</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Pilihan Jurusan 1 (Utama) *</label>
+              <select id="f_jurusan1" required></select>
+            </div>
+            <div class="form-group">
+              <label>Pilihan Jurusan 2 (Cadangan) *</label>
+              <select id="f_jurusan2" required></select>
+            </div>
+            <div class="form-group">
+              <label>Nama Orang Tua / Wali *</label>
+              <input type="text" id="f_namaOrtu" required placeholder="Nama Ayah / Ibu / Wali">
+            </div>
+            <div class="form-group">
+              <label>Nomor WhatsApp Aktif *</label>
+              <input type="tel" id="f_noWa" required placeholder="081234567890">
+            </div>
+            <div class="form-group full">
+              <label>Alamat Lengkap Domisili *</label>
+              <textarea id="f_alamat" rows="2" required placeholder="Nama Jalan, RT/RW, Kelurahan, Kecamatan, Kota"></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline" onclick="clearFormDraft()">Reset Form</button>
+            <button type="submit" class="btn btn-primary" id="btnSubmitDaftar">Kirim Pendaftaran ke Server</button>
+          </div>
+        </form>
+
+        <div id="hasilPendaftaran"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CEK STATUS & CETAK KARTU -->
+    <section id="tab-cek" class="tab-panel">
+      <div class="card">
+        <h2 class="no-print">Cek Status Verifikasi & Cetak Kartu Bukti</h2>
+        <p class="muted no-print">Masukkan <b>Nomor Pendaftaran</b> (contoh: <code>SPMB27-0001</code>) atau <b>NISN</b> 10 digit Anda.</p>
+        <div class="search-bar no-print">
+          <input type="text" id="inputCek" placeholder="Masukkan Nomor Pendaftaran atau NISN...">
+          <button class="btn btn-primary" id="btnCekStatus" onclick="cekStatus()">Cari Data</button>
+        </div>
+        <div id="hasilCekStatus"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PANEL ADMIN PANITIA -->
+    <section id="tab-admin" class="tab-panel">
+      <!-- LOGIN BOX -->
+      <div id="adminLoginBox" class="card login-card">
+        <h2>Login Administrator Panitia SPMB</h2>
+        <p class="muted">Autentikasi diverifikasi langsung ke server database Google Sheets.</p>
+        <div id="adminLoginAlert"></div>
+        <form id="adminLoginForm">
+          <div class="form-group">
+            <label>Username Admin</label>
+            <input type="text" id="adm_user" required placeholder="Masukkan username">
+          </div>
+          <div class="form-group">
+            <label>Password Admin</label>
+            <input type="password" id="adm_pass" required placeholder="Masukkan password">
+          </div>
+          <button type="submit" class="btn btn-primary full-btn" id="btnAdminLogin">Masuk Dashboard Admin</button>
+        </form>
+      </div>
+
+      <!-- ADMIN DASHBOARD -->
+      <div id="adminDashboard" style="display:none;">
+        <div class="admin-topbar">
+          <div>
+            <h2>Dashboard Panitia SPMB SMK Sahid Jakarta</h2>
+            <span class="muted">Sinkronisasi langsung dengan Google Sheets</span>
+          </div>
+          <div class="admin-top-actions">
+            <button class="btn btn-outline btn-sm" onclick="refreshAdminData()">Sinkronkan Ulang</button>
+            <button class="btn btn-gold btn-sm" onclick="exportCSV()">Download Excel (.CSV)</button>
+            <button class="btn btn-danger btn-sm" onclick="adminLogout()">Keluar</button>
+          </div>
+        </div>
+
+        <!-- STATISTIK ADMIN -->
+        <div class="stats-row" id="adminStats"></div>
+
+        <!-- SUB-TAB ADMIN -->
+        <div class="sub-tabs">
+          <button class="sub-btn active" onclick="switchAdminSub('pendaftar', this)">Data & Verifikasi Pendaftar</button>
+          <button class="sub-btn" onclick="switchAdminSub('pengaturan', this)">Pengaturan Jadwal, Kuota & Akun</button>
+        </div>
+
+        <!-- SUB-TAB 1: TABEL PENDAFTAR -->
+        <div id="adm-sub-pendaftar" class="card">
+          <div class="filter-row">
+            <input type="text" id="filterSearch" placeholder="Cari nama, NISN, atau No. Pendaftaran..." oninput="renderAdminTable()">
+            <select id="filterJurusan" onchange="renderAdminTable()">
+              <option value="">Semua Jurusan</option>
+            </select>
+            <select id="filterStatus" onchange="renderAdminTable()">
+              <option value="">Semua Status</option>
+              <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+              <option value="Berkas Lengkap">Berkas Lengkap</option>
+              <option value="Jadwal Wawancara">Jadwal Wawancara</option>
+              <option value="Diterima">Diterima</option>
+              <option value="Perlu Perbaikan">Perlu Perbaikan</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>No. Daftar</th>
+                  <th>Nama & NISN</th>
+                  <th>Asal Sekolah</th>
+                  <th>Jurusan 1</th>
+                  <th>No. WA</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 2: PENGATURAN DINAMIS -->
+        <div id="adm-sub-pengaturan" class="card" style="display:none;">
+          <h3>Edit Informasi Website & Jadwal SPMB</h3>
+          <form id="adminSettingsForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Tahun Pelajaran</label>
+                <input type="text" id="set_tahun">
+              </div>
+              <div class="form-group">
+                <label>Status Pendaftaran</label>
+                <select id="set_status">
+                  <option value="DIBUKA">DIBUKA</option>
+                  <option value="DITUTUP">DITUTUP</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Gelombang Aktif</label>
+                <input type="text" id="set_gelombang">
+              </div>
+              <div class="form-group">
+                <label>Info Biaya / Promo</label>
+                <input type="text" id="set_biaya">
+              </div>
+              <div class="form-group">
+                <label>Nomor WhatsApp Panitia (Awali 62)</label>
+                <input type="text" id="set_wa">
+              </div>
+              <div class="form-group">
+                <label>Ganti Password Admin (Kosongkan jika tetap)</label>
+                <input type="password" id="set_newpass" placeholder="Password baru...">
+              </div>
+              <div class="form-group full">
+                <label>Teks Pengumuman Utama</label>
+                <textarea id="set_pengumuman" rows="2"></textarea>
+              </div>
+            </div>
+
+            <h3 style="margin-top:20px;">Atur Kuota Kursi per Jurusan</h3>
+            <div id="adminKuotaInputs" class="form-grid"></div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="btnSaveSettings">Simpan Semua Pengaturan ke Google Sheets</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL VERIFIKASI PENDAFTAR -->
+  <div id="verifyModal" class="modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Verifikasi Berkas & Status Seleksi</h3>
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <div id="modalDetailInfo" class="modal-detail"></div>
+      <form id="verifyForm">
+        <input type="hidden" id="ver_noPendaftaran">
+        <div class="form-group">
+          <label>Checklist Kelengkapan Dokumen Fisik:</label>
+          <div class="check-grid">
+            <label><input type="checkbox" name="berkas" value="Akta Kelahiran"> Akta Kelahiran</label>
+            <label><input type="checkbox" name="berkas" value="Kartu Keluarga"> Kartu Keluarga (KK)</label>
+            <label><input type="checkbox" name="berkas" value="Rapor Sem 1-5"> Rapor Sem 1–5</label>
+            <label><input type="checkbox" name="berkas" value="Pas Foto 3x4"> Pas Foto 3x4</label>
+            <label><input type="checkbox" name="berkas" value="SKL / Ijazah"> SKL / Ijazah</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Status Seleksi</label>
+          <select id="ver_status">
+            <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+            <option value="Berkas Lengkap">Berkas Lengkap</option>
+            <option value="Jadwal Wawancara">Jadwal Wawancara</option>
+            <option value="Diterima">Diterima</option>
+            <option value="Perlu Perbaikan">Perlu Perbaikan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Catatan Panitia (Tampil di Kartu Siswa)</label>
+          <textarea id="ver_catatan" rows="3"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-danger" onclick="deleteCurrentPendaftar()">Hapus Data</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveVerify">Simpan Verifikasi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
