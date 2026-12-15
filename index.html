@@ -1,552 +1,611 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPMB • SMK Sahid Jakarta — Tahun Pelajaran 2027/2028</title>
+  <title>SPMB Online SMK Sahid Jakarta | Tahun Pelajaran 2027/2028</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans & Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'sans-serif'],
-          },
           colors: {
             sahid: {
-              bg: '#082b61',
-              nav: '#061d45',
-              gold: '#ffda76',
-              goldBtn: '#f5ca65',
-              goldFooter: '#f3ca68',
-              goldDone: '#d9b45a',
+              navy: '#082b61',
+              dark: '#061d45',
+              gold: '#f5ca65',
+              goldLight: '#ffda76',
               panel: '#f3f7ff',
-              border: '#b5d5ff',
-              active: '#0758a5',
-              gradStart: '#06366f',
-              gradEnd: '#3679bd',
-              navyText: '#102750',
-              footerText: '#092b55'
+              border: '#b5d5ff'
             }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif']
           }
         }
       }
-    }
+    };
   </script>
 
   <style>
-    body {
-      background-color: #082b61;
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
       font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
     }
-    .font-display {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     }
-    .step-header-grad {
-      background: linear-gradient(135deg, #06366f 0%, #1d589c 55%, #3679bd 100%);
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
     }
-    .poster-bg {
-      background: radial-gradient(circle at 15% 15%, #164b9c 0%, #0a2e68 48%, #05193d 100%);
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
     }
-    .custom-scrollbar::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-track {
-      background: rgba(6, 29, 69, 0.08);
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
       border-radius: 9999px;
     }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: rgba(7, 88, 165, 0.35);
-      border-radius: 9999px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: rgba(7, 88, 165, 0.6);
+    ::-webkit-scrollbar-thumb:hover {
+      background: #082b61;
     }
 
-    @keyframes fadeInSlide {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    .animate-step {
-      animation: fadeInSlide 0.25s ease-out forwards;
-    }
-
-    /* Cetak Khusus Kartu Bukti Pendaftaran */
+    /* Aturan Cetak (Print) Khusus Kartu Bukti Pendaftaran */
     @media print {
-      body {
+      body * {
+        visibility: hidden !important;
+      }
+      #printable-card, #printable-card * {
+        visibility: visible !important;
+      }
+      #printable-card {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 16px !important;
+        box-shadow: none !important;
+        border: 2px solid #082b61 !important;
         background: #ffffff !important;
-        color: #000000 !important;
       }
       .no-print {
         display: none !important;
       }
-      #printAreaContainer {
-        display: block !important;
-        position: static !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        box-shadow: none !important;
-        border: none !important;
-      }
-      #registrationCardPrintable {
-        border: 2px solid #061d45 !important;
-        box-shadow: none !important;
-        page-break-inside: avoid;
-      }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col text-slate-800 antialiased selection:bg-[#ffda76] selection:text-[#061d45]">
+<body class="min-h-screen flex flex-col antialiased selection:bg-sahid-gold selection:text-sahid-dark">
 
-  <!-- ==================== BANNER MODE ADMIN AKTIF (MUNCUL SAAT ADMIN LOGIN) ==================== -->
-  <div id="adminTopBanner" class="no-print hidden bg-gradient-to-r from-[#f5ca65] via-[#ffda76] to-[#f5ca65] text-[#061d45] border-b border-[#c9962b] px-4 py-2 text-xs font-bold">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-        <span><i class="fa-solid fa-shield-halved mr-1"></i> Mode Admin Aktif • Terhubung ke Google Sheets</span>
-        <span class="hidden sm:inline text-[#061d45]/75 font-medium">| Data pendaftar dan kuota tersinkronisasi langsung dengan server.</span>
+  <!-- TOAST NOTIFICATION CONTAINER (Pengganti alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- CONFIRMATION MODAL (Pengganti window.confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-[95] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-sahid-border">
+      <div class="flex items-center gap-3 text-sahid-navy mb-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-bold">Konfirmasi Tindakan</h3>
       </div>
-      <div class="flex items-center gap-2">
-        <button type="button" id="bannerToggleAdminViewBtn" onclick="toggleAdminAndPublicView()" class="px-3 py-1 rounded-lg bg-[#061d45] text-[#ffda76] hover:bg-[#082b61] transition">
-          <i class="fa-solid fa-eye mr-1"></i> Lihat Halaman Publik
-        </button>
-        <button type="button" onclick="adminLogout()" class="px-3 py-1 rounded-lg bg-red-700 text-white hover:bg-red-800 transition">
-          <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout Admin
-        </button>
+      <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed mb-6">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">Batal</button>
+        <button id="confirm-ok-btn" type="button" class="px-4 py-2.5 rounded-xl bg-sahid-navy text-white text-sm font-semibold hover:bg-sahid-dark transition">Ya, Lanjutkan</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== NAVBAR ATAS ==================== -->
-  <header class="no-print sticky top-0 z-40 bg-[#061d45] border-b border-white/10 shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 sm:h-20">
-        <!-- Brand / Logo -->
-        <button type="button" onclick="switchMainView('form')" class="flex items-center gap-3 text-left group focus:outline-none">
-          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[#ffda76] to-[#d9a738] p-0.5 shadow-md flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-            <div class="w-full h-full bg-[#061d45] rounded-[10px] flex items-center justify-center">
-              <svg class="w-6 h-6 text-[#ffda76]" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M20 3L34 9V20C34 28.5 28 34.8 20 37C12 34.8 6 28.5 6 20V9L20 3Z" stroke="currentColor" stroke-width="2.4" fill="rgba(255,218,118,0.12)"/>
-                <path d="M20 9L23.5 16L31 17L25.5 22.2L26.8 29.5L20 26L13.2 29.5L14.5 22.2L9 17L16.5 16L20 9Z" fill="currentColor"/>
-              </svg>
-            </div>
-          </div>
-          <div>
-            <div class="font-display font-extrabold text-sm sm:text-base md:text-lg tracking-wide text-[#ffda76] leading-tight">
-              SPMB • SMK SAHID JAKARTA
-            </div>
-            <div id="navSubtitle" class="text-[11px] sm:text-xs text-blue-200/85 font-medium">
-              Sistem Penerimaan Murid Baru TP 2027/2028
-            </div>
-          </div>
-        </button>
-
-        <!-- Menu Desktop -->
-        <nav class="hidden xl:flex items-center gap-1">
-          <button type="button" onclick="switchMainView('form')" class="px-3 py-2 rounded-xl text-sm font-semibold text-[#ffda76] bg-white/10 transition">
-            Beranda
-          </button>
-          <button type="button" onclick="openModal('modalInfo')" class="px-3 py-2 rounded-xl text-sm font-medium text-blue-100 hover:text-[#ffda76] hover:bg-white/5 transition">
-            Informasi SPMB
-          </button>
-          <button type="button" onclick="openModal('modalAlur')" class="px-3 py-2 rounded-xl text-sm font-medium text-blue-100 hover:text-[#ffda76] hover:bg-white/5 transition">
-            Alur Pendaftaran
-          </button>
-          <button type="button" onclick="openModal('modalSyarat')" class="px-3 py-2 rounded-xl text-sm font-medium text-blue-100 hover:text-[#ffda76] hover:bg-white/5 transition">
-            Persyaratan
-          </button>
-          <button type="button" onclick="openModal('modalFaq')" class="px-3 py-2 rounded-xl text-sm font-medium text-blue-100 hover:text-[#ffda76] hover:bg-white/5 transition">
-            FAQ
-          </button>
-        </nav>
-
-        <!-- Tombol Cek Status / Login Pendaftar, Login Admin & Hamburger Mobile -->
-        <div class="flex items-center gap-2">
-          <button type="button" id="headerAccountBtn" onclick="handleHeaderAuthClick()" class="px-3 sm:px-4 py-2 rounded-xl bg-[#f5ca65] hover:bg-[#ffda76] active:scale-[0.98] text-[#102750] font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
-            <i class="fa-solid fa-user-check"></i>
-            <span id="headerAccountBtnText">Cek Status & Kartu</span>
-          </button>
-
-          <button type="button" id="headerAdminBtn" onclick="handleHeaderAdminClick()" class="px-3 sm:px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-[#ffda76]/40 text-[#ffda76] font-bold text-xs sm:text-sm transition flex items-center gap-2">
-            <i class="fa-solid fa-shield-halved"></i>
-            <span id="headerAdminBtnText" class="hidden sm:inline">Login Admin</span>
-          </button>
-
-          <button type="button" onclick="toggleMobileMenu()" aria-label="Buka Menu" class="xl:hidden p-2.5 rounded-xl bg-white/10 text-[#ffda76] hover:bg-white/20 transition">
-            <i id="mobileMenuIcon" class="fa-solid fa-bars text-lg"></i>
-          </button>
+  <!-- TOP HEADER & NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-sahid-dark text-white shadow-lg border-b border-white/10">
+    <!-- Top Info Strip -->
+    <div class="bg-sahid-navy/90 border-b border-white/10 text-xs py-1.5 px-4 hidden md:block">
+      <div class="max-w-7xl mx-auto flex justify-between items-center text-blue-100">
+        <div class="flex items-center gap-4">
+          <span><i class="fa-solid fa-location-dot text-sahid-gold mr-1.5"></i>Jl. Jenderal Sudirman Kav. 86, Jakarta Pusat</span>
+          <span><i class="fa-solid fa-building-columns text-sahid-gold mr-1.5"></i>Yayasan Sahid Jaya</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <span id="header-status-pill" class="inline-flex items-center gap-1.5 font-semibold text-sahid-goldLight">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Pendaftaran TP 2027/2028 Dibuka
+          </span>
+          <a id="header-wa-link" href="#" target="_blank" class="hover:text-sahid-gold transition">
+            <i class="fa-brands fa-whatsapp mr-1"></i>Layanan Panitia
+          </a>
         </div>
       </div>
     </div>
 
-    <!-- Menu Navigasi Mobile -->
-    <div id="mobileMenuDropdown" class="hidden xl:hidden bg-[#051738] border-t border-white/10 px-4 pt-2 pb-4 space-y-1.5">
-      <button type="button" onclick="switchMainView('form'); toggleMobileMenu(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#ffda76] bg-white/10 flex items-center gap-2.5">
-        <i class="fa-solid fa-house w-4"></i> Beranda
-      </button>
-      <button type="button" onclick="openModal('modalInfo'); toggleMobileMenu(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-blue-100 hover:bg-white/5 flex items-center gap-2.5">
-        <i class="fa-solid fa-circle-info w-4 text-[#ffda76]"></i> Informasi SPMB
-      </button>
-      <button type="button" onclick="openModal('modalAlur'); toggleMobileMenu(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-blue-100 hover:bg-white/5 flex items-center gap-2.5">
-        <i class="fa-solid fa-route w-4 text-[#ffda76]"></i> Alur Pendaftaran
-      </button>
-      <button type="button" onclick="openModal('modalSyarat'); toggleMobileMenu(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-blue-100 hover:bg-white/5 flex items-center gap-2.5">
-        <i class="fa-solid fa-file-shield w-4 text-[#ffda76]"></i> Persyaratan
-      </button>
-      <button type="button" onclick="openModal('modalFaq'); toggleMobileMenu(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-blue-100 hover:bg-white/5 flex items-center gap-2.5">
-        <i class="fa-solid fa-circle-question w-4 text-[#ffda76]"></i> FAQ
-      </button>
-      <button type="button" onclick="handleHeaderAdminClick(); toggleMobileMenu(false);" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-[#ffda76] bg-[#ffda76]/10 border border-[#ffda76]/30 flex items-center gap-2.5">
-        <i class="fa-solid fa-shield-halved w-4"></i> Panel Login / Dashboard Admin
-      </button>
-    </div>
+    <!-- Main Navbar -->
+    <nav class="w-full px-4 sm:px-8 lg:px-12">
+      <div class="flex items-center justify-between h-16 lg:h-20">
+        <!-- Brand Logo -->
+        <button type="button" onclick="navigateTo('beranda')" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sahid-gold to-sahid-goldLight text-sahid-dark flex items-center justify-center font-display font-extrabold text-xl shadow-md group-hover:scale-105 transition">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+          <div>
+            <div class="font-display font-extrabold text-base sm:text-lg tracking-tight leading-tight text-white">
+              SMK SAHID JAKARTA
+            </div>
+            <div id="nav-sub-brand" class="text-[11px] sm:text-xs text-sahid-gold font-medium tracking-wide">
+              SPMB TP 2027/2028
+            </div>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Links -->
+        <div class="hidden lg:flex items-center gap-1">
+          <button type="button" data-nav="beranda" onclick="navigateTo('beranda')" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium transition">Beranda</button>
+          <button type="button" data-nav="informasi" onclick="navigateTo('informasi')" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium transition">Informasi & Jadwal</button>
+          <button type="button" data-nav="jurusan" onclick="navigateTo('jurusan')" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium transition">Program Keahlian</button>
+          <button type="button" data-nav="daftar" onclick="navigateTo('daftar')" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium transition">Daftar Online</button>
+          <button type="button" data-nav="cek-status" onclick="navigateTo('cek-status')" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium transition">Cek Status Pendaftar</button>
+        </div>
+
+        <!-- Admin & Mobile Menu Controls -->
+        <div class="flex items-center gap-2">
+          <button id="btn-admin-nav" type="button" onclick="handleAdminNavClick()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sahid-gold text-sahid-dark hover:bg-sahid-goldLight transition shadow-sm">
+            <i class="fa-solid fa-user-shield"></i>
+            <span id="btn-admin-nav-text">Login Admin</span>
+          </button>
+
+          <button id="mobile-menu-btn" type="button" onclick="toggleMobileMenu()" aria-label="Buka Menu" class="lg:hidden p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-2 border-t border-white/10 space-y-1">
+        <button type="button" data-nav="beranda" onclick="navigateTo('beranda'); toggleMobileMenu(false)" class="nav-link-mobile w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium block">Beranda</button>
+        <button type="button" data-nav="informasi" onclick="navigateTo('informasi'); toggleMobileMenu(false)" class="nav-link-mobile w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium block">Informasi & Jadwal</button>
+        <button type="button" data-nav="jurusan" onclick="navigateTo('jurusan'); toggleMobileMenu(false)" class="nav-link-mobile w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium block">Program Keahlian</button>
+        <button type="button" data-nav="daftar" onclick="navigateTo('daftar'); toggleMobileMenu(false)" class="nav-link-mobile w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium block">Daftar Online</button>
+        <button type="button" data-nav="cek-status" onclick="navigateTo('cek-status'); toggleMobileMenu(false)" class="nav-link-mobile w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium block">Cek Status Pendaftar</button>
+      </div>
+    </nav>
   </header>
 
-  <!-- ==================== NOTIFIKASI TOAST ==================== -->
-  <div id="toastContainer" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1">
 
-  <!-- ==================== KONTEN UTAMA ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10">
+    <!-- =========================================================
+         VIEW 1: BERANDA (HOME)
+    ========================================================= -->
+    <section id="view-beranda" class="view-section">
+      <!-- Hero Banner -->
+      <div class="relative w-full bg-gradient-to-br from-sahid-dark via-sahid-navy to-[#103d85] text-white overflow-hidden">
+        <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#f5ca65 1px, transparent 1px); background-size: 24px 24px;"></div>
+        <div class="w-full px-4 sm:px-8 lg:px-12 py-12 lg:py-20 relative z-10">
+          <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-7 space-y-6">
+              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sahid-gold text-sahid-dark font-display font-extrabold text-xs tracking-wider uppercase shadow">
+                <i class="fa-solid fa-star"></i>
+                <span id="hero-badge-text">SPMB TAHUN PELAJARAN 2027/2028</span>
+              </div>
 
-    <!-- ==================== VIEW 1: BERANDA PUBLIK (44% POSTER & 56% FORMULIR 5 TAHAP) ==================== -->
-    <div id="viewRegistrationHome" class="flex flex-col lg:flex-row gap-6 lg:gap-7 items-stretch">
+              <h1 id="hero-title" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">
+                Wujudkan Karier Profesional di Industri Pariwisata, Kuliner & Ekonomi Kreatif
+              </h1>
 
-      <!-- KOLOM KIRI (44%): POSTER PROMOSI DIGITAL DINAMIS -->
-      <aside class="no-print w-full lg:w-[44%] flex flex-col">
-        <div class="poster-bg rounded-[24px] border border-[#3d73c4]/50 shadow-2xl p-6 sm:p-7 text-white relative overflow-hidden flex-1 flex flex-col justify-between">
-          <!-- Dekorasi Cahaya -->
-          <div class="absolute -top-20 -right-20 w-60 h-60 rounded-full bg-[#ffda76]/15 blur-2xl pointer-events-none"></div>
-          <div class="absolute -bottom-24 -left-20 w-64 h-64 rounded-full bg-[#3679bd]/25 blur-2xl pointer-events-none"></div>
-          <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#d9b45a] via-[#ffda76] to-[#d9b45a]"></div>
+              <p id="hero-subtitle" class="text-blue-100 text-base sm:text-lg leading-relaxed max-w-2xl">
+                Bergabunglah bersama SMK Sahid Jakarta. Sekolah menengah kejuruan unggulan di bawah naungan Yayasan Sahid Jaya dengan kurikulum berbasis industri perhotelan, boga, wisata, dan desain kreatif.
+              </p>
 
-          <div class="relative z-10 space-y-5">
-            <!-- Header Poster -->
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-3.5">
-                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-b from-[#ffda76] to-[#c9962b] p-0.5 shadow-lg shrink-0">
-                  <div class="w-full h-full rounded-[14px] bg-[#061d45] flex items-center justify-center">
-                    <svg class="w-10 h-10 text-[#ffda76]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M32 5L54 14V31C54 44.5 44.5 54.5 32 59C19.5 54.5 10 44.5 10 31V14L32 5Z" stroke="currentColor" stroke-width="3" fill="rgba(255,218,118,0.1)"/>
-                      <path d="M32 11L48 18.5V30.5C48 40.5 41 48.2 32 52C23 48.2 16 40.5 16 30.5V18.5L32 11Z" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 2"/>
-                      <path d="M32 17L35.8 25.2L44.8 26.3L38.2 32.5L39.9 41.4L32 37L24.1 41.4L25.8 32.5L19.2 26.3L28.2 25.2L32 17Z" fill="currentColor"/>
-                    </svg>
+              <!-- Keunggulan Grid Singkat -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div class="flex items-start gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-3">
+                  <i class="fa-solid fa-hotel text-sahid-gold mt-1"></i>
+                  <span class="text-xs sm:text-sm text-blue-50">Terintegrasi jaringan <strong>Sahid Hotels & Resorts</strong></span>
+                </div>
+                <div class="flex items-start gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-3">
+                  <i class="fa-solid fa-kitchen-set text-sahid-gold mt-1"></i>
+                  <span class="text-xs sm:text-sm text-blue-50"><strong>70% Praktik Industri</strong> & Lab Berstandar Bintang</span>
+                </div>
+                <div class="flex items-start gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-3">
+                  <i class="fa-solid fa-certificate text-sahid-gold mt-1"></i>
+                  <span class="text-xs sm:text-sm text-blue-50">Sertifikasi Kompetensi Resmi <strong>BNSP</strong></span>
+                </div>
+                <div class="flex items-start gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-3">
+                  <i class="fa-solid fa-briefcase text-sahid-gold mt-1"></i>
+                  <span class="text-xs sm:text-sm text-blue-50">Penyaluran Kerja <strong>BKK</strong> & Jalur Universitas Sahid</span>
+                </div>
+              </div>
+
+              <!-- CTA Buttons -->
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button type="button" onclick="navigateTo('daftar')" class="px-6 py-3.5 rounded-xl bg-sahid-gold hover:bg-sahid-goldLight text-sahid-dark font-display font-extrabold text-sm sm:text-base shadow-lg hover:shadow-xl transition flex items-center gap-2">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                  <span>Daftar Sekarang</span>
+                </button>
+                <button type="button" onclick="navigateTo('cek-status')" class="px-6 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-display font-bold text-sm sm:text-base transition flex items-center gap-2">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <span>Cek Status Kelulusan</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Panel: Live Quota Summary Card -->
+            <div class="lg:col-span-5">
+              <div class="bg-white text-slate-900 rounded-2xl p-6 shadow-2xl border-2 border-sahid-gold/60">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                  <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sahid-navy">Informasi Real-Time</span>
+                    <h2 class="text-lg font-extrabold text-sahid-dark">Kuota Kursi & Pendaftar</h2>
+                  </div>
+                  <div class="w-10 h-10 rounded-xl bg-sahid-panel text-sahid-navy flex items-center justify-center font-bold">
+                    <i class="fa-solid fa-chart-pie"></i>
                   </div>
                 </div>
-                <div>
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#ffda76]/20 text-[#ffda76] border border-[#ffda76]/40">
-                    <i class="fa-solid fa-award"></i> Terakreditasi A • Yayasan Sahid Jaya
+
+                <div id="home-quota-list" class="space-y-3.5">
+                  <!-- Diisi oleh JS -->
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                  <span id="home-active-wave-badge" class="font-semibold text-sahid-navy bg-sahid-panel px-2.5 py-1 rounded-lg border border-sahid-border">
+                    Gelombang 1 Aktif
                   </span>
-                  <h1 class="font-display font-extrabold text-xl sm:text-2xl text-white mt-1 tracking-tight leading-snug">
-                    SMK SAHID JAKARTA
-                  </h1>
-                  <p class="text-xs text-blue-200 font-medium">Terintegrasi Jaringan Hotel Sahid & Industri Kreatif</p>
+                  <button type="button" onclick="navigateTo('informasi')" class="text-sahid-navy font-bold hover:underline">
+                    Lihat Jadwal &rarr;
+                  </button>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
 
-            <!-- Banner Status & Pengumuman Dinamis dari Google Sheets -->
-            <div class="rounded-2xl bg-[#051738]/80 border border-white/15 p-4 backdrop-blur-sm">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span id="heroStatus" class="text-xs font-bold uppercase tracking-widest text-[#ffda76]">
-                  SPMB TP 2027/2028 • STATUS: DIBUKA
-                </span>
-                <span id="posterYearBadge" class="px-2.5 py-0.5 rounded-lg bg-[#f5ca65] text-[#102750] font-extrabold text-xs">
-                  TP 2027/2028
-                </span>
+      <!-- Ringkasan 4 Program Keahlian -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-sahid-navy bg-sahid-panel border border-sahid-border px-3 py-1 rounded-full">Kompetensi Keahlian</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-sahid-dark mt-2">Program Keahlian Unggulan</h2>
+          </div>
+          <button type="button" onclick="navigateTo('jurusan')" class="text-sm font-bold text-sahid-navy hover:text-sahid-dark flex items-center gap-1.5 self-start md:self-auto">
+            <span>Detail Fasilitas & Prospek Karier</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <div id="home-majors-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Diisi oleh JS -->
+        </div>
+      </div>
+
+      <!-- Banner Ajakan Bawah -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        <div class="bg-sahid-panel border border-sahid-border rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row items-center justify-between gap-6">
+          <div class="space-y-2 text-center lg:text-left">
+            <h3 class="text-xl sm:text-2xl font-extrabold text-sahid-dark">Siap Bergabung Menjadi Bagian dari Keluarga Besar SMK Sahid Jakarta?</h3>
+            <p class="text-sm sm:text-base text-slate-600">Manfaatkan promo Gelombang 1 (Early Bird): Gratis biaya formulir dan potongan Dana Pengembangan hingga 50%.</p>
+          </div>
+          <div class="flex flex-wrap justify-center gap-3 shrink-0">
+            <button type="button" onclick="navigateTo('daftar')" class="px-6 py-3 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white font-bold text-sm transition shadow">
+              Mulai Pendaftaran Online
+            </button>
+            <a id="home-wa-cta" href="#" target="_blank" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow flex items-center gap-2">
+              <i class="fa-brands fa-whatsapp text-lg"></i>
+              <span>Tanya Panitia SPMB</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: INFORMASI & JADWAL
+    ========================================================= -->
+    <section id="view-informasi" class="view-section hidden py-10 sm:py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <!-- Header -->
+        <div class="bg-sahid-navy text-white rounded-2xl p-6 sm:p-10 border-b-4 border-sahid-gold">
+          <span class="inline-block px-3 py-1 rounded-full bg-sahid-gold text-sahid-dark text-xs font-extrabold uppercase mb-3">Panduan Resmi</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold">Informasi Jadwal, Jalur & Alur Pendaftaran</h1>
+          <p class="text-blue-100 text-sm sm:text-base mt-2 max-w-3xl">Pelajari jadwal gelombang penerimaan, pilihan jalur masuk, alur seleksi, dan kelengkapan dokumen fisik untuk Tahun Pelajaran <span class="js-tahun-pelajaran font-bold text-sahid-goldLight">2027/2028</span>.</p>
+        </div>
+
+        <!-- Jadwal Gelombang -->
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-sahid-dark mb-5 flex items-center gap-2.5">
+            <i class="fa-solid fa-calendar-days text-sahid-navy"></i>
+            <span>Jadwal Gelombang Pendaftaran</span>
+          </h2>
+          <div id="info-waves-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Diisi oleh JS -->
+          </div>
+        </div>
+
+        <!-- Jalur Pendaftaran -->
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-sahid-dark mb-5 flex items-center gap-2.5">
+            <i class="fa-solid fa-route text-sahid-navy"></i>
+            <span>Pilihan Jalur Pendaftaran</span>
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+              <div class="w-11 h-11 rounded-xl bg-sahid-panel text-sahid-navy flex items-center justify-center font-bold text-lg mb-4">
+                <i class="fa-solid fa-user-check"></i>
               </div>
-              <h2 class="font-display font-bold text-lg sm:text-xl text-white leading-snug">
-                Mencetak Generasi Vokasi Unggul Berdaya Saing Global di Bidang Hospitality & Creative Media.
-              </h2>
-              <p id="heroAnnouncement" class="text-xs sm:text-sm text-blue-100/90 mt-2 leading-relaxed">
-                Memuat pengumuman dan jadwal resmi dari server Google Sheets...
-              </p>
-              <div class="mt-3 pt-2.5 border-t border-white/10 flex flex-wrap gap-2 text-[11px]">
-                <span id="heroWave" class="px-2.5 py-1 rounded-lg bg-white/10 text-[#ffda76] font-semibold">
-                  Jadwal: -
-                </span>
-                <span id="heroFee" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-semibold">
-                  Info: -
-                </span>
-              </div>
+              <h3 class="text-lg font-extrabold text-sahid-dark mb-2">1. Jalur Reguler</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">Terbuka bagi seluruh lulusan SMP/MTs sederajat dari sekolah negeri maupun swasta melalui seleksi administrasi, pemetaan minat bakat, dan wawancara.</p>
             </div>
-
-            <!-- Daftar Program Keahlian & Sisa Kuota Real-Time dari Google Sheets -->
-            <div>
-              <div class="flex items-center justify-between mb-2.5">
-                <h3 id="posterMajorsHeader" class="text-xs font-extrabold uppercase tracking-wider text-[#ffda76] flex items-center gap-2">
-                  <i class="fa-solid fa-graduation-cap"></i> Program Keahlian & Sisa Kuota
-                </h3>
-                <span class="text-[11px] text-blue-200">Klik untuk pilih</span>
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+              <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-lg mb-4">
+                <i class="fa-solid fa-trophy"></i>
               </div>
+              <h3 class="text-lg font-extrabold text-sahid-dark mb-2">2. Jalur Prestasi</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">Diperuntukkan bagi calon murid berprestasi akademik (peringkat 1–5 kelas) atau non-akademik (juara lomba olahraga, seni, kuliner, desain minimal tingkat kota/kabupaten).</p>
+            </div>
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+              <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg mb-4">
+                <i class="fa-solid fa-hand-holding-heart"></i>
+              </div>
+              <h3 class="text-lg font-extrabold text-sahid-dark mb-2">3. Beasiswa Yayasan Sahid</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">Program keringanan biaya pendidikan khusus dari Yayasan Sahid Jaya bagi calon siswa berprestasi yang membutuhkan dukungan finansial (melampirkan KIP/SKTM).</p>
+            </div>
+          </div>
+        </div>
 
-              <div id="quotaGrid" class="space-y-2">
-                <div class="rounded-xl bg-white/10 border border-white/10 p-4 text-center text-xs text-blue-200">
-                  <i class="fa-solid fa-spinner fa-spin mr-1.5 text-[#ffda76]"></i> Mengambil data kuota real-time dari Google Sheets...
+        <!-- Alur 5 Tahap & Persyaratan Dokumen -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <!-- Alur 5 Tahap -->
+          <div class="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+            <h2 class="text-xl font-extrabold text-sahid-dark mb-6 flex items-center gap-2.5">
+              <i class="fa-solid fa-list-ol text-sahid-navy"></i>
+              <span>Alur Pendaftaran 5 Tahap</span>
+            </h2>
+            <div class="space-y-5">
+              <div class="flex gap-4">
+                <div class="w-9 h-9 rounded-full bg-sahid-navy text-white font-bold text-sm flex items-center justify-center shrink-0">1</div>
+                <div>
+                  <h4 class="font-bold text-sahid-dark text-sm sm:text-base">Pengisian Formulir Online</h4>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Calon murid mengisi formulir online 5 langkah di portal ini dan mendapatkan Nomor Pendaftaran otomatis (format <code class="bg-slate-100 px-1.5 py-0.5 rounded text-sahid-navy font-semibold">SPMB27-XXXX</code>).</p>
                 </div>
               </div>
-            </div>
-
-            <!-- 4 Poin Keunggulan Sekolah -->
-            <div class="grid grid-cols-2 gap-2.5 pt-1">
-              <div class="rounded-xl bg-[#061d45]/85 border border-[#ffda76]/30 p-3">
-                <div class="text-[#ffda76] text-sm mb-1"><i class="fa-solid fa-medal"></i></div>
-                <div class="font-bold text-xs text-white leading-snug">Terakreditasi A</div>
-                <p class="text-[11px] text-blue-200/80 mt-0.5">Standar mutu pendidikan vokasi unggulan.</p>
+              <div class="flex gap-4">
+                <div class="w-9 h-9 rounded-full bg-sahid-navy text-white font-bold text-sm flex items-center justify-center shrink-0">2</div>
+                <div>
+                  <h4 class="font-bold text-sahid-dark text-sm sm:text-base">Cetak Kartu Bukti Pendaftaran</h4>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Unduh atau cetak Kartu Bukti Pendaftaran resmi ber-QR Code sebagai syarat mengikuti tahap verifikasi di sekolah.</p>
+                </div>
               </div>
-              <div class="rounded-xl bg-[#061d45]/85 border border-[#ffda76]/30 p-3">
-                <div class="text-[#ffda76] text-sm mb-1"><i class="fa-solid fa-hotel"></i></div>
-                <div class="font-bold text-xs text-white leading-snug">Jaringan Hotel Sahid</div>
-                <p class="text-[11px] text-blue-200/80 mt-0.5">Terintegrasi Sahid Hotels & Resorts.</p>
+              <div class="flex gap-4">
+                <div class="w-9 h-9 rounded-full bg-sahid-navy text-white font-bold text-sm flex items-center justify-center shrink-0">3</div>
+                <div>
+                  <h4 class="font-bold text-sahid-dark text-sm sm:text-base">Verifikasi Berkas Fisik di Sekretariat</h4>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Menyerahkan dokumen persyaratan fisik ke Sekretariat SPMB SMK Sahid Jakarta (Jl. Jend. Sudirman Kav. 86) sesuai jam layanan.</p>
+                </div>
               </div>
-              <div class="rounded-xl bg-[#061d45]/85 border border-[#ffda76]/30 p-3">
-                <div class="text-[#ffda76] text-sm mb-1"><i class="fa-solid fa-globe-asia"></i></div>
-                <div class="font-bold text-xs text-white leading-snug">PKL & Karier Global</div>
-                <p class="text-[11px] text-blue-200/80 mt-0.5">Peluang magang nasional & internasional.</p>
+              <div class="flex gap-4">
+                <div class="w-9 h-9 rounded-full bg-sahid-navy text-white font-bold text-sm flex items-center justify-center shrink-0">4</div>
+                <div>
+                  <h4 class="font-bold text-sahid-dark text-sm sm:text-base">Tes Pemetaan Minat Bakat & Wawancara</h4>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Mengikuti asesmen minat kompetensi keahlian serta wawancara bersama calon murid dan orang tua/wali.</p>
+                </div>
               </div>
-              <div class="rounded-xl bg-[#061d45]/85 border border-[#ffda76]/30 p-3">
-                <div class="text-[#ffda76] text-sm mb-1"><i class="fa-solid fa-graduation-cap"></i></div>
-                <div class="font-bold text-xs text-white leading-snug">Beasiswa Prestasi</div>
-                <p class="text-[11px] text-blue-200/80 mt-0.5">Potongan biaya Yayasan Sahid Jaya.</p>
+              <div class="flex gap-4">
+                <div class="w-9 h-9 rounded-full bg-sahid-gold text-sahid-dark font-extrabold text-sm flex items-center justify-center shrink-0">5</div>
+                <div>
+                  <h4 class="font-bold text-sahid-dark text-sm sm:text-base">Pengumuman Kelulusan & Daftar Ulang</h4>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Pantau hasil kelulusan melalui menu <strong>Cek Status Pendaftar</strong> dan selesaikan administrasi daftar ulang sesuai jadwal.</p>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Footer Poster: Alamat & Tombol Hubungi WhatsApp Panitia -->
-          <div class="relative z-10 mt-5 pt-4 border-t border-white/15 space-y-3">
-            <div class="flex items-start gap-2 text-xs text-blue-200">
-              <i class="fa-solid fa-location-dot text-[#ffda76] mt-0.5"></i>
-              <span>Jl. H. Baping No. 42–43, Susukan, Ciracas, Jakarta Timur</span>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <a id="waHelpLink" href="https://wa.me/6281280002027" target="_blank" rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow transition">
-                <i class="fa-brands fa-whatsapp text-sm"></i>
-                <span>Hubungi WhatsApp Panitia</span>
-              </a>
-              <button type="button" onclick="openModal('modalInfo')" class="text-[#ffda76] text-xs font-semibold hover:underline">
-                Lihat Informasi SPMB &rarr;
+          <!-- Persyaratan Dokumen -->
+          <div class="lg:col-span-5 bg-sahid-panel rounded-2xl p-6 sm:p-8 border border-sahid-border">
+            <h2 class="text-xl font-extrabold text-sahid-dark mb-4 flex items-center gap-2.5">
+              <i class="fa-solid fa-folder-open text-sahid-navy"></i>
+              <span>Persyaratan Dokumen</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mb-4">Dokumen fisik berikut dibawa saat verifikasi ke Sekretariat SPMB SMK Sahid Jakarta:</p>
+            <ul id="info-docs-list" class="space-y-3 text-sm text-slate-800">
+              <!-- Diisi oleh JS -->
+            </ul>
+            <div class="mt-6 pt-5 border-t border-sahid-border">
+              <button type="button" onclick="navigateTo('daftar')" class="w-full py-3 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white font-bold text-sm transition shadow">
+                Lanjut ke Formulir Pendaftaran &rarr;
               </button>
             </div>
           </div>
         </div>
-      </aside>
 
-      <!-- KOLOM KANAN (56%): PANEL FORMULIR PENDAFTARAN MULTI-LANGKAH 5 TAHAP -->
-      <section class="w-full lg:w-[56%] flex flex-col">
-        <div class="bg-[#f3f7ff] border-2 border-[#b5d5ff] rounded-[24px] shadow-2xl overflow-hidden flex-1 flex flex-col">
+        <!-- FAQ Accordion -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-sahid-dark mb-6 flex items-center gap-2.5">
+            <i class="fa-solid fa-circle-question text-sahid-navy"></i>
+            <span>Pertanyaan yang Sering Diajukan (FAQ)</span>
+          </h2>
+          <div id="info-faq-list" class="space-y-3">
+            <!-- Diisi oleh JS -->
+          </div>
+        </div>
+      </div>
+    </section>
 
-          <!-- Header Gradien Biru Formulir -->
-          <div class="step-header-grad px-5 sm:px-7 py-5 text-white">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+    <!-- =========================================================
+         VIEW 3: PROGRAM KEAHLIAN
+    ========================================================= -->
+    <section id="view-jurusan" class="view-section hidden py-10 sm:py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="bg-sahid-navy text-white rounded-2xl p-6 sm:p-10 border-b-4 border-sahid-gold">
+          <span class="inline-block px-3 py-1 rounded-full bg-sahid-gold text-sahid-dark text-xs font-extrabold uppercase mb-3">Kurikulum Merdeka Berbasis Industri</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold">Kompetensi Keahlian SMK Sahid Jakarta</h1>
+          <p class="text-blue-100 text-sm sm:text-base mt-2 max-w-3xl">Pilih kompetensi keahlian sesuai minat dan bakat Anda. Seluruh jurusan dilengkapi laboratorium praktik modern serta program Praktik Kerja Lapangan (PKL) di industri mitra.</p>
+        </div>
+
+        <div id="majors-detail-list" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Diisi oleh JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 4: DAFTAR ONLINE (5 LANGKAH + AUTO-SAVE)
+    ========================================================= -->
+    <section id="view-daftar" class="view-section hidden py-10 sm:py-14">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header Form -->
+        <div class="bg-sahid-navy text-white rounded-2xl p-6 sm:p-8 mb-6 border-b-4 border-sahid-gold flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-sahid-gold">Formulir Pendaftaran Resmi</span>
+            <h1 class="text-xl sm:text-2xl font-extrabold mt-1">SPMB Online TP <span class="js-tahun-pelajaran">2027/2028</span></h1>
+            <p class="text-xs sm:text-sm text-blue-100 mt-1">Isi data dengan lengkap dan benar sesuai dokumen kependudukan & rapor sekolah asal.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs bg-white/10 px-3.5 py-2 rounded-xl border border-white/15 shrink-0">
+            <i class="fa-solid fa-cloud-arrow-up text-sahid-gold"></i>
+            <span id="autosave-indicator">Draf tersimpan otomatis</span>
+          </div>
+        </div>
+
+        <!-- Peringatan Jika Pendaftaran Ditutup oleh Admin -->
+        <div id="registration-closed-banner" class="hidden bg-rose-50 border-2 border-rose-200 rounded-2xl p-6 sm:p-8 text-center space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-2xl">
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <h2 class="text-xl font-extrabold text-rose-900">Pendaftaran Online Sedang Ditutup</h2>
+          <p class="text-sm text-rose-700 max-w-lg mx-auto">Mohon maaf, portal pengisian formulir pendaftaran online saat ini sedang ditutup oleh Panitia SPMB SMK Sahid Jakarta. Silakan hubungi sekretariat untuk informasi lebih lanjut.</p>
+          <button type="button" onclick="navigateTo('cek-status')" class="px-5 py-2.5 rounded-xl bg-sahid-navy text-white text-sm font-bold">Cek Status Pendaftar Terdaftar</button>
+        </div>
+
+        <!-- Wizard Container -->
+        <div id="registration-wizard-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Stepper Header -->
+          <div class="bg-sahid-panel border-b border-sahid-border p-4 sm:p-6">
+            <div class="grid grid-cols-5 gap-2">
+              <button type="button" onclick="goToStep(1)" class="step-indicator flex flex-col items-center text-center group" data-step="1">
+                <div class="step-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 transition">1</div>
+                <span class="step-label text-[11px] sm:text-xs font-semibold leading-tight">Jurusan</span>
+              </button>
+              <button type="button" onclick="goToStep(2)" class="step-indicator flex flex-col items-center text-center group" data-step="2">
+                <div class="step-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 transition">2</div>
+                <span class="step-label text-[11px] sm:text-xs font-semibold leading-tight">Biodata</span>
+              </button>
+              <button type="button" onclick="goToStep(3)" class="step-indicator flex flex-col items-center text-center group" data-step="3">
+                <div class="step-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 transition">3</div>
+                <span class="step-label text-[11px] sm:text-xs font-semibold leading-tight">Sekolah Asal</span>
+              </button>
+              <button type="button" onclick="goToStep(4)" class="step-indicator flex flex-col items-center text-center group" data-step="4">
+                <div class="step-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 transition">4</div>
+                <span class="step-label text-[11px] sm:text-xs font-semibold leading-tight">Orang Tua</span>
+              </button>
+              <button type="button" onclick="goToStep(5)" class="step-indicator flex flex-col items-center text-center group" data-step="5">
+                <div class="step-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 transition">5</div>
+                <span class="step-label text-[11px] sm:text-xs font-semibold leading-tight">Konfirmasi</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Form Body -->
+          <form id="spmb-form" onsubmit="submitRegistration(event)" class="p-6 sm:p-8">
+
+            <!-- LANGKAH 1: JALUR & JURUSAN -->
+            <div id="form-step-1" class="form-step space-y-6">
+              <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+                <div>
+                  <h2 class="text-lg font-extrabold text-sahid-dark">Langkah 1: Jalur Pendaftaran & Pilihan Jurusan</h2>
+                  <p class="text-xs text-slate-500">Pilih jalur pendaftaran dan dua pilihan kompetensi keahlian yang berbeda.</p>
+                </div>
+                <button type="button" onclick="resetDraftForm()" class="text-xs text-rose-600 hover:underline font-semibold">Reset Draf</button>
+              </div>
+
               <div>
-                <span id="formHeaderWaveBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15 text-[#ffda76] mb-1">
-                  FORMULIR ONLINE RESMI • SPMB SMK SAHID
-                </span>
-                <h2 class="font-display font-extrabold text-lg sm:text-xl tracking-tight">
-                  Pendaftaran Calon Murid Baru
-                </h2>
+                <label class="block text-sm font-bold text-slate-700 mb-1.5">Jalur Pendaftaran <span class="text-rose-600">*</span></label>
+                <select id="f-jalur" name="jalur" onchange="saveDraft()" required class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none bg-white">
+                  <option value="Reguler">Jalur Reguler</option>
+                  <option value="Prestasi">Jalur Prestasi (Akademik / Non-Akademik)</option>
+                  <option value="Beasiswa Yayasan Sahid">Jalur Beasiswa Yayasan Sahid</option>
+                </select>
               </div>
-              <div class="flex items-center gap-2 bg-[#061d45]/45 px-3 py-1.5 rounded-xl border border-white/15 text-xs">
-                <i class="fa-solid fa-cloud-arrow-up text-[#ffda76]"></i>
-                <span id="draftSaveIndicator" class="text-blue-100 font-medium">Draf tersimpan otomatis</span>
-              </div>
-            </div>
 
-            <!-- Indikator Progres 5 Tahap -->
-            <div class="mt-5">
-              <div class="grid grid-cols-5 gap-1.5 sm:gap-2 relative">
-                <button type="button" onclick="goToStepIfAllowed(1)" class="flex flex-col items-center text-center focus:outline-none">
-                  <div id="stepCircle1" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-extrabold text-sm border-2 transition-all shadow-sm bg-[#0758a5] border-white text-white">1</div>
-                  <span id="stepLabel1" class="mt-1.5 text-[10px] sm:text-xs font-bold text-[#ffda76] leading-tight">Jalur & Jurusan</span>
-                </button>
-                <button type="button" onclick="goToStepIfAllowed(2)" class="flex flex-col items-center text-center focus:outline-none">
-                  <div id="stepCircle2" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-extrabold text-sm border-2 transition-all shadow-sm bg-white/20 border-white/40 text-white">2</div>
-                  <span id="stepLabel2" class="mt-1.5 text-[10px] sm:text-xs font-medium text-blue-100 leading-tight">Data Pribadi</span>
-                </button>
-                <button type="button" onclick="goToStepIfAllowed(3)" class="flex flex-col items-center text-center focus:outline-none">
-                  <div id="stepCircle3" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-extrabold text-sm border-2 transition-all shadow-sm bg-white/20 border-white/40 text-white">3</div>
-                  <span id="stepLabel3" class="mt-1.5 text-[10px] sm:text-xs font-medium text-blue-100 leading-tight">Alamat Domisili</span>
-                </button>
-                <button type="button" onclick="goToStepIfAllowed(4)" class="flex flex-col items-center text-center focus:outline-none">
-                  <div id="stepCircle4" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-extrabold text-sm border-2 transition-all shadow-sm bg-white/20 border-white/40 text-white">4</div>
-                  <span id="stepLabel4" class="mt-1.5 text-[10px] sm:text-xs font-medium text-blue-100 leading-tight">Orang Tua/Wali</span>
-                </button>
-                <button type="button" onclick="goToStepIfAllowed(5)" class="flex flex-col items-center text-center focus:outline-none">
-                  <div id="stepCircle5" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-extrabold text-sm border-2 transition-all shadow-sm bg-white/20 border-white/40 text-white">5</div>
-                  <span id="stepLabel5" class="mt-1.5 text-[10px] sm:text-xs font-medium text-blue-100 leading-tight">Konfirmasi</span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Pilihan Kompetensi Keahlian 1 (Utama) <span class="text-rose-600">*</span></label>
+                  <select id="f-jurusan1" name="jurusan1" onchange="updateMajorPreview(); saveDraft();" required class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none bg-white">
+                    <!-- Diisi oleh JS -->
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Pilihan Kompetensi Keahlian 2 (Cadangan) <span class="text-rose-600">*</span></label>
+                  <select id="f-jurusan2" name="jurusan2" onchange="updateMajorPreview(); saveDraft();" required class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none bg-white">
+                    <!-- Diisi oleh JS -->
+                  </select>
+                </div>
+              </div>
+
+              <!-- Info Dinamis Jurusan 1 -->
+              <div id="major-dynamic-info" class="bg-sahid-panel border border-sahid-border rounded-xl p-4 text-sm">
+                <!-- Diisi oleh JS -->
+              </div>
+
+              <div class="flex justify-end pt-4 border-t border-slate-100">
+                <button type="button" onclick="nextStep(1)" class="px-6 py-3 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white font-bold text-sm transition flex items-center gap-2">
+                  <span>Selanjutnya: Biodata Calon Murid</span>
+                  <i class="fa-solid fa-arrow-right"></i>
                 </button>
               </div>
-              <div class="w-full h-1.5 bg-white/20 rounded-full mt-3 overflow-hidden">
-                <div id="stepProgressBar" class="h-full bg-[#ffda76] rounded-full transition-all duration-300" style="width: 20%;"></div>
-              </div>
             </div>
-          </div>
 
-          <!-- Banner Pendaftaran Ditutup (Muncul jika Status_SPMB di Google Sheets = DITUTUP) -->
-          <div id="registrationClosedBanner" class="hidden m-5 sm:m-7 p-5 rounded-2xl bg-red-50 border-2 border-red-300 text-red-900 space-y-2">
-            <div class="flex items-center gap-2.5 font-display font-extrabold text-base text-red-800">
-              <i class="fa-solid fa-lock text-lg"></i>
-              <span>Pendaftaran Online SPMB Saat Ini Ditutup</span>
-            </div>
-            <p class="text-xs sm:text-sm leading-relaxed">
-              Mohon maaf, penerimaan formulir baru sedang ditutup oleh Panitia SPMB SMK Sahid Jakarta. Silakan hubungi WhatsApp Panitia untuk informasi lebih lanjut.
-            </p>
-          </div>
-
-          <!-- Area Pesan Error Validasi / Server -->
-          <div id="formErrorBanner" class="hidden mx-5 sm:mx-7 mt-5 p-3.5 rounded-2xl bg-red-50 border border-red-300 text-red-800 text-xs sm:text-sm flex items-start gap-3">
-            <i class="fa-solid fa-triangle-exclamation text-red-600 mt-0.5 text-base"></i>
-            <div class="flex-1">
-              <div class="font-bold">Mohon periksa kembali data yang Anda isi:</div>
-              <ul id="formErrorList" class="list-disc list-inside mt-1 space-y-0.5 text-xs"></ul>
-            </div>
-          </div>
-
-          <!-- Badan Formulir -->
-          <form id="spmbForm" novalidate class="p-5 sm:p-7 flex-1 flex flex-col justify-between">
-
-            <!-- ==================== TAHAP 1: JALUR & PILIHAN JURUSAN ==================== -->
-            <div id="formStep1" class="form-step animate-step space-y-4">
-              <div class="border-b border-[#b5d5ff] pb-2.5">
-                <h3 class="font-display font-bold text-base sm:text-lg text-[#061d45] flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-lg bg-[#0758a5] text-white text-xs flex items-center justify-center font-bold">1</span>
-                  Jalur Pendaftaran & Pilihan Program Keahlian
-                </h3>
-                <p class="text-xs text-slate-600 mt-0.5">Pilih jalur masuk serta minat kompetensi keahlian utama dan cadangan.</p>
+            <!-- LANGKAH 2: BIODATA CALON MURID -->
+            <div id="form-step-2" class="form-step hidden space-y-5">
+              <div class="border-b border-slate-100 pb-3">
+                <h2 class="text-lg font-extrabold text-sahid-dark">Langkah 2: Biodata Calon Murid</h2>
+                <p class="text-xs text-slate-500">Pastikan NISN (10 digit) dan NIK (16 digit) sesuai Kartu Keluarga / Ijazah.</p>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="sm:col-span-2">
-                  <label for="f_jalur" class="block text-xs font-bold text-[#102750] mb-1">
-                    Jalur Pendaftaran <span class="text-red-600">*</span>
-                  </label>
-                  <select id="f_jalur" name="jalur"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none text-sm font-semibold text-[#061d45] transition">
-                    <option value="">-- Pilih Jalur Pendaftaran --</option>
-                    <option value="Reguler">Jalur Reguler</option>
-                    <option value="Prestasi Akademik / Non-Akademik">Jalur Prestasi Akademik / Non-Akademik</option>
-                    <option value="Afirmasi / Mitra Sahid">Jalur Afirmasi / Mitra Sahid</option>
-                  </select>
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Nama Lengkap (Sesuai Akta Kelahiran / Ijazah) <span class="text-rose-600">*</span></label>
+                  <input type="text" id="f-nama" name="nama" oninput="saveDraft()" placeholder="Contoh: Alya Putri Ramadhani" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
                 </div>
 
                 <div>
-                  <label for="f_jurusan1" class="block text-xs font-bold text-[#102750] mb-1">
-                    Pilihan Jurusan 1 (Utama) <span class="text-red-600">*</span>
-                  </label>
-                  <select id="f_jurusan1" name="jurusan1" onchange="handleMajorChange()"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none text-sm font-semibold text-[#061d45] transition">
-                    <option value="">-- Memuat Jurusan... --</option>
-                  </select>
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">NISN (10 Digit Angka) <span class="text-rose-600">*</span></label>
+                  <input type="text" id="f-nisn" name="nisn" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,''); saveDraft();" placeholder="Contoh: 0091234567" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
                 </div>
 
                 <div>
-                  <label for="f_jurusan2" class="block text-xs font-bold text-[#102750] mb-1">
-                    Pilihan Jurusan 2 (Cadangan) <span class="text-red-600">*</span>
-                  </label>
-                  <select id="f_jurusan2" name="jurusan2" onchange="handleMajorChange()"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none text-sm transition">
-                    <option value="">-- Memuat Jurusan... --</option>
-                  </select>
-                </div>
-              </div>
-
-              <!-- Kotak Pratinjau Dinamis Jurusan Terpilih -->
-              <div id="majorPreviewCard" class="rounded-2xl bg-gradient-to-br from-[#061d45] to-[#0c3a7a] text-white p-4 border border-[#0758a5] shadow-md">
-                <div class="flex items-start gap-3.5">
-                  <div id="majorPreviewIcon" class="w-11 h-11 rounded-xl bg-[#ffda76] text-[#061d45] flex items-center justify-center text-lg shrink-0 shadow">
-                    <i class="fa-solid fa-compass"></i>
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <span id="majorPreviewCode" class="text-[11px] font-bold uppercase tracking-wider text-[#ffda76]">Pratinjau Kompetensi & Kuota</span>
-                      <span id="majorPreviewQuotaBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/15 text-blue-100 font-semibold">Pilih Jurusan</span>
-                    </div>
-                    <h4 id="majorPreviewTitle" class="font-display font-bold text-base text-white mt-0.5">
-                      Silakan pilih Pilihan Jurusan 1
-                    </h4>
-                    <p id="majorPreviewDesc" class="text-xs text-blue-100/90 mt-1 leading-relaxed">
-                      Deskripsi kompetensi keahlian serta sisa kuota kursi real-time dari Google Sheets akan ditampilkan di sini secara otomatis.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- ==================== TAHAP 2: DATA PRIBADI CALON SISWA ==================== -->
-            <div id="formStep2" class="form-step hidden animate-step space-y-4">
-              <div class="border-b border-[#b5d5ff] pb-2.5">
-                <h3 class="font-display font-bold text-base sm:text-lg text-[#061d45] flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-lg bg-[#0758a5] text-white text-xs flex items-center justify-center font-bold">2</span>
-                  Data Pribadi & Asal Sekolah Calon Siswa
-                </h3>
-                <p class="text-xs text-slate-600 mt-0.5">Isi sesuai Akta Kelahiran, Kartu Keluarga, dan Ijazah/Rapor SMP/MTs.</p>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="sm:col-span-2">
-                  <label for="f_nama" class="block text-xs font-bold text-[#102750] mb-1">
-                    Nama Lengkap Calon Siswa <span class="text-red-600">*</span>
-                  </label>
-                  <input type="text" id="f_nama" name="nama" placeholder="Contoh: Alya Putri Ramadhani"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none text-sm transition" />
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">NIK Calon Murid (16 Digit Angka) <span class="text-rose-600">*</span></label>
+                  <input type="text" id="f-nik" name="nik" maxlength="16" oninput="this.value=this.value.replace(/[^0-9]/g,''); saveDraft();" placeholder="Contoh: 3171012345670001" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
                 </div>
 
                 <div>
-                  <label for="f_nisn" class="block text-xs font-bold text-[#102750] mb-1">
-                    NISN (Wajib 10 Digit Angka) <span class="text-red-600">*</span>
-                  </label>
-                  <input type="text" id="f_nisn" name="nisn" maxlength="10" inputmode="numeric" placeholder="0091234567"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none text-sm font-mono transition" />
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Tempat Lahir <span class="text-rose-600">*</span></label>
+                  <input type="text" id="f-tempatLahir" name="tempatLahir" oninput="saveDraft()" placeholder="Contoh: Jakarta" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
                 </div>
 
                 <div>
-                  <label for="f_nik" class="block text-xs font-bold text-[#102750] mb-1">
-                    NIK (Wajib 16 Digit Angka) <span class="text-red-600">*</span>
-                  </label>
-                  <input type="text" id="f_nik" name="nik" maxlength="16" inputmode="numeric" placeholder="3175012345670001"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none text-sm font-mono transition" />
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Tanggal Lahir <span class="text-rose-600">*</span></label>
+                  <input type="date" id="f-tanggalLahir" name="tanggalLahir" onchange="saveDraft()" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
                 </div>
 
                 <div>
-                  <label for="f_tempatLahir" class="block text-xs font-bold text-[#102750] mb-1">
-                    Tempat Lahir <span class="text-red-600">*</span>
-                  </label>
-                  <input type="text" id="f_tempatLahir" name="tempatLahir" placeholder="Jakarta"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none text-sm transition" />
-                </div>
-
-                <div>
-                  <label for="f_tanggalLahir" class="block text-xs font-bold text-[#102750] mb-1">
-                    Tanggal Lahir <span class="text-red-600">*</span>
-                  </label>
-                  <input type="date" id="f_tanggalLahir" name="tanggalLahir"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none text-sm transition" />
-                </div>
-
-                <div>
-                  <label for="f_jk" class="block text-xs font-bold text-[#102750] mb-1">
-                    Jenis Kelamin <span class="text-red-600">*</span>
-                  </label>
-                  <select id="f_jk" name="jk"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none text-sm transition">
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Jenis Kelamin <span class="text-rose-600">*</span></label>
+                  <select id="f-jenisKelamin" name="jenisKelamin" onchange="saveDraft()" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none bg-white">
                     <option value="">-- Pilih Jenis Kelamin --</option>
                     <option value="Laki-laki">Laki-laki</option>
                     <option value="Perempuan">Perempuan</option>
@@ -554,945 +613,724 @@
                 </div>
 
                 <div>
-                  <label for="f_asalSekolah" class="block text-xs font-bold text-[#102750] mb-1">
-                    Asal Sekolah (SMP / MTs) <span class="text-red-600">*</span>
-                  </label>
-                  <input type="text" id="f_asalSekolah" name="asalSekolah" placeholder="Contoh: SMP Negeri 174 Jakarta"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none text-sm transition" />
-                </div>
-              </div>
-            </div>
-
-            <!-- ==================== TAHAP 3: ALAMAT DOMISILI SISWA ==================== -->
-            <div id="formStep3" class="form-step hidden animate-step space-y-4">
-              <div class="border-b border-[#b5d5ff] pb-2.5">
-                <h3 class="font-display font-bold text-base sm:text-lg text-[#061d45] flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-lg bg-[#0758a5] text-white text-xs flex items-center justify-center font-bold">3</span>
-                  Alamat Domisili Calon Siswa
-                </h3>
-                <p class="text-xs text-slate-600 mt-0.5">Masukkan alamat tempat tinggal saat ini secara lengkap.</p>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="sm:col-span-2">
-                  <label for="f_alamat" class="block text-xs font-bold text-[#102750] mb-1">
-                    Alamat Lengkap (Jalan / Gang / Nomor Rumah) <span class="text-red-600">*</span>
-                  </label>
-                  <textarea id="f_alamat" name="alamat" rows="2" placeholder="Contoh: Jl. H. Baping No. 15, Perumahan Sahid Indah"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none text-sm transition"></textarea>
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Agama <span class="text-rose-600">*</span></label>
+                  <select id="f-agama" name="agama" onchange="saveDraft()" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none bg-white">
+                    <option value="Islam">Islam</option>
+                    <option value="Kristen Protestan">Kristen Protestan</option>
+                    <option value="Katolik">Katolik</option>
+                    <option value="Hindu">Hindu</option>
+                    <option value="Buddha">Buddha</option>
+                    <option value="Khonghucu">Khonghucu</option>
+                  </select>
                 </div>
 
                 <div>
-                  <label for="f_rtRw" class="block text-xs font-bold text-[#102750] mb-1">
-                    RT / RW <span class="text-red-600">*</span>
-                  </label>
-                  <input type="text" id="f_rtRw" placeholder="004 / 002"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none text-sm transition" />
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">No. WhatsApp Aktif Calon Murid <span class="text-rose-600">*</span></label>
+                  <input type="tel" id="f-waSiswa" name="waSiswa" oninput="this.value=this.value.replace(/[^0-9+]/g,''); saveDraft();" placeholder="Contoh: 081234567890" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
                 </div>
 
                 <div>
-                  <label for="f_kelurahan" class="block text-xs font-bold text-[#102750] mb-1">
-                    Kelurahan / Desa <span class="text-red-600">*</span>
-                  </label>
-                  <input type="text" id="f_kelurahan" placeholder="Susukan"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none text-sm transition" />
-                </div>
-
-                <div>
-                  <label for="f_kecamatan" class="block text-xs font-bold text-[#102750] mb-1">
-                    Kecamatan <span class="text-red-600">*</span>
-                  </label>
-                  <input type="text" id="f_kecamatan" placeholder="Ciracas"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none text-sm transition" />
-                </div>
-
-                <div>
-                  <label for="f_kotaKabupaten" class="block text-xs font-bold text-[#102750] mb-1">
-                    Kota / Kabupaten <span class="text-red-600">*</span>
-                  </label>
-                  <input type="text" id="f_kotaKabupaten" placeholder="Jakarta Timur"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none text-sm transition" />
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Alamat Email Aktif <span class="text-rose-600">*</span></label>
+                  <input type="email" id="f-email" name="email" oninput="saveDraft()" placeholder="Contoh: alya.putri@email.com" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
                 </div>
               </div>
-            </div>
 
-            <!-- ==================== TAHAP 4: DATA ORANG TUA / WALI ==================== -->
-            <div id="formStep4" class="form-step hidden animate-step space-y-4">
-              <div class="border-b border-[#b5d5ff] pb-2.5">
-                <h3 class="font-display font-bold text-base sm:text-lg text-[#061d45] flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-lg bg-[#0758a5] text-white text-xs flex items-center justify-center font-bold">4</span>
-                  Data Orang Tua / Wali & Kontak WhatsApp
-                </h3>
-                <p class="text-xs text-slate-600 mt-0.5">Informasi kontak resmi orang tua/wali untuk koordinasi verifikasi SPMB.</p>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="sm:col-span-2">
-                  <label for="f_namaOrtu" class="block text-xs font-bold text-[#102750] mb-1">
-                    Nama Lengkap Orang Tua / Wali <span class="text-red-600">*</span>
-                  </label>
-                  <input type="text" id="f_namaOrtu" name="namaOrtu" placeholder="Contoh: Budi Santoso"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] outline-none text-sm transition" />
-                </div>
-
-                <div class="sm:col-span-2">
-                  <label for="f_noWa" class="block text-xs font-bold text-[#102750] mb-1">
-                    Nomor WhatsApp Aktif (Orang Tua / Siswa) <span class="text-red-600">*</span>
-                  </label>
-                  <input type="tel" id="f_noWa" name="noWa" placeholder="Contoh: 081234567890"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] outline-none text-sm transition" />
-                </div>
-              </div>
-            </div>
-
-            <!-- ==================== TAHAP 5: RINGKASAN KONFIRMASI ==================== -->
-            <div id="formStep5" class="form-step hidden animate-step space-y-4">
-              <div class="border-b border-[#b5d5ff] pb-2.5">
-                <h3 class="font-display font-bold text-base sm:text-lg text-[#061d45] flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-lg bg-[#0758a5] text-white text-xs flex items-center justify-center font-bold">5</span>
-                  Ringkasan Konfirmasi Data Pendaftaran
-                </h3>
-                <p class="text-xs text-slate-600 mt-0.5">Periksa kembali seluruh data sebelum mengirimkan pendaftaran resmi ke server.</p>
-              </div>
-
-              <div id="reviewSummaryContainer" class="space-y-3 max-h-[340px] overflow-y-auto pr-1 custom-scrollbar"></div>
-
-              <div class="p-3.5 rounded-2xl bg-white border border-[#b5d5ff]">
-                <label class="flex items-start gap-3 cursor-pointer select-none">
-                  <input type="checkbox" id="pernyataanBenar" class="mt-1 w-4 h-4 rounded border-[#0758a5] text-[#0758a5] focus:ring-[#0758a5]" />
-                  <span class="text-xs text-slate-700 leading-relaxed">
-                    Saya menyatakan bahwa seluruh data yang diisikan pada formulir <strong id="statementYearLabel">SPMB SMK Sahid Jakarta</strong> adalah benar, sah, dan dapat dipertanggungjawabkan sesuai dokumen asli.
-                  </span>
-                </label>
-              </div>
-            </div>
-
-            <!-- ==================== TOMBOL NAVIGASI BAWAH FORMULIR ==================== -->
-            <div id="formNavigationBar" class="mt-6 pt-4 border-t border-[#b5d5ff] flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-2">
-                <button type="button" id="btnPrevStep" onclick="prevStep()" class="hidden px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-[#b5d5ff] text-[#102750] font-bold text-xs sm:text-sm transition flex items-center gap-2">
-                  <i class="fa-solid fa-arrow-left"></i> Sebelumnya
+              <div class="flex justify-between pt-4 border-t border-slate-100">
+                <button type="button" onclick="goToStep(1)" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition">
+                  &larr; Sebelumnya
                 </button>
-                <button type="button" onclick="confirmResetDraft()" class="px-3 py-2.5 rounded-xl text-slate-500 hover:text-red-600 hover:bg-red-50 text-xs font-semibold transition" title="Bersihkan draf formulir">
-                  <i class="fa-solid fa-rotate-left"></i> <span class="hidden sm:inline">Reset Draf</span>
-                </button>
-              </div>
-
-              <div class="flex items-center gap-2.5 ml-auto">
-                <button type="button" id="btnNextStep" onclick="nextStep()" class="px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-[#0758a5] hover:bg-[#06366f] active:scale-[0.99] text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
-                  <span>Lanjut Tahap Berikutnya</span>
+                <button type="button" onclick="nextStep(2)" class="px-6 py-2.5 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white font-bold text-sm transition flex items-center gap-2">
+                  <span>Selanjutnya: Data Sekolah Asal</span>
                   <i class="fa-solid fa-arrow-right"></i>
                 </button>
+              </div>
+            </div>
 
-                <button type="submit" id="btnSubmitDaftar" class="hidden px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-gradient-to-r from-[#06366f] to-[#0758a5] hover:from-[#052854] hover:to-[#064785] active:scale-[0.99] text-[#ffda76] font-extrabold text-xs sm:text-sm shadow-lg transition flex items-center gap-2">
-                  <i class="fa-solid fa-paper-plane"></i>
-                  <span id="btnSubmitText">Kirim Pendaftaran ke Server</span>
+            <!-- LANGKAH 3: DATA ASAL SEKOLAH -->
+            <div id="form-step-3" class="form-step hidden space-y-5">
+              <div class="border-b border-slate-100 pb-3">
+                <h2 class="text-lg font-extrabold text-sahid-dark">Langkah 3: Data Asal Sekolah (SMP / MTs Sederajat)</h2>
+                <p class="text-xs text-slate-500">Masukkan informasi sekolah asal dan rata-rata nilai rapor semester 1–5.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Nama Sekolah Asal (SMP / MTs) <span class="text-rose-600">*</span></label>
+                  <input type="text" id="f-asalSekolah" name="asalSekolah" oninput="saveDraft()" placeholder="Contoh: SMP Negeri 115 Jakarta" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
+                </div>
+
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">NPSN Sekolah Asal (8 Digit, Opsional)</label>
+                  <input type="text" id="f-npsn" name="npsn" maxlength="8" oninput="this.value=this.value.replace(/[^0-9]/g,''); saveDraft();" placeholder="Contoh: 20100234" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
+                </div>
+
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Status Sekolah Asal <span class="text-rose-600">*</span></label>
+                  <select id="f-statusSekolah" name="statusSekolah" onchange="saveDraft()" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none bg-white">
+                    <option value="Negeri">Negeri</option>
+                    <option value="Swasta">Swasta</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Tahun Lulus <span class="text-rose-600">*</span></label>
+                  <select id="f-tahunLulus" name="tahunLulus" onchange="saveDraft()" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none bg-white">
+                    <option value="2027">2027</option>
+                    <option value="2026">2026</option>
+                    <option value="2025">2025</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Rata-rata Nilai Rapor (Sem. 1–5) <span class="text-rose-600">*</span></label>
+                  <input type="number" step="0.01" min="50" max="100" id="f-nilaiRapor" name="nilaiRapor" oninput="saveDraft()" placeholder="Contoh: 85.50" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
+                </div>
+              </div>
+
+              <div class="flex justify-between pt-4 border-t border-slate-100">
+                <button type="button" onclick="goToStep(2)" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition">
+                  &larr; Sebelumnya
                 </button>
+                <button type="button" onclick="nextStep(3)" class="px-6 py-2.5 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white font-bold text-sm transition flex items-center gap-2">
+                  <span>Selanjutnya: Data Orang Tua</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- LANGKAH 4: DATA ORANG TUA & DOMISILI -->
+            <div id="form-step-4" class="form-step hidden space-y-5">
+              <div class="border-b border-slate-100 pb-3">
+                <h2 class="text-lg font-extrabold text-sahid-dark">Langkah 4: Data Orang Tua / Wali & Domisili</h2>
+                <p class="text-xs text-slate-500">Informasi kontak orang tua/wali untuk koordinasi wawancara dan informasi kelulusan.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Nama Lengkap Ayah / Wali <span class="text-rose-600">*</span></label>
+                  <input type="text" id="f-namaAyah" name="namaAyah" oninput="saveDraft()" placeholder="Contoh: Budi Santoso" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
+                </div>
+
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Pekerjaan Ayah / Wali <span class="text-rose-600">*</span></label>
+                  <input type="text" id="f-pekerjaanAyah" name="pekerjaanAyah" oninput="saveDraft()" placeholder="Contoh: Karyawan Swasta / PNS / Wirausaha" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
+                </div>
+
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Nama Lengkap Ibu <span class="text-rose-600">*</span></label>
+                  <input type="text" id="f-namaIbu" name="namaIbu" oninput="saveDraft()" placeholder="Contoh: Siti Aminah" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
+                </div>
+
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Pekerjaan Ibu <span class="text-rose-600">*</span></label>
+                  <input type="text" id="f-pekerjaanIbu" name="pekerjaanIbu" oninput="saveDraft()" placeholder="Contoh: Ibu Rumah Tangga / Guru / Wirausaha" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Nomor WhatsApp Orang Tua / Wali Aktif <span class="text-rose-600">*</span></label>
+                  <input type="tel" id="f-waOrtu" name="waOrtu" oninput="this.value=this.value.replace(/[^0-9+]/g,''); saveDraft();" placeholder="Contoh: 081398765432" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Alamat Lengkap Domisili <span class="text-rose-600">*</span></label>
+                  <textarea id="f-alamat" name="alamat" rows="3" oninput="saveDraft()" placeholder="Nama Jalan, Nomor Rumah, RT/RW, Kelurahan, Kecamatan, Kota/Kabupaten" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none"></textarea>
+                </div>
+              </div>
+
+              <div class="flex justify-between pt-4 border-t border-slate-100">
+                <button type="button" onclick="goToStep(3)" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition">
+                  &larr; Sebelumnya
+                </button>
+                <button type="button" onclick="nextStep(4)" class="px-6 py-2.5 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white font-bold text-sm transition flex items-center gap-2">
+                  <span>Selanjutnya: Ringkasan Data</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- LANGKAH 5: RINGKASAN KONFIRMASI -->
+            <div id="form-step-5" class="form-step hidden space-y-6">
+              <div class="border-b border-slate-100 pb-3">
+                <h2 class="text-lg font-extrabold text-sahid-dark">Langkah 5: Ringkasan Konfirmasi Pendaftaran</h2>
+                <p class="text-xs text-slate-500">Periksa kembali seluruh data sebelum dikirim ke sistem SPMB SMK Sahid Jakarta.</p>
+              </div>
+
+              <div id="summary-preview-box" class="bg-sahid-panel border border-sahid-border rounded-2xl p-5 space-y-4 text-sm">
+                <!-- Diisi oleh JS -->
+              </div>
+
+              <label class="flex items-start gap-3 p-4 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
+                <input type="checkbox" id="f-persetujuan" required class="mt-1 w-4 h-4 rounded text-sahid-navy focus:ring-sahid-navy" />
+                <span class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  Saya menyatakan bahwa seluruh data yang diisikan pada formulir pendaftaran SPMB SMK Sahid Jakarta Tahun Pelajaran <span class="js-tahun-pelajaran font-bold">2027/2028</span> adalah benar dan dapat dipertanggungjawabkan. Apabila ditemukan ketidaksesuaian dokumen saat verifikasi, saya bersedia menerima keputusan panitia.
+                </span>
+              </label>
+
+              <div class="flex flex-col sm:flex-row justify-between gap-3 pt-4 border-t border-slate-100">
+                <button type="button" onclick="goToStep(4)" class="px-5 py-3 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition">
+                  &larr; Perbaiki Data
+                </button>
+                <button type="submit" class="px-7 py-3.5 rounded-xl bg-sahid-gold hover:bg-sahid-goldLight text-sahid-dark font-display font-extrabold text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-paper-plane"></i>
+                  <span>Kirim Pendaftaran & Terbitkan Kartu Bukti</span>
+                </button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 5: CEK STATUS PENDAFTAR & KARTU BUKTI
+    ========================================================= -->
+    <section id="view-cek-status" class="view-section hidden py-10 sm:py-14">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <!-- Search Box -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm no-print">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-11 h-11 rounded-xl bg-sahid-navy text-sahid-gold flex items-center justify-center text-lg">
+              <i class="fa-solid fa-id-card"></i>
+            </div>
+            <div>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-sahid-dark">Portal Pendaftar & Cek Status Kelulusan</h1>
+              <p class="text-xs sm:text-sm text-slate-500">Masukkan Nomor Pendaftaran dan NISN Anda untuk melihat status verifikasi dan mencetak Kartu Bukti.</p>
+            </div>
+          </div>
+
+          <form onsubmit="handleCheckStatus(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-4 mt-6">
+            <div class="sm:col-span-5">
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Nomor Pendaftaran</label>
+              <input type="text" id="check-no-reg" placeholder="Contoh: SPMB27-0001" required class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm uppercase font-semibold focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">NISN (10 Digit)</label>
+              <input type="text" id="check-nisn" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="Contoh: 0091234567" required class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
+            </div>
+            <div class="sm:col-span-3 flex items-end">
+              <button type="submit" class="w-full py-3 px-4 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white font-bold text-sm transition shadow flex items-center justify-center gap-2">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span>Cek Status</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Hasil Kartu Bukti Pendaftaran -->
+        <div id="status-result-wrapper" class="hidden space-y-4">
+          <!-- Action Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-sahid-panel border border-sahid-border rounded-2xl p-4 no-print">
+            <div class="flex items-center gap-2 text-sm font-bold text-sahid-navy">
+              <i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+              <span>Data Pendaftar Ditemukan</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white text-xs sm:text-sm font-bold transition flex items-center gap-2">
+                <i class="fa-solid fa-print"></i>
+                <span>Cetak / Simpan PDF</span>
+              </button>
+              <button type="button" onclick="downloadApplicantTxt()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition flex items-center gap-2">
+                <i class="fa-solid fa-file-lines"></i>
+                <span>Unduh Ringkasan (.TXT)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Kartu Bukti Resmi (Area Cetak) -->
+          <div id="printable-card" class="bg-white rounded-2xl border-2 border-sahid-navy shadow-lg overflow-hidden">
+            <!-- Kop Kartu -->
+            <div class="bg-sahid-dark text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-4 border-sahid-gold">
+              <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-sahid-gold text-sahid-dark flex items-center justify-center text-2xl font-extrabold shrink-0">
+                  <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold tracking-widest text-sahid-gold uppercase">Yayasan Sahid Jaya</div>
+                  <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">SMK SAHID JAKARTA</h2>
+                  <p class="text-xs text-blue-100">Jl. Jenderal Sudirman Kav. 86, Jakarta Pusat • Telp: (021) 5704444</p>
+                </div>
+              </div>
+              <div class="sm:text-right">
+                <span class="inline-block px-3 py-1 rounded-lg bg-white/15 text-sahid-goldLight text-xs font-extrabold uppercase">
+                  Kartu Bukti Pendaftaran
+                </span>
+                <div class="text-xs text-blue-200 mt-1">Tahun Pelajaran <span class="js-tahun-pelajaran font-bold text-white">2027/2028</span></div>
+              </div>
+            </div>
+
+            <!-- Isi Kartu -->
+            <div id="applicant-card-body" class="p-6 sm:p-8 space-y-6">
+              <!-- Diisi oleh JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 6: PANEL ADMINISTRATOR PANITIA SPMB
+    ========================================================= -->
+    <section id="view-admin" class="view-section hidden py-8 sm:py-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <!-- Admin Top Bar -->
+        <div class="bg-sahid-dark text-white rounded-2xl p-5 sm:p-6 border-b-4 border-sahid-gold flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-sahid-gold text-sahid-dark flex items-center justify-center text-xl font-extrabold shrink-0">
+              <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-sahid-gold">Dashboard Panitia SPMB</span>
+              <h1 class="text-xl sm:text-2xl font-extrabold">Panel Administrator SMK Sahid Jakarta</h1>
+              <p class="text-xs text-blue-200">Login sebagai: <strong id="admin-logged-username" class="text-white">admin_sahid</strong></p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="navigateTo('beranda')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition">
+              <i class="fa-solid fa-globe mr-1.5"></i>Lihat Website Publik
+            </button>
+            <button type="button" onclick="adminLogout()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition">
+              <i class="fa-solid fa-right-from-bracket mr-1.5"></i>Keluar Admin
+            </button>
+          </div>
+        </div>
+
+        <!-- Admin 5 Tabs Navigation -->
+        <div class="bg-white rounded-2xl p-2 border border-slate-200 shadow-sm flex flex-wrap gap-1.5">
+          <button type="button" onclick="switchAdminTab('ringkasan')" data-admintab="ringkasan" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>1. Ringkasan & Statistik</span>
+          </button>
+          <button type="button" onclick="switchAdminTab('pendaftar')" data-admintab="pendaftar" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
+            <i class="fa-solid fa-users"></i>
+            <span>2. Data Pendaftar & Verifikasi</span>
+          </button>
+          <button type="button" onclick="switchAdminTab('pengaturan')" data-admintab="pengaturan" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
+            <i class="fa-solid fa-sliders"></i>
+            <span>3. Pengaturan Konten & Jadwal</span>
+          </button>
+          <button type="button" onclick="switchAdminTab('jurusan-admin')" data-admintab="jurusan-admin" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>4. Manajemen Jurusan & Kuota</span>
+          </button>
+          <button type="button" onclick="switchAdminTab('keamanan')" data-admintab="keamanan" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>5. Keamanan Akun & Backup</span>
+          </button>
+        </div>
+
+        <!-- ADMIN TAB 1: RINGKASAN & STATISTIK -->
+        <div id="admin-panel-ringkasan" class="admin-tab-panel space-y-6">
+          <div id="admin-kpi-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Diisi oleh JS -->
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+              <h3 class="text-base font-extrabold text-sahid-dark mb-4">Keterisian Kuota per Kompetensi Keahlian (Pilihan 1)</h3>
+              <div id="admin-major-stats" class="space-y-4">
+                <!-- Diisi oleh JS -->
+              </div>
+            </div>
+            <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+              <h3 class="text-base font-extrabold text-sahid-dark mb-4">Sebaran Jalur Pendaftaran</h3>
+              <div id="admin-pathway-stats" class="space-y-4">
+                <!-- Diisi oleh JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN TAB 2: DATA PENDAFTAR & VERIFIKASI -->
+        <div id="admin-panel-pendaftar" class="admin-tab-panel hidden space-y-4">
+          <!-- Filter & Action Toolbar -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="openOfflineModal()" class="px-4 py-2.5 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white text-xs sm:text-sm font-bold transition flex items-center gap-2">
+                  <i class="fa-solid fa-user-plus"></i>
+                  <span>+ Tambah Pendaftar Offline</span>
+                </button>
+                <button type="button" onclick="exportApplicantsCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-2">
+                  <i class="fa-solid fa-file-excel"></i>
+                  <span>Export Excel (.CSV)</span>
+                </button>
+              </div>
+              <div class="text-xs text-slate-500 font-medium">
+                Menampilkan <strong id="admin-filtered-count" class="text-sahid-navy">0</strong> pendaftar
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                <input type="text" id="admin-search-input" oninput="renderAdminApplicantsTable()" placeholder="Cari Nama, No. Daftar, NISN, Asal Sekolah..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-sahid-navy outline-none" />
+              </div>
+              <select id="admin-filter-major" onchange="renderAdminApplicantsTable()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-sahid-navy outline-none">
+                <option value="">Semua Jurusan (Pilihan 1)</option>
+              </select>
+              <select id="admin-filter-status" onchange="renderAdminApplicantsTable()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-sahid-navy outline-none">
+                <option value="">Semua Status Seleksi</option>
+                <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+                <option value="Berkas Lengkap">Berkas Lengkap</option>
+                <option value="Jadwal Wawancara">Jadwal Wawancara</option>
+                <option value="Diterima">Diterima</option>
+                <option value="Perlu Perbaikan">Perlu Perbaikan</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-sahid-panel border-b border-sahid-border text-sahid-dark text-xs uppercase">
+                    <th class="py-3.5 px-4 font-extrabold">No. Daftar & Tgl</th>
+                    <th class="py-3.5 px-4 font-extrabold">Calon Murid & NISN</th>
+                    <th class="py-3.5 px-4 font-extrabold">Asal Sekolah</th>
+                    <th class="py-3.5 px-4 font-extrabold">Jalur & Jurusan 1</th>
+                    <th class="py-3.5 px-4 font-extrabold">Berkas</th>
+                    <th class="py-3.5 px-4 font-extrabold">Status Seleksi</th>
+                    <th class="py-3.5 px-4 font-extrabold text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-applicants-tbody" class="divide-y divide-slate-100">
+                  <!-- Diisi oleh JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN TAB 3: PENGATURAN KONTEN & JADWAL -->
+        <div id="admin-panel-pengaturan" class="admin-tab-panel hidden">
+          <form onsubmit="saveAdminSettings(event)" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+              <div>
+                <h3 class="text-lg font-extrabold text-sahid-dark">Pengaturan Umum, Konten Website & Jadwal SPMB</h3>
+                <p class="text-xs text-slate-500">Perubahan yang disimpan langsung diterapkan ke seluruh halaman publik website.</p>
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white text-sm font-bold transition shadow">
+                <i class="fa-solid fa-floppy-disk mr-1.5"></i>Simpan Pengaturan
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Tahun Pelajaran</label>
+                <input type="text" id="set-tahun" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Status Pendaftaran Online</label>
+                <select id="set-status-buka" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                  <option value="true">DIBUKA (Aktif Menerima Pendaftar)</option>
+                  <option value="false">DITUTUP (Formulir Nonaktif)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">No. WhatsApp Panitia (Format 628...)</label>
+                <input type="text" id="set-wa" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Judul Utama Banner Beranda (Hero Title)</label>
+                <input type="text" id="set-hero-title" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Subjudul Banner Beranda (Hero Subtitle)</label>
+                <textarea id="set-hero-subtitle" rows="2" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"></textarea>
+              </div>
+            </div>
+
+            <!-- Editor 3 Gelombang -->
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+              <h4 class="text-sm font-extrabold text-sahid-navy">Jadwal & Promo Gelombang Pendaftaran</h4>
+              <div id="set-waves-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Diisi oleh JS -->
+              </div>
+            </div>
+
+            <!-- Editor Persyaratan Dokumen -->
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <label class="block text-sm font-extrabold text-sahid-navy">Daftar Persyaratan Dokumen (Pisahkan tiap item dengan baris baru)</label>
+              <textarea id="set-docs" rows="5" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"></textarea>
+            </div>
+
+            <!-- Editor FAQ -->
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-extrabold text-sahid-navy">Daftar Pertanyaan Umum (FAQ)</h4>
+                <button type="button" onclick="addFaqField()" class="text-xs font-bold text-sahid-navy hover:underline">+ Tambah Item FAQ</button>
+              </div>
+              <div id="set-faq-container" class="space-y-3">
+                <!-- Diisi oleh JS -->
               </div>
             </div>
           </form>
         </div>
-      </section>
-    </div>
 
-    <!-- ==================== VIEW 2: KARTU BUKTI PENDAFTARAN DIGITAL ==================== -->
-    <div id="viewRegistrationCard" class="hidden max-w-4xl mx-auto animate-step">
-      <div class="no-print mb-5 flex flex-wrap items-center justify-between gap-3 bg-[#061d45] border border-white/15 rounded-2xl p-4 text-white">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 flex items-center justify-center text-lg">
-            <i class="fa-solid fa-circle-check"></i>
-          </div>
-          <div>
-            <h2 class="font-display font-bold text-base sm:text-lg text-[#ffda76]">Kartu Bukti Pendaftaran SPMB</h2>
-            <p class="text-xs text-blue-200">Simpan atau cetak kartu ini sebagai syarat verifikasi berkas di SMK Sahid Jakarta.</p>
-          </div>
-        </div>
-        <button type="button" onclick="switchMainView('dashboard')" class="px-4 py-2.5 rounded-xl bg-[#f5ca65] hover:bg-[#ffda76] text-[#102750] font-bold text-xs sm:text-sm shadow transition flex items-center gap-2">
-          <i class="fa-solid fa-gauge-high"></i> Lihat Status & Berkas
-        </button>
-      </div>
-
-      <div id="printAreaContainer">
-        <div id="registrationCardPrintable" class="bg-white rounded-[24px] border-2 border-[#b5d5ff] shadow-2xl overflow-hidden">
-          <!-- Kop Kartu -->
-          <div class="bg-[#061d45] text-white px-6 py-5 border-b-4 border-[#f5ca65] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5">
-              <div class="w-12 h-12 rounded-xl bg-[#ffda76] text-[#061d45] flex items-center justify-center shrink-0">
-                <svg class="w-8 h-8" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M20 3L34 9V20C34 28.5 28 34.8 20 37C12 34.8 6 28.5 6 20V9L20 3Z" stroke="currentColor" stroke-width="2.6" fill="rgba(6,29,69,0.1)"/>
-                  <path d="M20 9L23.5 16L31 17L25.5 22.2L26.8 29.5L20 26L13.2 29.5L14.5 22.2L9 17L16.5 16L20 9Z" fill="currentColor"/>
-                </svg>
-              </div>
-              <div>
-                <div class="text-[11px] font-bold uppercase tracking-widest text-[#ffda76]">Yayasan Sahid Jaya • Jakarta</div>
-                <h3 class="font-display font-extrabold text-lg sm:text-xl tracking-tight">KARTU BUKTI PENDAFTARAN SPMB</h3>
-                <p id="cardYearText" class="text-xs text-blue-200">SMK Sahid Jakarta • Tahun Pelajaran 2027/2028</p>
-              </div>
-            </div>
-
-            <div class="bg-[#082b61] border border-[#ffda76]/50 rounded-xl px-4 py-2.5 text-left sm:text-right">
-              <div class="text-[10px] uppercase tracking-wider text-blue-200">Nomor Pendaftaran</div>
-              <div id="cardRegNumber" class="font-mono font-extrabold text-lg sm:text-xl text-[#ffda76] tracking-wider">SPMB27-0001</div>
-              <div id="cardRegDate" class="text-[10px] text-blue-200 mt-0.5">-</div>
-            </div>
-          </div>
-
-          <!-- Isi Kartu -->
-          <div class="p-6 sm:p-7 space-y-6">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
-              <div class="md:col-span-2 space-y-4">
-                <div>
-                  <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#0758a5] mb-2 border-b border-slate-200 pb-1">
-                    A. Identitas Calon Siswa
-                  </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-4 text-xs sm:text-sm">
-                    <div>
-                      <span class="text-slate-500 block text-[11px]">Nama Lengkap</span>
-                      <span id="cardNama" class="font-bold text-[#061d45]">-</span>
-                    </div>
-                    <div>
-                      <span class="text-slate-500 block text-[11px]">NISN / NIK</span>
-                      <span id="cardNisnNik" class="font-mono font-bold text-[#061d45]">-</span>
-                    </div>
-                    <div>
-                      <span class="text-slate-500 block text-[11px]">Tempat, Tanggal Lahir</span>
-                      <span id="cardTtl" class="font-semibold text-slate-800">-</span>
-                    </div>
-                    <div>
-                      <span class="text-slate-500 block text-[11px]">Asal Sekolah</span>
-                      <span id="cardSekolah" class="font-semibold text-slate-800">-</span>
-                    </div>
-                    <div>
-                      <span class="text-slate-500 block text-[11px]">Orang Tua / Wali</span>
-                      <span id="cardOrtu" class="font-semibold text-slate-800">-</span>
-                    </div>
-                    <div>
-                      <span class="text-slate-500 block text-[11px]">Kontak WhatsApp</span>
-                      <span id="cardWa" class="font-semibold text-slate-800">-</span>
-                    </div>
-                    <div class="sm:col-span-2">
-                      <span class="text-slate-500 block text-[11px]">Alamat Domisili</span>
-                      <span id="cardAlamat" class="font-semibold text-slate-800">-</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#0758a5] mb-2 border-b border-slate-200 pb-1">
-                    B. Pilihan Program Keahlian & Status Seleksi
-                  </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="p-3 rounded-xl bg-[#f3f7ff] border border-[#b5d5ff]">
-                      <span class="text-[10px] font-bold uppercase text-[#0758a5]">Pilihan Jurusan 1</span>
-                      <div id="cardPilihan1" class="font-display font-extrabold text-sm text-[#061d45] mt-0.5">-</div>
-                    </div>
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                      <span class="text-[10px] font-bold uppercase text-slate-500">Pilihan Jurusan 2</span>
-                      <div id="cardPilihan2" class="font-bold text-sm text-slate-700 mt-0.5">-</div>
-                    </div>
-                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <span class="text-[10px] font-bold uppercase text-amber-800">Jalur Pendaftaran</span>
-                        <div id="cardJalur" class="font-bold text-sm text-[#061d45]">-</div>
-                      </div>
-                      <span id="cardStatusBadge" class="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold text-xs">
-                        Menunggu Verifikasi
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- QR Verifikasi -->
-              <div class="bg-[#f3f7ff] border border-[#b5d5ff] rounded-2xl p-4 flex flex-col items-center text-center">
-                <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#061d45] mb-2">
-                  QR Verifikasi Panitia
-                </div>
-                <div id="cardQrContainer" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm"></div>
-                <div id="cardVerifyHash" class="font-mono text-[11px] font-bold text-[#0758a5] mt-2 tracking-wider">
-                  VRF-SAHID-2027
-                </div>
-                <p class="text-[10px] text-slate-500 mt-1.5 leading-relaxed">
-                  Tunjukkan kartu ini beserta dokumen asli saat verifikasi luring di Sekretariat SPMB SMK Sahid Jakarta.
-                </p>
-              </div>
-            </div>
-
-            <div class="pt-4 border-t border-dashed border-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-slate-600">
-              <div>
-                <strong>Sekretariat SPMB:</strong> Jl. H. Baping No. 42–43, Ciracas, Jakarta Timur
-              </div>
-              <div class="font-semibold text-[#061d45]">
-                Panitia SPMB SMK Sahid Jakarta
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tombol Aksi Kartu -->
-      <div class="no-print mt-5 flex flex-wrap items-center justify-between gap-3">
-        <button type="button" onclick="switchMainView('form')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm transition flex items-center gap-2">
-          <i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda
-        </button>
-
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button type="button" onclick="downloadSummaryTxt()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-blue-50 text-[#061d45] font-bold text-xs sm:text-sm shadow transition flex items-center gap-2">
-            <i class="fa-solid fa-file-lines text-[#0758a5]"></i> Unduh Ringkasan (.txt)
-          </button>
-          <button type="button" onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-[#f5ca65] hover:bg-[#ffda76] text-[#102750] font-extrabold text-xs sm:text-sm shadow-lg transition flex items-center gap-2">
-            <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== VIEW 3: DASHBOARD STATUS PENDAFTAR ==================== -->
-    <div id="viewApplicantDashboard" class="hidden max-w-5xl mx-auto animate-step space-y-6">
-      <div class="bg-[#061d45] border border-white/15 rounded-[24px] p-5 sm:p-7 text-white shadow-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="flex items-start sm:items-center gap-4">
-          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#ffda76] to-[#d9a738] text-[#061d45] font-display font-extrabold text-xl flex items-center justify-center shrink-0 shadow-md">
-            <i class="fa-solid fa-user-graduate"></i>
-          </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="dashRegNumber" class="font-mono font-extrabold text-xs px-2.5 py-0.5 rounded-lg bg-[#ffda76] text-[#061d45]">SPMB27-0001</span>
-              <span id="dashStatusBadge" class="text-xs px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-400/40 font-bold">
-                Menunggu Verifikasi
-              </span>
-            </div>
-            <h2 id="dashStudentName" class="font-display font-extrabold text-xl sm:text-2xl text-white mt-1">Nama Pendaftar</h2>
-            <p id="dashMajorInfo" class="text-xs sm:text-sm text-blue-200">Pilihan 1: - • Jalur: -</p>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button type="button" onclick="openCardFromDashboard()" class="px-4 py-2.5 rounded-xl bg-[#f5ca65] hover:bg-[#ffda76] text-[#102750] font-bold text-xs sm:text-sm shadow transition flex items-center gap-2">
-            <i class="fa-solid fa-id-card"></i> Kartu Bukti Pendaftaran
-          </button>
-          <button type="button" onclick="openModal('modalLogin')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm transition flex items-center gap-2">
-            <i class="fa-solid fa-magnifying-glass"></i> Cek Nomor Lain
-          </button>
-          <button type="button" onclick="switchMainView('form')" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-blue-100 font-semibold text-xs sm:text-sm transition flex items-center gap-2">
-            <i class="fa-solid fa-house"></i> Beranda
-          </button>
-        </div>
-      </div>
-
-      <!-- Catatan Panitia dari Google Sheets -->
-      <div id="dashAdminNoteBox" class="bg-amber-50 border-2 border-amber-300 rounded-[20px] p-4 sm:p-5 text-amber-950 shadow-lg flex items-start gap-3.5">
-        <div class="w-10 h-10 rounded-xl bg-amber-200 text-amber-900 flex items-center justify-center shrink-0 text-lg">
-          <i class="fa-solid fa-bullhorn"></i>
-        </div>
-        <div>
-          <div class="font-display font-extrabold text-sm text-amber-950">Catatan Resmi Panitia SPMB:</div>
-          <p id="dashAdminNoteText" class="text-xs sm:text-sm mt-1 leading-relaxed">-</p>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Status Berkas Terverifikasi -->
-        <div class="lg:col-span-2 bg-[#f3f7ff] border-2 border-[#b5d5ff] rounded-[24px] p-5 sm:p-6 shadow-xl">
-          <div class="pb-4 border-b border-[#b5d5ff]">
-            <h3 class="font-display font-extrabold text-base sm:text-lg text-[#061d45] flex items-center gap-2">
-              <i class="fa-solid fa-list-check text-[#0758a5]"></i> Status Verifikasi Berkas Fisik
-            </h3>
-            <p class="text-xs text-slate-600 mt-0.5">Status kelengkapan berkas yang telah diverifikasi oleh Panitia SPMB di Google Sheets.</p>
-          </div>
-          <div id="documentChecklistContainer" class="mt-4 space-y-2.5"></div>
-        </div>
-
-        <!-- Progres Seleksi -->
-        <div class="space-y-6">
-          <div class="bg-[#f3f7ff] border-2 border-[#b5d5ff] rounded-[24px] p-5 shadow-xl">
-            <h3 class="font-display font-extrabold text-base text-[#061d45] mb-3 flex items-center gap-2">
-              <i class="fa-solid fa-timeline text-[#0758a5]"></i> Progres Seleksi SPMB
-            </h3>
-            <ol class="relative border-l-2 border-[#0758a5]/30 ml-2.5 space-y-4 text-xs">
-              <li class="pl-5 relative">
-                <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white absolute -left-[8px] top-0.5"></span>
-                <div class="font-bold text-[#061d45]">1. Pendaftaran Online</div>
-                <div id="dashTimelineRegTime" class="text-slate-600">Formulir telah diterima server.</div>
-              </li>
-              <li class="pl-5 relative">
-                <span id="dashTimelineVerifDot" class="w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-white absolute -left-[8px] top-0.5"></span>
-                <div class="font-bold text-[#061d45]">2. Verifikasi Berkas Panitia</div>
-                <div id="dashTimelineVerifText" class="text-slate-600">Status: Menunggu Verifikasi</div>
-              </li>
-              <li class="pl-5 relative">
-                <span id="dashTimelineFinalDot" class="w-3.5 h-3.5 rounded-full bg-slate-300 border-2 border-white absolute -left-[8px] top-0.5"></span>
-                <div class="font-bold text-slate-700">3. Penetapan Hasil Seleksi</div>
-                <div id="dashTimelineFinalText" class="text-slate-500">Menunggu pengesahan panitia.</div>
-              </li>
-            </ol>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== VIEW 4: DASHBOARD ADMIN TERPADU (GOOGLE SHEETS) ==================== -->
-    <div id="viewAdminDashboard" class="hidden max-w-7xl mx-auto animate-step space-y-6">
-
-      <!-- Header Utama Dashboard Admin -->
-      <div class="bg-[#061d45] border border-[#ffda76]/35 rounded-[24px] p-5 sm:p-6 text-white shadow-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#ffda76] to-[#d9a738] text-[#061d45] flex items-center justify-center text-xl sm:text-2xl shrink-0 shadow-lg">
-            <i class="fa-solid fa-shield-halved"></i>
-          </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[11px] font-bold">
-                <i class="fa-solid fa-circle text-[8px] mr-1"></i> Mode Admin Aktif • SMK Sahid Jakarta
-              </span>
-              <span id="adminHeaderYearBadge" class="px-2.5 py-0.5 rounded-full bg-[#ffda76] text-[#061d45] text-[11px] font-extrabold">
-                TP 2027/2028
-              </span>
-            </div>
-            <h2 class="font-display font-extrabold text-xl sm:text-2xl text-white mt-1">
-              Panel Kontrol & Manajemen SPMB (Google Sheets)
-            </h2>
-            <p class="text-xs text-blue-200">Kelola verifikasi pendaftar, ubah pengaturan jadwal & pengumuman, serta atur kuota jurusan.</p>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button type="button" onclick="refreshAdminData()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2">
-            <i class="fa-solid fa-arrows-rotate"></i> Muat Ulang Data
-          </button>
-          <button type="button" onclick="switchMainView('form')" class="px-4 py-2.5 rounded-xl bg-[#f5ca65] hover:bg-[#ffda76] text-[#102750] font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-2">
-            <i class="fa-solid fa-eye"></i> Lihat Halaman Publik
-          </button>
-          <button type="button" onclick="adminLogout()" class="px-4 py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/40 font-bold text-xs sm:text-sm transition flex items-center gap-2">
-            <i class="fa-solid fa-right-from-bracket"></i> Logout
-          </button>
-        </div>
-      </div>
-
-      <!-- 4 Kartu Statistik Ringkas -->
-      <div id="adminStats" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
-
-      <!-- Navigasi Sub-Tab Dashboard Admin -->
-      <div class="bg-[#061d45] p-1.5 rounded-2xl border border-white/15 grid grid-cols-2 gap-1.5">
-        <button type="button" onclick="switchAdminSub('pendaftar', this)"
-          class="sub-btn active px-4 py-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 bg-[#f5ca65] text-[#102750] shadow">
-          <i class="fa-solid fa-user-check"></i>
-          <span>1. Data Pendaftar & Verifikasi</span>
-        </button>
-        <button type="button" onclick="switchAdminSub('pengaturan', this)"
-          class="sub-btn px-4 py-3 rounded-xl font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2 text-blue-100 hover:bg-white/10">
-          <i class="fa-solid fa-sliders"></i>
-          <span>2. Pengaturan Jadwal, Kuota & Akun</span>
-        </button>
-      </div>
-
-      <!-- ==================== SUB-TAB 1: DATA PENDAFTAR & VERIFIKASI ==================== -->
-      <section id="adm-sub-pendaftar" class="bg-[#f3f7ff] border-2 border-[#b5d5ff] rounded-[24px] p-5 sm:p-6 shadow-xl space-y-5 animate-step">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-[#b5d5ff]">
-          <div>
-            <h3 class="font-display font-extrabold text-base sm:text-lg text-[#061d45]">
-              Daftar Calon Murid & Verifikasi Kelengkapan Berkas
-            </h3>
-            <p class="text-xs text-slate-600">Klik <strong>Verifikasi</strong> untuk memeriksa biodata, mencentang berkas, dan mengubah status seleksi di Google Sheets.</p>
-          </div>
-          <button type="button" onclick="exportCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition flex items-center gap-2 self-start md:self-auto">
-            <i class="fa-solid fa-file-csv text-base"></i> Export Rekap (.CSV)
-          </button>
-        </div>
-
-        <!-- Filter & Pencarian Real-time -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="lg:col-span-2 relative">
-            <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
-            <input type="text" id="filterSearch" oninput="renderAdminTable()"
-              placeholder="Cari Nama, No. Pendaftaran, atau NISN..."
-              class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] outline-none text-xs sm:text-sm" />
-          </div>
-
-          <div>
-            <select id="filterJurusan" onchange="renderAdminTable()"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] outline-none text-xs sm:text-sm">
-              <option value="">Semua Jurusan</option>
-            </select>
-          </div>
-
-          <div>
-            <select id="filterStatus" onchange="renderAdminTable()"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] outline-none text-xs sm:text-sm">
-              <option value="">Semua Status</option>
-              <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
-              <option value="Berkas Lengkap">Berkas Lengkap</option>
-              <option value="Diterima">Diterima</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Tabel Pendaftar Responsif -->
-        <div class="overflow-x-auto rounded-2xl border border-[#b5d5ff] bg-white shadow-sm">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="bg-[#061d45] text-white text-[11px] sm:text-xs uppercase tracking-wider">
-                <th class="py-3.5 px-4">No. Pendaftaran</th>
-                <th class="py-3.5 px-4">Nama Siswa & NISN</th>
-                <th class="py-3.5 px-4">Asal Sekolah</th>
-                <th class="py-3.5 px-4">Pilihan Jurusan 1 & Jalur</th>
-                <th class="py-3.5 px-4">No. WhatsApp</th>
-                <th class="py-3.5 px-4">Status Seleksi</th>
-                <th class="py-3.5 px-4 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="adminTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- ==================== SUB-TAB 2: PENGATURAN JADWAL, KUOTA & AKUN ==================== -->
-      <section id="adm-sub-pengaturan" class="hidden bg-[#f3f7ff] border-2 border-[#b5d5ff] rounded-[24px] p-5 sm:p-6 shadow-xl space-y-6 animate-step">
-        <form id="adminSettingsForm" class="space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#b5d5ff]">
+        <!-- ADMIN TAB 4: MANAJEMEN JURUSAN & KUOTA -->
+        <div id="admin-panel-jurusan-admin" class="admin-tab-panel hidden space-y-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h3 class="font-display font-extrabold text-base sm:text-lg text-[#061d45]">
-                Pengaturan Umum SPMB, Kuota Jurusan & Akun Admin
-              </h3>
-              <p class="text-xs text-slate-600">Perubahan akan langsung disimpan ke tab <code>Settings</code> dan <code>Jurusan</code> di Google Sheets.</p>
+              <h3 class="text-lg font-extrabold text-sahid-dark">Manajemen Kompetensi Keahlian & Kuota Kursi</h3>
+              <p class="text-xs text-slate-500">Ubah kuota kursi, fasilitas laboratorium, atau tambah kompetensi keahlian baru.</p>
             </div>
-            <button type="submit" id="btnSaveSettings" class="px-5 py-2.5 rounded-xl bg-[#0758a5] hover:bg-[#06366f] text-[#ffda76] font-extrabold text-xs sm:text-sm shadow-lg transition flex items-center gap-2">
-              <i class="fa-solid fa-floppy-disk"></i> Simpan Semua Pengaturan ke Google Sheets
+            <button type="button" onclick="openMajorModal()" class="px-4 py-2.5 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 self-start sm:self-auto">
+              <i class="fa-solid fa-plus"></i>
+              <span>Tambah Jurusan Baru</span>
             </button>
           </div>
 
-          <div class="bg-white rounded-2xl border border-[#b5d5ff] p-4 sm:p-5 space-y-4">
-            <h4 class="font-display font-bold text-sm sm:text-base text-[#061d45] border-b border-slate-100 pb-2">
-              A. Konfigurasi Jadwal, Status & Kontak Panitia
-            </h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs sm:text-sm">
-              <div>
-                <label for="set_tahun" class="block text-xs font-bold text-[#102750] mb-1">Tahun Pelajaran</label>
-                <input type="text" id="set_tahun" class="w-full px-3.5 py-2 rounded-xl border border-[#b5d5ff] focus:border-[#0758a5] outline-none" />
+          <div id="admin-majors-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Diisi oleh JS -->
+          </div>
+        </div>
+
+        <!-- ADMIN TAB 5: KEAMANAN AKUN & BACKUP DATA -->
+        <div id="admin-panel-keamanan" class="admin-tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Ubah Username & Password -->
+          <form onsubmit="updateAdminCredentials(event)" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+              <div class="w-10 h-10 rounded-xl bg-sahid-panel text-sahid-navy flex items-center justify-center">
+                <i class="fa-solid fa-key"></i>
               </div>
               <div>
-                <label for="set_status" class="block text-xs font-bold text-[#102750] mb-1">Status Pendaftaran Online</label>
-                <select id="set_status" class="w-full px-3.5 py-2 rounded-xl border border-[#b5d5ff] focus:border-[#0758a5] outline-none font-semibold">
-                  <option value="DIBUKA">DIBUKA</option>
-                  <option value="DITUTUP">DITUTUP</option>
-                </select>
-              </div>
-              <div>
-                <label for="set_gelombang" class="block text-xs font-bold text-[#102750] mb-1">Gelombang Aktif</label>
-                <input type="text" id="set_gelombang" class="w-full px-3.5 py-2 rounded-xl border border-[#b5d5ff] focus:border-[#0758a5] outline-none" />
-              </div>
-              <div>
-                <label for="set_biaya" class="block text-xs font-bold text-[#102750] mb-1">Info Biaya / Beasiswa</label>
-                <input type="text" id="set_biaya" class="w-full px-3.5 py-2 rounded-xl border border-[#b5d5ff] focus:border-[#0758a5] outline-none" />
-              </div>
-              <div>
-                <label for="set_wa" class="block text-xs font-bold text-[#102750] mb-1">No. WhatsApp Panitia (Awali 62)</label>
-                <input type="text" id="set_wa" placeholder="6281280002027" class="w-full px-3.5 py-2 rounded-xl border border-[#b5d5ff] focus:border-[#0758a5] outline-none font-mono" />
-              </div>
-              <div>
-                <label for="set_newpass" class="block text-xs font-bold text-[#102750] mb-1">Password Admin Baru (Opsional)</label>
-                <input type="password" id="set_newpass" placeholder="Kosongkan jika tidak diubah" class="w-full px-3.5 py-2 rounded-xl border border-[#b5d5ff] focus:border-[#0758a5] outline-none" />
-              </div>
-              <div class="sm:col-span-2 lg:col-span-3">
-                <label for="set_pengumuman" class="block text-xs font-bold text-[#102750] mb-1">Teks Pengumuman Utama di Halaman Depan</label>
-                <textarea id="set_pengumuman" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-[#b5d5ff] focus:border-[#0758a5] outline-none"></textarea>
+                <h3 class="text-base font-extrabold text-sahid-dark">Ubah Akun Login Administrator</h3>
+                <p class="text-xs text-slate-500">Kredensial baru akan disimpan permanen di browser ini.</p>
               </div>
             </div>
-          </div>
 
-          <div class="bg-white rounded-2xl border border-[#b5d5ff] p-4 sm:p-5 space-y-4">
-            <h4 class="font-display font-bold text-sm sm:text-base text-[#061d45] border-b border-slate-100 pb-2">
-              B. Pengaturan Daya Tampung / Kuota Jurusan
-            </h4>
-            <div id="adminKuotaInputs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs sm:text-sm"></div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Username Administrator Baru</label>
+              <input type="text" id="cred-new-user" required minlength="4" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Password Baru (Minimal 6 Karakter)</label>
+              <input type="password" id="cred-new-pass" required minlength="6" placeholder="Masukkan password baru" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Konfirmasi Password Baru</label>
+              <input type="password" id="cred-confirm-pass" required minlength="6" placeholder="Ulangi password baru" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white font-bold text-sm transition shadow">
+              Simpan Perubahan Akun Admin
+            </button>
+          </form>
+
+          <!-- Backup, Restore & Reset -->
+          <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+            <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i class="fa-solid fa-database"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-extrabold text-sahid-dark">Backup, Restore & Pemeliharaan Database</h3>
+                <p class="text-xs text-slate-500">Cadangkan seluruh data pendaftar, jurusan, dan pengaturan dalam format JSON.</p>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <button type="button" onclick="exportFullBackupJSON()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-download"></i>
+                <span>Export Backup Database Lengkap (.JSON)</span>
+              </button>
+
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <label class="block text-xs font-bold uppercase text-slate-700">Restore / Import File Backup (.JSON)</label>
+                <input type="file" id="restore-json-file" accept=".json" onchange="importBackupJSON(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sahid-navy file:text-white hover:file:bg-sahid-dark cursor-pointer" />
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100">
+              <h4 class="text-xs font-extrabold uppercase text-rose-600 mb-2">Zona Reset Sistem</h4>
+              <p class="text-xs text-slate-500 mb-3">Menghapus seluruh data pendaftar dan mengembalikan konfigurasi ke pengaturan awal tahun ajaran.</p>
+              <button type="button" onclick="confirmResetSystem()" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs sm:text-sm transition">
+                <i class="fa-solid fa-rotate-left mr-1.5"></i>Reset Sistem ke Pengaturan Awal
+              </button>
+            </div>
           </div>
-        </form>
-      </section>
-    </div>
+        </div>
+      </div>
+    </section>
 
   </main>
 
-  <!-- ==================== FOOTER EMAS ==================== -->
-  <footer class="no-print bg-[#f3ca68] text-[#092b55] border-t border-[#d9b45a] mt-auto">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm font-semibold">
-      <div class="flex items-center gap-2 text-center sm:text-left">
-        <i class="fa-solid fa-school"></i>
-        <span>&copy; 2027 SPMB SMK Sahid Jakarta • Yayasan Sahid Jaya. Hak Cipta Dilindungi.</span>
+  <!-- FOOTER -->
+  <footer class="bg-sahid-dark text-blue-100 border-t border-white/10 mt-auto no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div>
+          <div class="flex items-center gap-3 text-white mb-3">
+            <div class="w-9 h-9 rounded-lg bg-sahid-gold text-sahid-dark flex items-center justify-center font-extrabold">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <span class="font-display font-extrabold text-base">SMK SAHID JAKARTA</span>
+          </div>
+          <p class="text-xs text-blue-200 leading-relaxed">
+            Lembaga pendidikan vokasi unggulan di bawah naungan Yayasan Sahid Jaya. Mencetak lulusan kompeten, berkarakter, dan siap bersaing di industri perhotelan, kuliner, pariwisata, serta ekonomi kreatif.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-sm font-extrabold text-white uppercase tracking-wider mb-3">Tautan Cepat</h4>
+          <ul class="space-y-2 text-xs">
+            <li><button type="button" onclick="navigateTo('beranda')" class="hover:text-sahid-gold transition">Beranda SPMB</button></li>
+            <li><button type="button" onclick="navigateTo('informasi')" class="hover:text-sahid-gold transition">Jadwal Gelombang & Syarat</button></li>
+            <li><button type="button" onclick="navigateTo('jurusan')" class="hover:text-sahid-gold transition">Program Keahlian & Kuota</button></li>
+            <li><button type="button" onclick="navigateTo('daftar')" class="hover:text-sahid-gold transition">Formulir Pendaftaran Online</button></li>
+            <li><button type="button" onclick="navigateTo('cek-status')" class="hover:text-sahid-gold transition">Cek Status & Cetak Kartu Bukti</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-sm font-extrabold text-white uppercase tracking-wider mb-3">Sekretariat SPMB</h4>
+          <ul class="space-y-2 text-xs text-blue-200">
+            <li><i class="fa-solid fa-location-dot text-sahid-gold w-4"></i> Jl. Jenderal Sudirman Kav. 86, Karet Tengsin, Tanah Abang, Jakarta Pusat 10220</li>
+            <li><i class="fa-solid fa-clock text-sahid-gold w-4"></i> Senin – Jumat (08.00 – 15.30 WIB) | Sabtu (08.00 – 13.00 WIB)</li>
+            <li><i class="fa-solid fa-envelope text-sahid-gold w-4"></i> spmb@smksahidjakarta.sch.id</li>
+          </ul>
+        </div>
       </div>
-      <div class="flex items-center gap-4 text-xs">
-        <button type="button" onclick="openModal('modalInfo')" class="hover:underline">Informasi SPMB</button>
-        <span>•</span>
-        <button type="button" onclick="openModal('modalSyarat')" class="hover:underline">Persyaratan</button>
-        <span>•</span>
-        <button type="button" onclick="openModal('modalFaq')" class="hover:underline">FAQ</button>
+      <div class="border-t border-white/10 mt-8 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-blue-300 gap-2">
+        <span>&copy; 2026–2028 Panitia SPMB SMK Sahid Jakarta — Yayasan Sahid Jaya.</span>
+        <span>Sistem Penerimaan Murid Baru Terpadu</span>
       </div>
     </div>
   </footer>
 
-  <!-- ==================== MODAL 1: INFORMASI SPMB ==================== -->
-  <div id="modalInfo" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#04122b]/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#f3f7ff] border-2 border-[#b5d5ff] rounded-[24px] max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-step">
-      <div class="step-header-grad px-6 py-4 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <i class="fa-solid fa-circle-info text-[#ffda76] text-lg"></i>
-          <h3 class="font-display font-extrabold text-base sm:text-lg">Informasi SPMB SMK Sahid Jakarta</h3>
+  <!-- =========================================================
+       MODAL 1: LOGIN ADMINISTRATOR
+  ========================================================= -->
+  <div id="admin-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-sahid-border">
+      <div class="bg-sahid-dark text-white p-6 flex items-center justify-between border-b-4 border-sahid-gold">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sahid-gold text-sahid-dark flex items-center justify-center font-bold">
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold">Login Administrator</h3>
+            <p class="text-xs text-blue-200">Portal Panitia SPMB SMK Sahid Jakarta</p>
+          </div>
         </div>
-        <button type="button" onclick="closeModal('modalInfo')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition">
-          <i class="fa-solid fa-xmark"></i>
+        <button type="button" onclick="closeModal('admin-login-modal')" class="text-blue-200 hover:text-white p-1.5">
+          <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
-      <div class="p-6 overflow-y-auto custom-scrollbar space-y-5 text-xs sm:text-sm text-slate-700">
-        <div>
-          <h4 class="font-display font-bold text-[#061d45] text-sm sm:text-base mb-2.5">Jadwal Gelombang Pendaftaran</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="p-3.5 rounded-2xl bg-white border-2 border-[#0758a5] shadow-sm">
-              <span class="inline-block px-2 py-0.5 rounded bg-[#0758a5] text-white text-[10px] font-bold uppercase">Gelombang 1</span>
-              <div class="font-extrabold text-[#061d45] mt-1.5">Early Bird</div>
-              <div class="text-xs text-slate-600 mt-0.5">Nov 2026 – Feb 2027</div>
-              <div class="text-[11px] text-emerald-700 font-semibold mt-1.5">Potongan Dana Pengembangan & Bebas Formulir</div>
-            </div>
-            <div class="p-3.5 rounded-2xl bg-white border border-[#b5d5ff]">
-              <span class="inline-block px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-bold uppercase">Gelombang 2</span>
-              <div class="font-extrabold text-[#061d45] mt-1.5">Reguler</div>
-              <div class="text-xs text-slate-600 mt-0.5">Mar 2027 – Mei 2027</div>
-              <div class="text-[11px] text-emerald-700 font-semibold mt-1.5">Potongan Beasiswa Rapor SMP/MTs</div>
-            </div>
-            <div class="p-3.5 rounded-2xl bg-white border border-[#b5d5ff]">
-              <span class="inline-block px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold uppercase">Gelombang 3</span>
-              <div class="font-extrabold text-[#061d45] mt-1.5">Tahap Akhir</div>
-              <div class="text-xs text-slate-600 mt-0.5">Jun 2027 – Jul 2027</div>
-              <div class="text-[11px] text-slate-600 font-semibold mt-1.5">Selama kuota jurusan masih tersedia</div>
-            </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
+        <div class="bg-sahid-panel border border-sahid-border rounded-xl p-3.5 text-xs text-slate-700 space-y-1">
+          <div class="font-bold text-sahid-navy flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Panduan Akses Awal Panitia:</span>
           </div>
+          <div>Username awal: <code class="bg-white px-1.5 py-0.5 rounded border border-sahid-border font-bold text-sahid-dark">admin_sahid</code></div>
+          <div>Password awal: <code class="bg-white px-1.5 py-0.5 rounded border border-sahid-border font-bold text-sahid-dark">SahidJkt#2027</code></div>
+          <div class="text-[11px] text-slate-500 pt-0.5">Kredensial dapat langsung diubah secara permanen pada menu Keamanan Akun di dalam dashboard.</div>
         </div>
 
         <div>
-          <h4 class="font-display font-bold text-[#061d45] text-sm sm:text-base mb-2">Jalur Seleksi Penerimaan</h4>
-          <ul class="space-y-2">
-            <li class="p-3 rounded-xl bg-white border border-[#b5d5ff]">
-              <strong class="text-[#0758a5]">1. Jalur Reguler:</strong> Terbuka untuk seluruh lulusan SMP/MTs/Sederajat melalui seleksi administrasi dan wawancara minat bakat.
-            </li>
-            <li class="p-3 rounded-xl bg-white border border-[#b5d5ff]">
-              <strong class="text-[#0758a5]">2. Jalur Prestasi Akademik / Non-Akademik:</strong> Bagi calon siswa dengan nilai rapor unggul atau sertifikat kejuaraan minimal tingkat Kota/Kabupaten.
-            </li>
-            <li class="p-3 rounded-xl bg-white border border-[#b5d5ff]">
-              <strong class="text-[#0758a5]">3. Jalur Afirmasi / Mitra Sahid:</strong> Program bantuan biaya pendidikan Yayasan Sahid Jaya bagi keluarga mitra Sahid maupun keluarga prasejahtera.
-            </li>
-          </ul>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Username Administrator</label>
+          <input type="text" id="login-username" required placeholder="Masukkan username" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy outline-none" />
         </div>
-      </div>
-      <div class="px-6 py-3.5 bg-white border-t border-[#b5d5ff] flex justify-end">
-        <button type="button" onclick="closeModal('modalInfo')" class="px-5 py-2 rounded-xl bg-[#0758a5] text-white font-bold text-xs sm:text-sm">Tutup</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 2: ALUR PENDAFTARAN ==================== -->
-  <div id="modalAlur" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#04122b]/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#f3f7ff] border-2 border-[#b5d5ff] rounded-[24px] max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-step">
-      <div class="step-header-grad px-6 py-4 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <i class="fa-solid fa-route text-[#ffda76] text-lg"></i>
-          <h3 class="font-display font-extrabold text-base sm:text-lg">Alur Pendaftaran SPMB (5 Tahap)</h3>
-        </div>
-        <button type="button" onclick="closeModal('modalAlur')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="p-6 overflow-y-auto custom-scrollbar space-y-3 text-xs sm:text-sm">
-        <div class="flex gap-3.5 p-3.5 rounded-2xl bg-white border border-[#b5d5ff]">
-          <div class="w-8 h-8 rounded-full bg-[#0758a5] text-white font-extrabold flex items-center justify-center shrink-0">1</div>
-          <div>
-            <div class="font-bold text-[#061d45]">Pengisian Formulir Online (5 Tahap)</div>
-            <p class="text-slate-600 text-xs mt-0.5">Pilih jalur pendaftaran & jurusan, isi data pribadi, alamat domisili, dan data orang tua/wali.</p>
-          </div>
-        </div>
-        <div class="flex gap-3.5 p-3.5 rounded-2xl bg-white border border-[#b5d5ff]">
-          <div class="w-8 h-8 rounded-full bg-[#0758a5] text-white font-extrabold flex items-center justify-center shrink-0">2</div>
-          <div>
-            <div class="font-bold text-[#061d45]">Penerbitan Kartu Bukti Pendaftaran</div>
-            <p class="text-slate-600 text-xs mt-0.5">Sistem menerbitkan Nomor Pendaftaran unik (contoh: SPMB27-0001) beserta Kartu Bukti Digital siap cetak.</p>
-          </div>
-        </div>
-        <div class="flex gap-3.5 p-3.5 rounded-2xl bg-white border border-[#b5d5ff]">
-          <div class="w-8 h-8 rounded-full bg-[#0758a5] text-white font-extrabold flex items-center justify-center shrink-0">3</div>
-          <div>
-            <div class="font-bold text-[#061d45]">Pantau Status Verifikasi via Cek Status</div>
-            <p class="text-slate-600 text-xs mt-0.5">Klik "Cek Status & Kartu" di pojok kanan atas dan masukkan Nomor Pendaftaran atau NISN Anda.</p>
-          </div>
-        </div>
-        <div class="flex gap-3.5 p-3.5 rounded-2xl bg-white border border-[#b5d5ff]">
-          <div class="w-8 h-8 rounded-full bg-[#0758a5] text-white font-extrabold flex items-center justify-center shrink-0">4</div>
-          <div>
-            <div class="font-bold text-[#061d45]">Verifikasi Berkas Fisik & Wawancara</div>
-            <p class="text-slate-600 text-xs mt-0.5">Hadir ke kampus SMK Sahid Jakarta dengan membawa Kartu Bukti Pendaftaran dan dokumen persyaratan asli.</p>
-          </div>
-        </div>
-        <div class="flex gap-3.5 p-3.5 rounded-2xl bg-white border border-[#b5d5ff]">
-          <div class="w-8 h-8 rounded-full bg-[#d9b45a] text-[#061d45] font-extrabold flex items-center justify-center shrink-0">5</div>
-          <div>
-            <div class="font-bold text-[#061d45]">Pengumuman Diterima & Daftar Ulang</div>
-            <p class="text-slate-600 text-xs mt-0.5">Peserta berstatus Diterima melanjutkan administrasi daftar ulang dan pengukuran seragam praktik.</p>
-          </div>
-        </div>
-      </div>
-      <div class="px-6 py-3.5 bg-white border-t border-[#b5d5ff] flex justify-end">
-        <button type="button" onclick="closeModal('modalAlur')" class="px-5 py-2 rounded-xl bg-[#0758a5] text-white font-bold text-xs sm:text-sm">Mengerti</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 3: PERSYARATAN ==================== -->
-  <div id="modalSyarat" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#04122b]/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#f3f7ff] border-2 border-[#b5d5ff] rounded-[24px] max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-step">
-      <div class="step-header-grad px-6 py-4 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <i class="fa-solid fa-file-shield text-[#ffda76] text-lg"></i>
-          <h3 class="font-display font-extrabold text-base sm:text-lg">Persyaratan Dokumen SPMB</h3>
-        </div>
-        <button type="button" onclick="closeModal('modalSyarat')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="p-6 overflow-y-auto custom-scrollbar space-y-2.5 text-xs sm:text-sm text-slate-700">
-        <p class="text-slate-600 mb-2">Calon siswa wajib menyiapkan berkas dokumen berikut saat verifikasi di SMK Sahid Jakarta:</p>
-        <div class="p-3 rounded-xl bg-white border border-[#b5d5ff] flex items-start gap-3">
-          <i class="fa-solid fa-check-circle text-[#0758a5] mt-0.5"></i>
-          <div>Kartu NISN / Screenshot NISN Aktif (10 digit angka) dari portal resmi Kemendikdasmen.</div>
-        </div>
-        <div class="p-3 rounded-xl bg-white border border-[#b5d5ff] flex items-start gap-3">
-          <i class="fa-solid fa-check-circle text-[#0758a5] mt-0.5"></i>
-          <div>Fotokopi Kartu Keluarga (KK) terbaru sebanyak 2 lembar (membawa dokumen asli saat verifikasi).</div>
-        </div>
-        <div class="p-3 rounded-xl bg-white border border-[#b5d5ff] flex items-start gap-3">
-          <i class="fa-solid fa-check-circle text-[#0758a5] mt-0.5"></i>
-          <div>Fotokopi Akta Kelahiran calon siswa sebanyak 2 lembar.</div>
-        </div>
-        <div class="p-3 rounded-xl bg-white border border-[#b5d5ff] flex items-start gap-3">
-          <i class="fa-solid fa-check-circle text-[#0758a5] mt-0.5"></i>
-          <div>Fotokopi Rapor SMP/MTs Semester 1–5 yang dilegalisir atau Surat Keterangan Lulus (SKL).</div>
-        </div>
-        <div class="p-3 rounded-xl bg-white border border-[#b5d5ff] flex items-start gap-3">
-          <i class="fa-solid fa-check-circle text-[#0758a5] mt-0.5"></i>
-          <div>Pas Foto berwarna terbaru ukuran 3x4 dan 4x6 masing-masing 4 lembar (latar belakang merah).</div>
-        </div>
-        <div class="p-3 rounded-xl bg-white border border-[#b5d5ff] flex items-start gap-3">
-          <i class="fa-solid fa-check-circle text-[#0758a5] mt-0.5"></i>
-          <div>Surat Keterangan Sehat & Tidak Buta Warna dari Puskesmas/Klinik resmi.</div>
-        </div>
-      </div>
-      <div class="px-6 py-3.5 bg-white border-t border-[#b5d5ff] flex justify-end">
-        <button type="button" onclick="closeModal('modalSyarat')" class="px-5 py-2 rounded-xl bg-[#0758a5] text-white font-bold text-xs sm:text-sm">Tutup</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 4: FAQ ==================== -->
-  <div id="modalFaq" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#04122b]/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#f3f7ff] border-2 border-[#b5d5ff] rounded-[24px] max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-step">
-      <div class="step-header-grad px-6 py-4 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <i class="fa-solid fa-circle-question text-[#ffda76] text-lg"></i>
-          <h3 class="font-display font-extrabold text-base sm:text-lg">Pertanyaan yang Sering Diajukan (FAQ)</h3>
-        </div>
-        <button type="button" onclick="closeModal('modalFaq')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="p-6 overflow-y-auto custom-scrollbar space-y-3 text-xs sm:text-sm">
-        <div class="rounded-2xl bg-white border border-[#b5d5ff] overflow-hidden">
-          <button type="button" onclick="toggleFaq(this)" class="w-full px-4 py-3.5 text-left font-bold text-[#061d45] flex items-center justify-between gap-2">
-            <span>1. Bagaimana jika pengisian formulir terhenti di tengah jalan?</span>
-            <i class="fa-solid fa-chevron-down text-[#0758a5] transition-transform"></i>
-          </button>
-          <div class="faq-answer hidden px-4 pb-3.5 text-slate-600 border-t border-slate-100 pt-2.5 leading-relaxed">
-            Formulir SPMB dilengkapi penyimpanan draf otomatis di browser Anda. Data yang sudah diketik akan tersimpan dan dapat dilanjutkan kapan saja menggunakan perangkat yang sama.
-          </div>
-        </div>
-        <div class="rounded-2xl bg-white border border-[#b5d5ff] overflow-hidden">
-          <button type="button" onclick="toggleFaq(this)" class="w-full px-4 py-3.5 text-left font-bold text-[#061d45] flex items-center justify-between gap-2">
-            <span>2. Bagaimana cara mencetak ulang Kartu Bukti Pendaftaran?</span>
-            <i class="fa-solid fa-chevron-down text-[#0758a5] transition-transform"></i>
-          </button>
-          <div class="faq-answer hidden px-4 pb-3.5 text-slate-600 border-t border-slate-100 pt-2.5 leading-relaxed">
-            Klik tombol "Cek Status & Kartu" di pojok kanan atas, masukkan Nomor Pendaftaran atau NISN Anda, lalu klik tombol "Kartu Bukti Pendaftaran" dan pilih "Cetak / Simpan PDF".
-          </div>
-        </div>
-        <div class="rounded-2xl bg-white border border-[#b5d5ff] overflow-hidden">
-          <button type="button" onclick="toggleFaq(this)" class="w-full px-4 py-3.5 text-left font-bold text-[#061d45] flex items-center justify-between gap-2">
-            <span>3. Apakah lulusan SMK Sahid Jakarta dibantu penempatan PKL dan kerja?</span>
-            <i class="fa-solid fa-chevron-down text-[#0758a5] transition-transform"></i>
-          </button>
-          <div class="faq-answer hidden px-4 pb-3.5 text-slate-600 border-t border-slate-100 pt-2.5 leading-relaxed">
-            Ya. Melalui Bursa Kerja Khusus (BKK) dan jaringan Sahid Hotels & Resorts serta mitra industri kreatif, siswa dibantu penempatan PKL nasional maupun internasional serta rekrutmen kerja.
-          </div>
-        </div>
-      </div>
-      <div class="px-6 py-3.5 bg-white border-t border-[#b5d5ff] flex justify-end">
-        <button type="button" onclick="closeModal('modalFaq')" class="px-5 py-2 rounded-xl bg-[#0758a5] text-white font-bold text-xs sm:text-sm">Tutup</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 5: CEK STATUS & KARTU PENDAFTAR ==================== -->
-  <div id="modalLogin" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#04122b]/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#f3f7ff] border-2 border-[#b5d5ff] rounded-[24px] max-w-md w-full shadow-2xl overflow-hidden animate-step">
-      <div class="step-header-grad px-6 py-4 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <i class="fa-solid fa-id-card text-[#ffda76] text-lg"></i>
-          <h3 class="font-display font-extrabold text-base sm:text-lg">Cek Status & Kartu Pendaftar</h3>
-        </div>
-        <button type="button" onclick="closeModal('modalLogin')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <form id="cekStatusForm" onsubmit="cekStatus(event)" class="p-6 space-y-4">
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Masukkan <strong>Nomor Pendaftaran</strong> (contoh: <code>SPMB27-0001</code>) atau <strong>NISN (10 digit)</strong> untuk melihat status verifikasi panitia dan mencetak Kartu Bukti Pendaftaran.
-        </p>
-
-        <div id="loginErrorBox" class="hidden p-3 rounded-xl bg-red-50 border border-red-300 text-red-700 text-xs font-medium"></div>
 
         <div>
-          <label for="inputCek" class="block text-xs font-bold text-[#102750] mb-1">Nomor Pendaftaran atau NISN</label>
-          <input type="text" id="inputCek" placeholder="Contoh: SPMB27-0001 atau 0091234567" required
-            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] outline-none text-sm font-mono uppercase" />
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Password</label>
+          <input type="password" id="login-password" required placeholder="Masukkan password" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy outline-none" />
         </div>
 
-        <button type="submit" id="btnCekStatus" class="w-full py-2.5 rounded-xl bg-[#0758a5] hover:bg-[#06366f] text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
-          <i class="fa-solid fa-magnifying-glass"></i> Cari Data di Server
+        <button type="submit" class="w-full py-3 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white font-bold text-sm transition shadow">
+          Masuk ke Panel Administrator
         </button>
       </form>
     </div>
   </div>
 
-  <!-- ==================== MODAL 6: LOGIN ADMIN ==================== -->
-  <div id="modalAdminLogin" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#04122b]/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#f3f7ff] border-2 border-[#b5d5ff] rounded-[24px] max-w-md w-full shadow-2xl overflow-hidden animate-step">
-      <div class="step-header-grad px-6 py-4 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <i class="fa-solid fa-shield-halved text-[#ffda76] text-lg"></i>
-          <h3 class="font-display font-extrabold text-base sm:text-lg">Login Administrator SPMB</h3>
+  <!-- =========================================================
+       MODAL 2: VERIFIKASI PENDAFTAR (ADMIN)
+  ========================================================= -->
+  <div id="verify-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-sahid-border my-8">
+      <div class="bg-sahid-navy text-white p-5 flex items-center justify-between border-b-2 border-sahid-gold">
+        <div>
+          <span class="text-xs font-bold text-sahid-gold uppercase">Verifikasi Berkas & Kelulusan</span>
+          <h3 id="verify-modal-title" class="text-lg font-extrabold">Detail Pendaftar</h3>
         </div>
-        <button type="button" onclick="closeModal('modalAdminLogin')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition">
-          <i class="fa-solid fa-xmark"></i>
+        <button type="button" onclick="closeModal('verify-modal')" class="text-blue-200 hover:text-white p-1.5">
+          <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
-      <form id="adminLoginForm" class="p-6 space-y-4">
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Masuk ke Panel Admin untuk mengelola verifikasi berkas pendaftar, mengubah jadwal gelombang, kuota jurusan, serta pengaturan sistem di Google Sheets.
-        </p>
+      <form onsubmit="saveVerification(event)" class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="verify-reg-id" />
 
-        <div id="adminLoginAlert" class="hidden p-3 rounded-xl bg-red-50 border border-red-300 text-red-700 text-xs font-medium"></div>
-
-        <div>
-          <label for="adm_user" class="block text-xs font-bold text-[#102750] mb-1">Username Admin</label>
-          <input type="text" id="adm_user" placeholder="Masukkan username admin" required
-            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] outline-none text-sm font-mono" />
+        <!-- Biodata Ringkas -->
+        <div id="verify-biodata-summary" class="bg-slate-50 rounded-xl p-4 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <!-- Diisi oleh JS -->
         </div>
 
-        <div>
-          <label for="adm_pass" class="block text-xs font-bold text-[#102750] mb-1">Password Admin</label>
-          <div class="relative">
-            <input type="password" id="adm_pass" placeholder="Masukkan password admin" required
-              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-white border border-[#b5d5ff] focus:border-[#0758a5] outline-none text-sm font-mono" />
-            <button type="button" onclick="toggleAdminPasswordVisibility()" aria-label="Tampilkan/Sembunyikan Sandi"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#0758a5]">
-              <i id="adminPasswordEyeIcon" class="fa-solid fa-eye"></i>
-            </button>
+        <!-- Checklist 5 Dokumen Fisik -->
+        <div class="space-y-2.5">
+          <label class="block text-sm font-extrabold text-sahid-dark">Checklist Kelengkapan 5 Berkas Fisik:</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-sahid-panel cursor-pointer">
+              <input type="checkbox" id="doc-akta" class="w-4 h-4 rounded text-sahid-navy" />
+              <span class="font-medium">1. Fotokopi Akta Kelahiran</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-sahid-panel cursor-pointer">
+              <input type="checkbox" id="doc-kk" class="w-4 h-4 rounded text-sahid-navy" />
+              <span class="font-medium">2. Fotokopi Kartu Keluarga (KK)</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-sahid-panel cursor-pointer">
+              <input type="checkbox" id="doc-rapor" class="w-4 h-4 rounded text-sahid-navy" />
+              <span class="font-medium">3. Fotokopi Rapor Sem. 1–5</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-sahid-panel cursor-pointer">
+              <input type="checkbox" id="doc-foto" class="w-4 h-4 rounded text-sahid-navy" />
+              <span class="font-medium">4. Pas Foto 3x4 (3 Lembar)</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-sahid-panel cursor-pointer sm:col-span-2">
+              <input type="checkbox" id="doc-skl" class="w-4 h-4 rounded text-sahid-navy" />
+              <span class="font-medium">5. SKL / Ijazah SMP atau Surat Keterangan Jalur Prestasi/Beasiswa</span>
+            </label>
           </div>
         </div>
 
-        <button type="submit" id="btnAdminLogin" class="w-full py-2.5 rounded-xl bg-[#061d45] hover:bg-[#0758a5] text-[#ffda76] font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
-          <i class="fa-solid fa-key"></i> Masuk Dashboard Admin
-        </button>
-      </form>
-    </div>
-  </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Status Seleksi Terkini</label>
+            <select id="verify-status" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold bg-white">
+              <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+              <option value="Berkas Lengkap">Berkas Lengkap</option>
+              <option value="Jadwal Wawancara">Jadwal Wawancara</option>
+              <option value="Diterima">Diterima</option>
+              <option value="Perlu Perbaikan">Perlu Perbaikan</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Jadwal Tes Minat & Wawancara</label>
+            <input type="text" id="verify-interview" placeholder="Contoh: Sabtu, 16 Jan 2027 Pukul 09.00 WIB" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+          </div>
+        </div>
 
-  <!-- ==================== MODAL 7: VERIFIKASI & DETAIL PENDAFTAR (ADMIN) ==================== -->
-  <div id="verifyModal" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#04122b]/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#f3f7ff] border-2 border-[#b5d5ff] rounded-[24px] max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-step">
-      <div class="step-header-grad px-6 py-4 text-white flex items-center justify-between">
         <div>
-          <span id="verifyModalRegBadge" class="font-mono text-xs font-extrabold px-2.5 py-0.5 rounded bg-[#ffda76] text-[#061d45]">SPMB27-XXXX</span>
-          <h3 id="verifyModalStudentTitle" class="font-display font-extrabold text-base sm:text-lg mt-1">Verifikasi Data & Berkas Pendaftar</h3>
-        </div>
-        <button type="button" onclick="closeModal('verifyModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <form id="verifyForm" class="flex-1 flex flex-col overflow-hidden">
-        <input type="hidden" id="ver_noPendaftaran" />
-        <div class="p-6 overflow-y-auto custom-scrollbar space-y-5 text-xs sm:text-sm">
-          <!-- Ringkasan Biodata Lengkap -->
-          <div id="modalDetailInfo" class="bg-white rounded-2xl border border-[#b5d5ff] p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
-
-          <!-- Checklist Berkas Fisik -->
-          <div class="bg-white rounded-2xl border border-[#b5d5ff] p-4 space-y-3">
-            <div class="font-display font-bold text-sm text-[#061d45] flex items-center justify-between">
-              <span><i class="fa-solid fa-folder-open text-[#0758a5] mr-1.5"></i> Checklist Kelengkapan Berkas Persyaratan</span>
-              <button type="button" onclick="checkAllVerifyDocs()" class="text-xs text-[#0758a5] font-bold hover:underline">Centang Semua</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <label class="p-2.5 rounded-xl bg-[#f3f7ff] border border-[#b5d5ff] flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-[#061d45]">
-                <input type="checkbox" name="berkas" value="Fotokopi Rapor SMP" class="w-4 h-4 rounded text-[#0758a5]" />
-                <span>Fotokopi Rapor SMP/MTs</span>
-              </label>
-              <label class="p-2.5 rounded-xl bg-[#f3f7ff] border border-[#b5d5ff] flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-[#061d45]">
-                <input type="checkbox" name="berkas" value="Fotokopi Kartu Keluarga (KK)" class="w-4 h-4 rounded text-[#0758a5]" />
-                <span>Fotokopi Kartu Keluarga (KK)</span>
-              </label>
-              <label class="p-2.5 rounded-xl bg-[#f3f7ff] border border-[#b5d5ff] flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-[#061d45]">
-                <input type="checkbox" name="berkas" value="Fotokopi Akta Kelahiran" class="w-4 h-4 rounded text-[#0758a5]" />
-                <span>Fotokopi Akta Kelahiran</span>
-              </label>
-              <label class="p-2.5 rounded-xl bg-[#f3f7ff] border border-[#b5d5ff] flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-[#061d45]">
-                <input type="checkbox" name="berkas" value="Pas Foto 3x4 & 4x6" class="w-4 h-4 rounded text-[#0758a5]" />
-                <span>Pas Foto 3x4 & 4x6</span>
-              </label>
-              <label class="p-2.5 rounded-xl bg-[#f3f7ff] border border-[#b5d5ff] flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-[#061d45] sm:col-span-2">
-                <input type="checkbox" name="berkas" value="Surat Keterangan Sehat" class="w-4 h-4 rounded text-[#0758a5]" />
-                <span>Surat Keterangan Sehat & Tidak Buta Warna</span>
-              </label>
-            </div>
-          </div>
-
-          <!-- Penetapan Status Seleksi & Catatan Panitia -->
-          <div class="bg-white rounded-2xl border border-[#b5d5ff] p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="ver_status" class="block text-xs font-bold text-[#102750] mb-1">
-                Status Seleksi Pendaftar
-              </label>
-              <select id="ver_status" class="w-full px-3.5 py-2.5 rounded-xl border border-[#b5d5ff] focus:border-[#0758a5] outline-none text-sm font-bold text-[#061d45]">
-                <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
-                <option value="Berkas Lengkap">Berkas Lengkap</option>
-                <option value="Diterima">Diterima</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="ver_catatan" class="block text-xs font-bold text-[#102750] mb-1">
-                Catatan Panitia (Tampil saat Siswa Cek Status)
-              </label>
-              <input type="text" id="ver_catatan" placeholder="Contoh: Berkas lengkap, silakan hadir wawancara..."
-                class="w-full px-3.5 py-2.5 rounded-xl border border-[#b5d5ff] focus:border-[#0758a5] outline-none text-xs sm:text-sm" />
-            </div>
-          </div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Catatan Panitia untuk Pendaftar</label>
+          <textarea id="verify-notes" rows="2" placeholder="Tulis instruksi atau keterangan hasil verifikasi..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"></textarea>
         </div>
 
-        <div class="px-6 py-4 bg-white border-t border-[#b5d5ff] flex flex-wrap items-center justify-between gap-2">
-          <button type="button" onclick="deleteCurrentPendaftar()" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs sm:text-sm flex items-center gap-1.5">
-            <i class="fa-solid fa-trash-can"></i> Hapus Data
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+          <button type="button" onclick="deleteApplicantFromModal()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-bold transition">
+            <i class="fa-solid fa-trash-can mr-1.5"></i>Hapus Pendaftar
           </button>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="closeModal('verifyModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">
-              Batal
-            </button>
-            <button type="submit" id="btnSaveVerify" class="px-5 py-2.5 rounded-xl bg-[#0758a5] hover:bg-[#06366f] text-[#ffda76] font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-2">
-              <i class="fa-solid fa-check-double"></i> Simpan Verifikasi
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('verify-modal')" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs sm:text-sm font-bold">Batal</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white text-xs sm:text-sm font-bold transition shadow">
+              Simpan Status Verifikasi
             </button>
           </div>
         </div>
@@ -1500,7 +1338,161 @@
     </div>
   </div>
 
-  <!-- File JavaScript Terhubung ke Google Apps Script -->
+  <!-- =========================================================
+       MODAL 3: TAMBAH PENDAFTAR OFFLINE (SEKRETARIAT)
+  ========================================================= -->
+  <div id="offline-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl border border-sahid-border my-8">
+      <div class="bg-sahid-navy text-white p-5 flex items-center justify-between border-b-2 border-sahid-gold">
+        <div>
+          <span class="text-xs font-bold text-sahid-gold uppercase">Input Sekretariat</span>
+          <h3 class="text-lg font-extrabold">Tambah Pendaftar Offline</h3>
+        </div>
+        <button type="button" onclick="closeModal('offline-modal')" class="text-blue-200 hover:text-white p-1.5">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveOfflineApplicant(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nama Lengkap Calon Murid *</label>
+            <input type="text" id="off-nama" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">NISN (10 Digit) *</label>
+            <input type="text" id="off-nisn" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'')" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">NIK (16 Digit) *</label>
+            <input type="text" id="off-nik" maxlength="16" oninput="this.value=this.value.replace(/[^0-9]/g,'')" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Jenis Kelamin *</label>
+            <select id="off-jk" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white">
+              <option value="Laki-laki">Laki-laki</option>
+              <option value="Perempuan">Perempuan</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Asal Sekolah (SMP/MTs) *</label>
+            <input type="text" id="off-sekolah" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Jalur Pendaftaran *</label>
+            <select id="off-jalur" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white">
+              <option value="Reguler">Reguler</option>
+              <option value="Prestasi">Prestasi</option>
+              <option value="Beasiswa Yayasan Sahid">Beasiswa Yayasan Sahid</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">No. WhatsApp Aktif *</label>
+            <input type="tel" id="off-wa" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Pilihan Jurusan 1 *</label>
+            <select id="off-jurusan1" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Pilihan Jurusan 2 *</label>
+            <select id="off-jurusan2" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nama Orang Tua / Wali *</label>
+            <input type="text" id="off-ortu" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Status Awal</label>
+            <select id="off-status" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white">
+              <option value="Berkas Lengkap">Berkas Lengkap</option>
+              <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+              <option value="Diterima">Diterima</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Alamat Domisili *</label>
+            <input type="text" id="off-alamat" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('offline-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-bold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white text-sm font-bold">Simpan Pendaftar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: TAMBAH / EDIT JURUSAN (ADMIN)
+  ========================================================= -->
+  <div id="major-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-sahid-border">
+      <div class="bg-sahid-navy text-white p-5 flex items-center justify-between border-b-2 border-sahid-gold">
+        <h3 id="major-modal-title" class="text-lg font-extrabold">Kelola Kompetensi Keahlian</h3>
+        <button type="button" onclick="closeModal('major-modal')" class="text-blue-200 hover:text-white p-1.5">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveMajorForm(event)" class="p-6 space-y-4">
+        <input type="hidden" id="maj-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nama Kompetensi Keahlian *</label>
+            <input type="text" id="maj-name" required placeholder="Contoh: Perhotelan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Kode *</label>
+            <input type="text" id="maj-code" required placeholder="HTL" maxlength="6" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm uppercase" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Kuota Kursi *</label>
+            <input type="number" id="maj-quota" required min="1" max="500" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Ikon FontAwesome</label>
+            <select id="maj-icon" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white">
+              <option value="fa-hotel">Hotel (Perhotelan)</option>
+              <option value="fa-utensils">Kuliner (Tata Boga)</option>
+              <option value="fa-plane-departure">Wisata (Travel)</option>
+              <option value="fa-pen-nib">Desain (DKV)</option>
+              <option value="fa-laptop-code">Teknologi / Komputer</option>
+              <option value="fa-briefcase">Bisnis & Manajemen</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Deskripsi Kompetensi *</label>
+          <textarea id="maj-desc" rows="2" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Fasilitas Praktik *</label>
+          <input type="text" id="maj-facilities" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Prospek Karier Lulusan *</label>
+          <input type="text" id="maj-careers" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('major-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-bold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white text-sm font-bold">Simpan Jurusan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT APPLICATION ENGINE (TERHUBUNG KE GOOGLE SHEETS)
+  ========================================================= -->
   <script src="app.js"></script>
 </body>
 </html>

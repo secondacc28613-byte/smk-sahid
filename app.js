@@ -1,1148 +1,465 @@
+// =========================================================================
+// PORTAL SPMB ONLINE — SMK SAHID JAKARTA (TAHUN PELAJARAN 2027/2028)
+// Terintegrasi Real-Time dengan Google Sheets via Google Apps Script Web App
+// =========================================================================
+
 const API_URL = 'https://script.google.com/macros/s/AKfycbxjTIPO3J0_uk1h5ZgMWpcCukZAfk0mkHVlq3Vaqkq8tdACm_ecjG4zMbVKICv46idB/exec';
 
-let appState = {
-  settings: {},
-  jurusan: [],
-  adminAuth: null,
-  adminPendaftar: []
+// ---------------------------------------------------------
+// 1. STORAGE KEYS & DEFAULT FALLBACK DATA
+// ---------------------------------------------------------
+const STORAGE_KEYS = {
+  SETTINGS: 'spmb_sahid_2027_settings',
+  MAJORS: 'spmb_sahid_2027_majors',
+  APPLICANTS: 'spmb_sahid_2027_applicants',
+  DRAFT: 'spmb_sahid_2027_draft',
+  ADMIN_CRED: 'spmb_sahid_2027_admin_cred',
+  ADMIN_SESSION: 'spmb_sahid_2027_admin_session'
 };
 
-// NAVIGASI TAB UTAMA
-document.querySelectorAll('.nav-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-  });
-});
+const DEFAULT_ADMIN_CRED = {
+  username: 'admin_sahid',
+  password: 'SahidJkt#2027'
+};
 
-// ==================== KOMUNIKASI API GOOGLE SHEETS (ANTI-CORS) ====================
+const DEFAULT_SETTINGS = {
+  tahunPelajaran: '2027/2028',
+  isOpen: true,
+  waPanitia: '6281234567890',
+  heroTitle: 'Wujudkan Karier Profesional di Industri Pariwisata, Kuliner & Ekonomi Kreatif',
+  heroSubtitle: 'Bergabunglah bersama SMK Sahid Jakarta. Sekolah menengah kejuruan unggulan di bawah naungan Yayasan Sahid Jaya dengan kurikulum berbasis industri perhotelan, boga, wisata, dan desain kreatif.',
+  waves: [
+    {
+      name: 'Gelombang 1 (Early Bird)',
+      period: '1 Oktober 2026 – 31 Januari 2027',
+      promo: 'Gratis Biaya Formulir + Potongan Dana Pengembangan 50%',
+      active: true
+    },
+    {
+      name: 'Gelombang 2 (Reguler I)',
+      period: '1 Februari 2027 – 30 April 2027',
+      promo: 'Potongan Dana Pengembangan 25% + Gratis Seragam Praktik',
+      active: false
+    },
+    {
+      name: 'Gelombang 3 (Reguler II)',
+      period: '1 Mei 2027 – 15 Juli 2027',
+      promo: 'Pendaftaran Reguler (Selama Kuota Kursi Masih Tersedia)',
+      active: false
+    }
+  ],
+  documents: [
+    'Cetak Kartu Bukti Pendaftaran Online (ber-QR Code)',
+    'Fotokopi Akta Kelahiran (2 lembar)',
+    'Fotokopi Kartu Keluarga / KK (2 lembar)',
+    'Fotokopi Rapor SMP/MTs Semester 1–5 yang dilegalisir (1 rangkap)',
+    'Pas foto berwarna ukuran 3x4 latar belakang merah (3 lembar)',
+    'Surat Keterangan Lulus (SKL) / Ijazah SMP & Sertifikat Prestasi/KIP (jika jalur khusus)'
+  ],
+  faqs: [
+    {
+      q: 'Kapan pendaftaran SPMB SMK Sahid Jakarta Tahun Pelajaran 2027/2028 dibuka?',
+      a: 'Pendaftaran dibuka mulai 1 Oktober 2026 melalui Gelombang 1 (Early Bird) hingga 15 Juli 2027 (Gelombang 3), atau ditutup lebih awal apabila kuota kursi tiap kompetensi keahlian telah terpenuhi.'
+    },
+    {
+      q: 'Apakah lulusan SMK Sahid Jakarta disalurkan bekerja atau bisa melanjutkan kuliah?',
+      a: 'Ya. SMK Sahid Jakarta memiliki Bursa Kerja Khusus (BKK) yang bermitra dengan jaringan Sahid Hotels & Resorts serta ratusan industri pariwisata, kuliner, dan kreatif. Lulusan juga memiliki jalur khusus untuk melanjutkan kuliah ke Universitas Sahid Jakarta.'
+    },
+    {
+      q: 'Bagaimana cara mencetak ulang Kartu Bukti Pendaftaran jika lupa menyimpan?',
+      a: 'Silakan buka menu "Cek Status Pendaftar", masukkan Nomor Pendaftaran (SPMB27-XXXX) dan NISN 10 digit Anda, lalu klik tombol "Cetak / Simpan PDF".'
+    },
+    {
+      q: 'Apakah calon murid boleh memilih dua kompetensi keahlian?',
+      a: 'Ya, setiap calon murid wajib memilih Kompetensi Keahlian 1 (utama) dan Kompetensi Keahlian 2 (cadangan) yang berbeda sebagai bahan pertimbangan saat tes pemetaan minat bakat.'
+    }
+  ]
+};
+
+const DEFAULT_MAJORS = [
+  {
+    id: 'maj-pht',
+    code: 'PHT',
+    name: 'Perhotelan',
+    quota: 36,
+    serverTerisi: 0,
+    icon: 'fa-hotel',
+    desc: 'Mempelajari operasional perhotelan berstandar internasional meliputi Front Office, Housekeeping, Laundry, Food & Beverage Service, serta pelayanan prima (hospitality excellence).',
+    facilities: 'Mock-up Kamar Hotel Bintang 4, Front Desk Simulator, Lab Housekeeping & Laundry.',
+    careers: 'Front Desk Agent, Guest Relations Officer, Housekeeping Supervisor, Staf Kapal Pesiar (Cruise Line).'
+  },
+  {
+    id: 'maj-kul',
+    code: 'KUL',
+    name: 'Kuliner (Tata Boga)',
+    quota: 72,
+    serverTerisi: 0,
+    icon: 'fa-utensils',
+    desc: 'Membekali peserta didik dengan teknik pengolahan masakan Nusantara, Kontinental, Oriental, seni Pastry & Bakery, serta manajemen dapur profesional.',
+    facilities: 'Main Kitchen Standar Industri, Pastry & Bakery Lab, Training Restaurant.',
+    careers: 'Commis Chef, Pastry & Baker, Barista, Food Stylist, Pengusaha Kuliner & Katering.'
+  },
+  {
+    id: 'maj-ulw',
+    code: 'ULW',
+    name: 'Usaha Layanan Wisata',
+    quota: 36,
+    serverTerisi: 0,
+    icon: 'fa-plane-departure',
+    desc: 'Fokus pada perencanaan paket perjalanan wisata domestik & mancanegara, reservasi tiket penerbangan (ticketing), pemanduan wisata (tour guiding), dan pengelolaan MICE.',
+    facilities: 'Lab Simulasi Travel Bureau, Sistem Reservasi Tiket Terkomputerisasi, Ruang Praktik MICE.',
+    careers: 'Tour Planner, Ticketing & Reservation Staff, Tour Leader/Guide, Event Organizer, Staf Maskapai.'
+  },
+  {
+    id: 'maj-dkv',
+    code: 'DKV',
+    name: 'Desain Komunikasi Visual (DKV)',
+    quota: 36,
+    serverTerisi: 0,
+    icon: 'fa-pen-nib',
+    desc: 'Mengembangkan kreativitas di bidang desain grafis, fotografi komersial, videografi, ilustrasi digital, branding, dan produksi konten media sosial.',
+    facilities: 'Lab Komputer Grafis Spesifikasi Tinggi, Studio Fotografi & Videografi, Perangkat Audio-Visual.',
+    careers: 'Graphic Designer, UI/UX Junior Designer, Content Creator, Photographer/Videographer.'
+  }
+];
+
+// ---------------------------------------------------------
+// 2. STATE MANAGEMENT & GOOGLE SHEETS API CLIENT
+// ---------------------------------------------------------
+let appState = {
+  settings: null,
+  majors: [],
+  applicants: [],
+  currentStep: 1,
+  activeApplicantForPrint: null,
+  serverConnected: false,
+  adminLoadedFromServer: false
+};
+
+async function apiGet() {
+  const sep = API_URL.includes('?') ? '&' : '?';
+  const res = await fetch(`${API_URL}${sep}_t=${Date.now()}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return await res.json();
+}
+
 async function apiPost(payload) {
   const res = await fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(payload)
   });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return await res.json();
 }
 
-// ==================== MUAT DATA PUBLIK & KUOTA REAL-TIME ====================
-async function loadInitialData() {
-  try {
-    const res = await fetch(API_URL);
-    const json = await res.json();
-    if (!json.success) return;
-
-    appState.settings = json.settings || {};
-    appState.jurusan = json.jurusan || [];
-
-    const s = appState.settings;
-    const tp = s.Tahun_Pelajaran || '2027/2028';
-    const status = (s.Status_SPMB || 'DIBUKA').toUpperCase();
-
-    document.title = `SPMB • SMK Sahid Jakarta — Tahun Pelajaran ${tp}`;
-    document.getElementById('navSubtitle').innerText = 'Sistem Penerimaan Murid Baru TP ' + tp;
-    document.getElementById('posterYearBadge').innerText = 'TP ' + tp;
-    document.getElementById('heroStatus').innerText = 'SPMB TP ' + tp + ' • STATUS: ' + status;
-    document.getElementById('heroAnnouncement').innerText = s.Pengumuman || 'Pendaftaran Murid Baru SMK Sahid Jakarta telah dibuka.';
-    document.getElementById('heroWave').innerText = 'Jadwal: ' + (s.Gelombang_Aktif || '-');
-    document.getElementById('heroFee').innerText = 'Info: ' + (s.Info_Biaya || '-');
-    document.getElementById('formHeaderWaveBadge').innerText = 'FORMULIR ONLINE RESMI • ' + (s.Gelombang_Aktif || 'TP ' + tp).toUpperCase();
-    document.getElementById('statementYearLabel').innerText = 'SPMB SMK Sahid Jakarta Tahun Pelajaran ' + tp;
-    document.getElementById('cardYearText').innerText = 'SMK Sahid Jakarta • Tahun Pelajaran ' + tp;
-    document.getElementById('adminHeaderYearBadge').innerText = 'TP ' + tp;
-
-    if (s.WA_Panitia) {
-      document.getElementById('waHelpLink').href = 'https://wa.me/' + s.WA_Panitia;
-    }
-
-    // Cek apakah status pendaftaran DITUTUP
-    const isClosed = status === 'DITUTUP';
-    document.getElementById('registrationClosedBanner').classList.toggle('hidden', !isClosed);
-    document.getElementById('spmbForm').classList.toggle('hidden', isClosed);
-
-    renderQuotaCards();
-    populateJurusanSelects();
-  } catch (err) {
-    document.getElementById('heroAnnouncement').innerText =
-      'Gagal terhubung ke server. Pastikan API_URL di app.js sudah diisi dengan URL Web App Google Apps Script.';
-    document.getElementById('quotaGrid').innerHTML =
-      '<div class="rounded-xl bg-red-500/20 border border-red-400/40 p-3 text-xs text-red-200">Gagal memuat data kuota dari Google Sheets.</div>';
-  }
-}
-
-function getMajorIcon(kode, nama) {
-  const key = ((kode || '') + ' ' + (nama || '')).toLowerCase();
-  if (key.includes('hotel') || key.includes('ph')) return 'fa-hotel';
-  if (key.includes('kuliner') || key.includes('boga') || key.includes('kl')) return 'fa-utensils';
-  if (key.includes('wisata') || key.includes('ulp')) return 'fa-plane-departure';
+function guessMajorIcon(code, name) {
+  const key = `${code || ''} ${name || ''}`.toLowerCase();
+  if (key.includes('hotel') || key.includes('pht') || key.includes('htl')) return 'fa-hotel';
+  if (key.includes('kuliner') || key.includes('boga') || key.includes('kul') || key.includes('klr')) return 'fa-utensils';
+  if (key.includes('wisata') || key.includes('ulw') || key.includes('ulp')) return 'fa-plane-departure';
   if (key.includes('desain') || key.includes('dkv')) return 'fa-pen-nib';
-  if (key.includes('kantor') || key.includes('mplb')) return 'fa-briefcase';
-  return 'fa-graduation-cap';
+  if (key.includes('komputer') || key.includes('tkj') || key.includes('rpl')) return 'fa-laptop-code';
+  return 'fa-briefcase';
 }
 
-function renderQuotaCards() {
-  const grid = document.getElementById('quotaGrid');
-  const list = appState.jurusan || [];
-  document.getElementById('posterMajorsHeader').innerHTML =
-    `<i class="fa-solid fa-graduation-cap"></i> ${list.length} Program Keahlian & Sisa Kuota`;
-
-  grid.innerHTML = list.map((j, idx) => {
-    const pct = j.kuota > 0 ? Math.min(100, Math.round((j.terisi / j.kuota) * 100)) : 0;
-    const icon = getMajorIcon(j.kode, j.nama);
-    return `
-      <button type="button" onclick="quickSelectMajor('${escapeAttr(j.nama)}')"
-        class="w-full text-left group rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 hover:border-[#ffda76]/60 p-3 transition flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-[#ffda76]/20 text-[#ffda76] flex items-center justify-center shrink-0 group-hover:bg-[#ffda76] group-hover:text-[#061d45] transition">
-          <i class="fa-solid ${icon}"></i>
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-xs sm:text-sm text-white group-hover:text-[#ffda76] transition truncate">
-              ${idx + 1}. ${escapeHtml(j.nama)}
-            </span>
-            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 ${j.sisa > 0 ? 'bg-[#ffda76]/20 text-[#ffda76]' : 'bg-red-500/30 text-red-200'}">
-              Sisa ${j.sisa} / ${j.kuota} Kursi
-            </span>
-          </div>
-          <div class="text-[11px] text-blue-200 truncate mt-0.5">${escapeHtml(j.deskripsi || '')}</div>
-          <div class="w-full h-1.5 bg-white/15 rounded-full mt-1.5 overflow-hidden">
-            <div class="h-full bg-[#ffda76] rounded-full transition-all duration-300" style="width:${pct}%"></div>
-          </div>
-        </div>
-      </button>
-    `;
-  }).join('');
+function guessMajorFacilities(code, name) {
+  const key = `${code || ''} ${name || ''}`.toLowerCase();
+  if (key.includes('hotel') || key.includes('pht')) return 'Mock-up Kamar Hotel Bintang 4, Front Desk Simulator, Lab Housekeeping & Laundry.';
+  if (key.includes('kuliner') || key.includes('boga') || key.includes('kul')) return 'Main Kitchen Standar Industri, Pastry & Bakery Lab, Training Restaurant.';
+  if (key.includes('wisata') || key.includes('ulw')) return 'Lab Simulasi Travel Bureau, Sistem Reservasi Tiket Terkomputerisasi, Ruang Praktik MICE.';
+  if (key.includes('desain') || key.includes('dkv')) return 'Lab Komputer Grafis Spesifikasi Tinggi, Studio Fotografi & Videografi, Perangkat Audio-Visual.';
+  return 'Laboratorium Praktik Standar Industri & Ruang Simulasi Kerja.';
 }
 
-function populateJurusanSelects() {
-  const prev1 = document.getElementById('f_jurusan1').value;
-  const prev2 = document.getElementById('f_jurusan2').value;
+/**
+ * Menormalkan baris data pendaftar dari Google Sheets agar cocok
+ * dengan seluruh komponen tampilan (Kartu Bukti & Tabel Verifikasi Admin).
+ */
+function normalizeServerRecord(r) {
+  if (!r) return null;
 
-  const opts = '<option value="">-- Pilih Kompetensi Keahlian --</option>' +
-    appState.jurusan.map(j => `<option value="${escapeAttr(j.nama)}">${escapeHtml(j.nama)} (Sisa Kuota: ${j.sisa})</option>`).join('');
-
-  document.getElementById('f_jurusan1').innerHTML = opts;
-  document.getElementById('f_jurusan2').innerHTML = opts;
-
-  if (prev1) document.getElementById('f_jurusan1').value = prev1;
-  if (prev2) document.getElementById('f_jurusan2').value = prev2;
-  handleMajorChange();
-
-  const filterOpts = '<option value="">Semua Jurusan</option>' +
-    appState.jurusan.map(j => `<option value="${escapeAttr(j.nama)}">${escapeHtml(j.nama)}</option>`).join('');
-  document.getElementById('filterJurusan').innerHTML = filterOpts;
-}
-
-function handleMajorChange() {
-  const j1Select = document.getElementById('f_jurusan1');
-  const j2Select = document.getElementById('f_jurusan2');
-  const j1 = j1Select.value;
-
-  Array.from(j2Select.options).forEach(opt => {
-    if (opt.value && opt.value === j1) {
-      opt.disabled = true;
-      if (j2Select.value === j1) {
-        j2Select.value = '';
-        showToast('Pilihan Jurusan 2 dikosongkan agar tidak sama dengan Pilihan 1.', 'info');
-      }
-    } else {
-      opt.disabled = false;
-    }
-  });
-
-  const majorObj = appState.jurusan.find(m => m.nama === j1);
-  const iconBox = document.getElementById('majorPreviewIcon');
-  const codeEl = document.getElementById('majorPreviewCode');
-  const quotaBadge = document.getElementById('majorPreviewQuotaBadge');
-  const titleEl = document.getElementById('majorPreviewTitle');
-  const descEl = document.getElementById('majorPreviewDesc');
-
-  if (!majorObj) {
-    iconBox.innerHTML = '<i class="fa-solid fa-compass"></i>';
-    codeEl.textContent = 'Pratinjau Kompetensi & Kuota';
-    quotaBadge.textContent = 'Pilih Jurusan';
-    titleEl.textContent = 'Silakan pilih Pilihan Jurusan 1';
-    descEl.textContent = 'Deskripsi kompetensi keahlian serta sisa kuota kursi real-time dari Google Sheets akan ditampilkan di sini secara otomatis.';
-    return;
+  // Parse informasi tambahan dari kolom asalSekolah jika tersimpan dalam format terstruktur
+  let asalSekolah = String(r.asalSekolah || '').trim();
+  let statusSekolah = r.statusSekolah || 'Negeri';
+  let tahunLulus = r.tahunLulus || '2027';
+  let nilaiRapor = r.nilaiRapor || '-';
+  const sekolahMatch = asalSekolah.match(/^(.*?)\s*\((Negeri|Swasta),\s*Lulus\s*(\d{4}),\s*Rapor:\s*([^)]+)\)$/i);
+  if (sekolahMatch) {
+    asalSekolah = sekolahMatch[1].trim();
+    statusSekolah = sekolahMatch[2];
+    tahunLulus = sekolahMatch[3];
+    nilaiRapor = sekolahMatch[4].trim();
   }
 
-  iconBox.innerHTML = `<i class="fa-solid ${getMajorIcon(majorObj.kode, majorObj.nama)}"></i>`;
-  codeEl.textContent = `Kode Program: ${majorObj.kode || '-'}`;
-  quotaBadge.textContent = `Sisa Kuota: ${majorObj.sisa} dari ${majorObj.kuota} Kursi`;
-  titleEl.textContent = majorObj.nama;
-  descEl.textContent = majorObj.deskripsi || 'Program keahlian unggulan SMK Sahid Jakarta.';
-}
+  // Parse namaAyah & namaIbu dari kolom namaOrtu
+  let namaOrtuRaw = String(r.namaOrtu || '').trim();
+  let namaAyah = r.namaAyah || namaOrtuRaw || '-';
+  let pekerjaanAyah = r.pekerjaanAyah || '-';
+  let namaIbu = r.namaIbu || '-';
+  let pekerjaanIbu = r.pekerjaanIbu || '-';
+  const ortuMatch = namaOrtuRaw.match(/^Ayah:\s*(.*?)\s*(?:\(([^)]*)\))?\s*\|\s*Ibu:\s*(.*?)\s*(?:\(([^)]*)\))?$/i);
+  if (ortuMatch) {
+    namaAyah = ortuMatch[1].trim() || '-';
+    pekerjaanAyah = (ortuMatch[2] || '-').trim();
+    namaIbu = ortuMatch[3].trim() || '-';
+    pekerjaanIbu = (ortuMatch[4] || '-').trim();
+  }
 
-function quickSelectMajor(majorName) {
-  switchMainView('form');
-  const j1 = document.getElementById('f_jurusan1');
-  j1.value = majorName;
-  handleMajorChange();
-  currentStep = 1;
-  updateStepUI();
-  localStorage.setItem('draft_f_jurusan1', majorName);
-  showToast(`Program Keahlian "${majorName}" dipilih sebagai Pilihan 1.`, 'success');
-}
+  // Parse agama, waOrtu, email dari kolom alamat jika disisipkan saat daftar
+  let alamatRaw = String(r.alamat || '').trim();
+  let alamat = alamatRaw;
+  let agama = r.agama || 'Islam';
+  let waOrtu = r.waOrtu || r.noWa || '-';
+  let email = r.email || '-';
+  const alamatMetaMatch = alamatRaw.match(/^(.*?)\s*•\s*Agama:\s*([^|]+)\|\s*WA Ortu:\s*([^|]+)\|\s*Email:\s*(.+)$/i);
+  if (alamatMetaMatch) {
+    alamat = alamatMetaMatch[1].trim();
+    agama = alamatMetaMatch[2].trim();
+    waOrtu = alamatMetaMatch[3].trim();
+    email = alamatMetaMatch[4].trim();
+  }
 
-// ==================== AUTO-SAVE DRAF FORMULIR SEBELUM DIKIRIM ====================
-DRAFT_FIELDS.forEach(id => {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const saved = localStorage.getItem('draft_' + id);
-  if (saved) el.value = saved;
-
-  const syncDraft = () => {
-    localStorage.setItem('draft_' + id, el.value);
-    const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-    document.getElementById('draftSaveIndicator').textContent = `Draf tersimpan (${nowStr})`;
+  // Parse checklist 5 berkas dari kolom berkas (string dipisahkan koma)
+  const berkasStr = String(r.berkas || '');
+  const docsChecklist = r.docsChecklist || {
+    akta: /akta/i.test(berkasStr),
+    kk: /kartu keluarga|\bkk\b/i.test(berkasStr),
+    rapor: /rapor/i.test(berkasStr),
+    foto: /foto/i.test(berkasStr),
+    skl: /skl|ijazah/i.test(berkasStr)
   };
-  el.addEventListener('input', syncDraft);
-  el.addEventListener('change', syncDraft);
-});
 
-function clearFormDraft() {
-  DRAFT_FIELDS.forEach(id => {
-    localStorage.removeItem('draft_' + id);
-    const el = document.getElementById(id);
-    if (el) el.value = '';
-  });
-  document.getElementById('pernyataanBenar').checked = false;
-  handleMajorChange();
-}
-
-function confirmResetDraft() {
-  clearFormDraft();
-  currentStep = 1;
-  updateStepUI();
-  showToast('Draf formulir berhasil dibersihkan.', 'info');
-}
-
-// ==================== NAVIGASI 5 TAHAP FORMULIR ====================
-function updateStepUI() {
-  for (let i = 1; i <= 5; i++) {
-    const panel = document.getElementById(`formStep${i}`);
-    const circle = document.getElementById(`stepCircle${i}`);
-    const label = document.getElementById(`stepLabel${i}`);
-
-    if (i === currentStep) {
-      panel.classList.remove('hidden');
-      circle.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-extrabold text-sm border-2 transition-all shadow-md bg-[#0758a5] border-white text-white scale-105';
-      circle.innerHTML = i;
-      label.className = 'mt-1.5 text-[10px] sm:text-xs font-extrabold text-[#ffda76] leading-tight';
-    } else if (i < currentStep) {
-      panel.classList.add('hidden');
-      circle.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-extrabold text-sm border-2 transition-all shadow-sm bg-[#d9b45a] border-[#ffda76] text-[#061d45]';
-      circle.innerHTML = '<i class="fa-solid fa-check"></i>';
-      label.className = 'mt-1.5 text-[10px] sm:text-xs font-bold text-[#ffda76]/90 leading-tight';
+  // Parse jadwalWawancara dan catatanPanitia dari kolom catatan
+  const catatanRaw = String(r.catatan || r.catatanPanitia || '').trim();
+  let jadwalWawancara = r.jadwalWawancara || '';
+  let catatanPanitia = catatanRaw;
+  const jadwalMatch = catatanRaw.match(/^\[Jadwal:\s*([^\]]+)\]\s*(.*)$/i);
+  if (jadwalMatch) {
+    jadwalWawancara = jadwalMatch[1].trim();
+    catatanPanitia = jadwalMatch[2].trim();
+  } else if (!jadwalWawancara) {
+    if (r.status === 'Diterima') {
+      jadwalWawancara = 'Selesai (Lulus Seleksi)';
     } else {
-      panel.classList.add('hidden');
-      circle.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-extrabold text-sm border-2 transition-all shadow-sm bg-white/20 border-white/40 text-white';
-      circle.innerHTML = i;
-      label.className = 'mt-1.5 text-[10px] sm:text-xs font-medium text-blue-100 leading-tight';
+      jadwalWawancara = 'Menunggu penjadwalan panitia';
     }
   }
 
-  document.getElementById('stepProgressBar').style.width = `${(currentStep / 5) * 100}%`;
-  document.getElementById('btnPrevStep').classList.toggle('hidden', currentStep === 1);
-  document.getElementById('btnNextStep').classList.toggle('hidden', currentStep === 5);
-  document.getElementById('btnSubmitDaftar').classList.toggle('hidden', currentStep !== 5);
-
-  if (currentStep === 5) {
-    renderReviewSummary();
-  }
-  hideValidationErrors();
+  return {
+    noPendaftaran: String(r.noPendaftaran || '').trim(),
+    tanggalDaftar: String(r.waktuDaftar || r.tanggalDaftar || '').trim(),
+    timestamp: r.timestamp || r.waktuDaftar || '',
+    nama: String(r.nama || '').trim(),
+    nisn: String(r.nisn || '').replace(/^'/, '').trim(),
+    nik: String(r.nik || '').replace(/^'/, '').trim(),
+    jenisKelamin: String(r.jk || r.jenisKelamin || '').trim(),
+    tempatLahir: String(r.tempatLahir || '').trim(),
+    tanggalLahir: String(r.tanggalLahir || '').trim(),
+    agama,
+    waSiswa: String(r.noWa || r.waSiswa || '').replace(/^'/, '').trim(),
+    waOrtu: String(waOrtu).replace(/^'/, '').trim(),
+    email,
+    asalSekolah,
+    npsn: r.npsn || '-',
+    statusSekolah,
+    tahunLulus,
+    nilaiRapor,
+    jalur: String(r.jalur || 'Reguler').trim(),
+    jurusan1: String(r.jurusan1 || '').trim(),
+    jurusan2: String(r.jurusan2 || '').trim(),
+    namaAyah,
+    pekerjaanAyah,
+    namaIbu,
+    pekerjaanIbu,
+    alamat,
+    status: String(r.status || 'Menunggu Verifikasi').trim(),
+    berkas: berkasStr,
+    docsChecklist,
+    jadwalWawancara,
+    catatanPanitia
+  };
 }
 
-function goToStepIfAllowed(targetStep) {
-  if (targetStep === currentStep) return;
-  if (targetStep < currentStep) {
-    currentStep = targetStep;
-    updateStepUI();
-    return;
-  }
-  for (let s = currentStep; s < targetStep; s++) {
-    if (!validateStep(s)) {
-      currentStep = s;
-      updateStepUI();
-      validateStep(s);
-      return;
-    }
-  }
-  currentStep = targetStep;
-  updateStepUI();
-}
-
-function nextStep() {
-  if (!validateStep(currentStep)) return;
-  if (currentStep < 5) {
-    currentStep++;
-    updateStepUI();
-  }
-}
-
-function prevStep() {
-  if (currentStep > 1) {
-    currentStep--;
-    updateStepUI();
-  }
-}
-
-function getVal(id) {
-  const el = document.getElementById(id);
-  return el ? el.value.trim() : '';
-}
-
-function showValidationErrors(errors) {
-  const banner = document.getElementById('formErrorBanner');
-  const list = document.getElementById('formErrorList');
-  list.innerHTML = errors.map(err => `<li>${escapeHtml(err)}</li>`).join('');
-  banner.classList.remove('hidden');
-  banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
-
-function hideValidationErrors() {
-  document.getElementById('formErrorBanner').classList.add('hidden');
-}
-
-function validateStep(step) {
-  const errors = [];
-
-  if (step === 1) {
-    if (!getVal('f_jalur')) errors.push('Jalur pendaftaran wajib dipilih.');
-    const j1 = getVal('f_jurusan1');
-    const j2 = getVal('f_jurusan2');
-    if (!j1) errors.push('Pilihan Jurusan 1 wajib dipilih.');
-    if (!j2) errors.push('Pilihan Jurusan 2 wajib dipilih.');
-    if (j1 && j2 && j1 === j2) errors.push('Pilihan Jurusan 1 dan Pilihan Jurusan 2 tidak boleh sama.');
-  }
-
-  if (step === 2) {
-    if (getVal('f_nama').length < 3) errors.push('Nama lengkap calon siswa wajib diisi (minimal 3 karakter).');
-    if (!/^\d{10}$/.test(getVal('f_nisn'))) errors.push('NISN wajib diisi tepat 10 digit angka.');
-    if (!/^\d{16}$/.test(getVal('f_nik'))) errors.push('NIK wajib diisi tepat 16 digit angka.');
-    if (!getVal('f_tempatLahir')) errors.push('Tempat lahir wajib diisi.');
-    if (!getVal('f_tanggalLahir')) errors.push('Tanggal lahir wajib diisi.');
-    if (!getVal('f_jk')) errors.push('Jenis kelamin wajib dipilih.');
-    if (getVal('f_asalSekolah').length < 4) errors.push('Asal sekolah SMP/MTs wajib diisi.');
-  }
-
-  if (step === 3) {
-    if (getVal('f_alamat').length < 5) errors.push('Alamat lengkap domisili wajib diisi.');
-    if (!getVal('f_rtRw')) errors.push('RT / RW wajib diisi.');
-    if (!getVal('f_kelurahan')) errors.push('Kelurahan / Desa wajib diisi.');
-    if (!getVal('f_kecamatan')) errors.push('Kecamatan wajib diisi.');
-    if (!getVal('f_kotaKabupaten')) errors.push('Kota / Kabupaten wajib diisi.');
-  }
-
-  if (step === 4) {
-    if (getVal('f_namaOrtu').length < 3) errors.push('Nama lengkap Orang Tua / Wali wajib diisi.');
-    if (getVal('f_noWa').replace(/\D/g, '').length < 9) errors.push('Nomor WhatsApp aktif wajib diisi dengan valid.');
-  }
-
-  if (step === 5) {
-    if (!document.getElementById('pernyataanBenar').checked) {
-      errors.push('Anda wajib mencentang pernyataan kebenaran data sebelum mengirim pendaftaran.');
-    }
-  }
-
-  if (errors.length > 0) {
-    showValidationErrors(errors);
-    return false;
-  }
-  hideValidationErrors();
-  return true;
-}
-
-function getCombinedAlamat() {
-  const parts = [
-    getVal('f_alamat'),
-    getVal('f_rtRw') ? 'RT/RW ' + getVal('f_rtRw') : '',
-    getVal('f_kelurahan') ? 'Kel. ' + getVal('f_kelurahan') : '',
-    getVal('f_kecamatan') ? 'Kec. ' + getVal('f_kecamatan') : '',
-    getVal('f_kotaKabupaten')
-  ].filter(Boolean);
-  return parts.join(', ');
-}
-
-function renderReviewSummary() {
-  const container = document.getElementById('reviewSummaryContainer');
-  const sections = [
-    {
-      step: 1,
-      title: '1. Jalur Pendaftaran & Program Keahlian',
-      items: [
-        ['Jalur Pendaftaran', getVal('f_jalur')],
-        ['Pilihan Jurusan 1', getVal('f_jurusan1')],
-        ['Pilihan Jurusan 2', getVal('f_jurusan2')]
-      ]
-    },
-    {
-      step: 2,
-      title: '2. Data Pribadi Calon Siswa',
-      items: [
-        ['Nama Lengkap', getVal('f_nama')],
-        ['NISN / NIK', `${getVal('f_nisn')} / ${getVal('f_nik')}`],
-        ['Tempat, Tgl Lahir', `${getVal('f_tempatLahir')}, ${getVal('f_tanggalLahir')}`],
-        ['Jenis Kelamin', getVal('f_jk')],
-        ['Asal Sekolah', getVal('f_asalSekolah')]
-      ]
-    },
-    {
-      step: 3,
-      title: '3. Alamat Domisili Siswa',
-      items: [
-        ['Alamat Lengkap', getCombinedAlamat()]
-      ]
-    },
-    {
-      step: 4,
-      title: '4. Data Orang Tua / Wali',
-      items: [
-        ['Nama Orang Tua / Wali', getVal('f_namaOrtu')],
-        ['No. WhatsApp Aktif', getVal('f_noWa')]
-      ]
-    }
-  ];
-
-  container.innerHTML = sections.map(sec => `
-    <div class="rounded-2xl bg-white border border-[#b5d5ff] p-4 shadow-sm">
-      <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100">
-        <h4 class="font-display font-bold text-xs sm:text-sm text-[#061d45]">${sec.title}</h4>
-        <button type="button" onclick="currentStep=${sec.step}; updateStepUI();" class="px-2.5 py-1 rounded-lg bg-[#0758a5]/10 hover:bg-[#0758a5]/20 text-[#0758a5] font-bold text-xs transition">
-          <i class="fa-solid fa-pen mr-1"></i> Ubah
-        </button>
-      </div>
-      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs">
-        ${sec.items.map(([k, v]) => `
-          <div>
-            <dt class="text-slate-500 text-[11px]">${k}</dt>
-            <dd class="font-semibold text-slate-800 break-words">${escapeHtml(v)}</dd>
-          </div>
-        `).join('')}
-      </dl>
-    </div>
-  `).join('');
-}
-
-// ==================== KIRIM PENDAFTARAN KE GOOGLE SHEETS ====================
-document.getElementById('spmbForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  if (!validateStep(5)) return;
-
-  const btn = document.getElementById('btnSubmitDaftar');
-  const btnText = document.getElementById('btnSubmitText');
-  btn.disabled = true;
-  btnText.innerText = 'Menyimpan Permanen ke Server...';
-
+function loadAppState() {
   try {
-    const res = await apiPost({
-      action: 'daftar',
-      data: {
-        nama: getVal('f_nama'),
-        nisn: getVal('f_nisn'),
-        nik: getVal('f_nik'),
-        jk: getVal('f_jk'),
-        tempatLahir: getVal('f_tempatLahir'),
-        tanggalLahir: getVal('f_tanggalLahir'),
-        asalSekolah: getVal('f_asalSekolah'),
-        jalur: getVal('f_jalur'),
-        jurusan1: getVal('f_jurusan1'),
-        jurusan2: getVal('f_jurusan2'),
-        namaOrtu: getVal('f_namaOrtu'),
-        noWa: getVal('f_noWa'),
-        alamat: getCombinedAlamat()
+    const rawSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+    appState.settings = rawSettings ? JSON.parse(rawSettings) : JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+
+    const rawMajors = localStorage.getItem(STORAGE_KEYS.MAJORS);
+    appState.majors = rawMajors ? JSON.parse(rawMajors) : JSON.parse(JSON.stringify(DEFAULT_MAJORS));
+
+    const rawApplicants = localStorage.getItem(STORAGE_KEYS.APPLICANTS);
+    appState.applicants = rawApplicants ? JSON.parse(rawApplicants) : [];
+
+    if (!localStorage.getItem(STORAGE_KEYS.ADMIN_CRED)) {
+      localStorage.setItem(STORAGE_KEYS.ADMIN_CRED, JSON.stringify(DEFAULT_ADMIN_CRED));
+    }
+  } catch (err) {
+    console.error('Gagal memuat cache lokal:', err);
+    appState.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+    appState.majors = JSON.parse(JSON.stringify(DEFAULT_MAJORS));
+    appState.applicants = [];
+  }
+}
+
+function saveStateToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings));
+    localStorage.setItem(STORAGE_KEYS.MAJORS, JSON.stringify(appState.majors));
+    localStorage.setItem(STORAGE_KEYS.APPLICANTS, JSON.stringify(appState.applicants));
+  } catch (e) {
+    console.warn('Gagal menyimpan cache lokal:', e);
+  }
+}
+
+function applyServerSettingsAndMajors(serverSettings, serverJurusan) {
+  if (serverSettings && typeof serverSettings === 'object') {
+    const s = appState.settings;
+    if (serverSettings.Tahun_Pelajaran) s.tahunPelajaran = serverSettings.Tahun_Pelajaran;
+    if (serverSettings.Status_SPMB) {
+      s.isOpen = String(serverSettings.Status_SPMB).toUpperCase() !== 'DITUTUP';
+    }
+    if (serverSettings.WA_Panitia) s.waPanitia = serverSettings.WA_Panitia;
+    if (serverSettings.Pengumuman) s.heroSubtitle = serverSettings.Pengumuman;
+
+    if (serverSettings.Gelombang_Aktif || serverSettings.Info_Biaya) {
+      const activeIdx = s.waves.findIndex(w => w.active);
+      const targetIdx = activeIdx >= 0 ? activeIdx : 0;
+      if (s.waves[targetIdx]) {
+        if (serverSettings.Gelombang_Aktif) {
+          const waveStr = String(serverSettings.Gelombang_Aktif);
+          const m = waveStr.match(/^(.*?)\s*\(([^)]+)\)$/);
+          if (m) {
+            s.waves[targetIdx].name = m[1].trim();
+            s.waves[targetIdx].period = m[2].trim();
+          } else {
+            s.waves[targetIdx].period = waveStr;
+          }
+        }
+        if (serverSettings.Info_Biaya) {
+          s.waves[targetIdx].promo = serverSettings.Info_Biaya;
+        }
       }
+    }
+  }
+
+  if (Array.isArray(serverJurusan) && serverJurusan.length > 0) {
+    const existingByCode = {};
+    const existingByName = {};
+    appState.majors.forEach(m => {
+      if (m.code) existingByCode[m.code.toUpperCase()] = m;
+      if (m.name) existingByName[m.name.toLowerCase()] = m;
     });
 
-    if (!res.success) {
-      showValidationErrors([res.message || 'Gagal menyimpan pendaftaran.']);
-    } else {
-      clearFormDraft();
-      currentStep = 1;
-      updateStepUI();
-      appState.currentApplicant = res.record;
-      updateHeaderAccountButton();
-      populateRegistrationCard(res.record);
-      switchMainView('card');
-      loadInitialData();
-      showToast(`Pendaftaran berhasil! Nomor Anda: ${res.record.noPendaftaran}`, 'success');
-    }
-  } catch (err) {
-    showValidationErrors(['Koneksi ke server terganggu. Silakan coba beberapa saat lagi.']);
-  } finally {
-    btn.disabled = false;
-    btnText.innerText = 'Kirim Pendaftaran ke Server';
+    appState.majors = serverJurusan.map((j, idx) => {
+      const code = String(j.kode || `JUR${idx + 1}`).toUpperCase();
+      const name = String(j.nama || '').trim();
+      const prev = existingByCode[code] || existingByName[name.toLowerCase()] || {};
+      return {
+        id: prev.id || `maj-${code.toLowerCase()}`,
+        code: code,
+        name: name,
+        quota: Number(j.kuota) || prev.quota || 36,
+        serverTerisi: Number(j.terisi) || 0,
+        icon: prev.icon || guessMajorIcon(code, name),
+        desc: j.deskripsi || prev.desc || 'Program keahlian unggulan SMK Sahid Jakarta berbasis industri.',
+        facilities: prev.facilities || guessMajorFacilities(code, name),
+        careers: j.prospek || prev.careers || 'Profesional Industri Pariwisata, Kuliner, dan Ekonomi Kreatif.'
+      };
+    });
   }
-});
-
-// ==================== KARTU BUKTI PENDAFTARAN & QR SVG ====================
-function populateRegistrationCard(r) {
-  document.getElementById('cardRegNumber').textContent = r.noPendaftaran || '-';
-  document.getElementById('cardRegDate').textContent = `Waktu Daftar: ${r.waktuDaftar || '-'} WIB`;
-  document.getElementById('cardNama').textContent = r.nama || '-';
-  document.getElementById('cardNisnNik').textContent = `${r.nisn || '-'} / ${r.nik || '-'}`;
-  document.getElementById('cardTtl').textContent = `${r.tempatLahir || '-'}, ${r.tanggalLahir || '-'}`;
-  document.getElementById('cardSekolah').textContent = r.asalSekolah || '-';
-  document.getElementById('cardOrtu').textContent = r.namaOrtu || '-';
-  document.getElementById('cardWa').textContent = r.noWa || '-';
-  document.getElementById('cardAlamat').textContent = r.alamat || '-';
-  document.getElementById('cardPilihan1').textContent = r.jurusan1 || '-';
-  document.getElementById('cardPilihan2').textContent = r.jurusan2 || '-';
-  document.getElementById('cardJalur').textContent = r.jalur || '-';
-
-  const statusBadge = document.getElementById('cardStatusBadge');
-  statusBadge.textContent = r.status || 'Menunggu Verifikasi';
-  statusBadge.className = `px-3 py-1 rounded-lg font-bold text-xs ${getStatusBadgeClasses(r.status)}`;
-
-  const cleanNo = String(r.noPendaftaran || '0000').replace(/[^A-Z0-9]/gi, '');
-  const cleanNisn = String(r.nisn || '0000').slice(-4);
-  document.getElementById('cardVerifyHash').textContent = `VRF-${cleanNo}-${cleanNisn}`;
-  document.getElementById('cardQrContainer').innerHTML = generateQrSvg(`${r.noPendaftaran}|${r.nisn}|${r.nama}`);
 }
 
-function generateQrSvg(seedText) {
-  const size = 21;
-  let hash = 2166136261;
-  for (let i = 0; i < seedText.length; i++) {
-    hash ^= seedText.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
+async function syncWithGoogleSheets(silent = true) {
+  try {
+    const json = await apiGet();
+    if (!json || !json.success) {
+      throw new Error(json?.message || 'Respons server tidak valid');
+    }
+    appState.serverConnected = true;
+    applyServerSettingsAndMajors(json.settings, json.jurusan);
+    saveStateToStorage();
+    renderAllPublicViews();
+    if (!silent) {
+      showToast('Data kuota & pengaturan berhasil disinkronkan dari Google Sheets.', 'success');
+    }
+  } catch (err) {
+    appState.serverConnected = false;
+    console.warn('Mode fallback lokal aktif (gagal terhubung ke Google Sheets):', err);
+    if (!silent) {
+      showToast('Gagal terhubung ke server Google Sheets. Menampilkan data cache lokal.', 'error');
+    }
   }
-  const isFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
-  const finderPixel = (r, c) => {
-    const lr = r < 7 ? r : r - (size - 7);
-    const lc = c < 7 ? c : c - (size - 7);
-    return (lr === 0 || lr === 6 || lc === 0 || lc === 6) || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+}
+
+// ---------------------------------------------------------
+// 3. UI UTILITIES (TOAST, CONFIRM, MODAL)
+// ---------------------------------------------------------
+function showToast(message, type = 'success') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  const styles = {
+    success: 'bg-emerald-600 text-white border-emerald-500',
+    error: 'bg-rose-600 text-white border-rose-500',
+    info: 'bg-sahid-navy text-white border-sahid-gold'
+  };
+  const icons = {
+    success: 'fa-circle-check',
+    error: 'fa-circle-exclamation',
+    info: 'fa-circle-info'
   };
 
-  let rects = '';
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      const filled = isFinder(r, c)
-        ? finderPixel(r, c)
-        : (((hash ^ (r * 31 + c * 17)) >>> 0) % 3 === 0);
-      if (filled) rects += `<rect x="${c * 5}" y="${r * 5}" width="5" height="5" fill="#061d45"/>`;
-    }
-  }
-  return `<svg width="112" height="112" viewBox="0 0 ${size * 5} ${size * 5}" xmlns="http://www.w3.org/2000/svg">
-    <rect width="${size * 5}" height="${size * 5}" fill="#ffffff"/>${rects}
-  </svg>`;
-}
+  toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border text-xs sm:text-sm font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+  toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span>${escapeHtml(message)}</span>`;
+  container.appendChild(toast);
 
-function downloadSummaryTxt() {
-  const r = appState.currentApplicant;
-  if (!r) return;
-
-  const tp = appState.settings.Tahun_Pelajaran || '2027/2028';
-  const text = [
-    '============================================================',
-    '       BUKTI PENDAFTARAN SPMB SMK SAHID JAKARTA',
-    `              TAHUN PELAJARAN ${tp}`,
-    '============================================================',
-    `Nomor Pendaftaran : ${r.noPendaftaran}`,
-    `Waktu Pendaftaran : ${r.waktuDaftar} WIB`,
-    `Status Seleksi    : ${r.status}`,
-    `Berkas            : ${r.berkas || 'Belum diverifikasi fisik'}`,
-    r.catatan ? `Catatan Panitia   : ${r.catatan}` : '',
-    '------------------------------------------------------------',
-    `Jalur Pendaftaran : ${r.jalur}`,
-    `Pilihan Jurusan 1 : ${r.jurusan1}`,
-    `Pilihan Jurusan 2 : ${r.jurusan2 || '-'}`,
-    '------------------------------------------------------------',
-    `Nama Lengkap      : ${r.nama}`,
-    `NISN / NIK        : ${r.nisn} / ${r.nik}`,
-    `Tempat, Tgl Lahir : ${r.tempatLahir}, ${r.tanggalLahir}`,
-    `Asal Sekolah      : ${r.asalSekolah}`,
-    `Orang Tua / Wali  : ${r.namaOrtu}`,
-    `No. WhatsApp      : ${r.noWa}`,
-    `Alamat Domisili   : ${r.alamat}`,
-    '============================================================'
-  ].filter(Boolean).join('\n');
-
-  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `Bukti_SPMB_${r.noPendaftaran}.txt`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast('Ringkasan pendaftaran (.txt) berhasil diunduh.', 'success');
-}
-
-// ==================== CEK STATUS PENDAFTAR (TERHUBUNG KE GOOGLE SHEETS) ====================
-function handleHeaderAuthClick() {
-  if (appState.currentApplicant) {
-    switchMainView('dashboard');
-  } else {
-    openModal('modalLogin');
-  }
-}
-
-function updateHeaderAccountButton() {
-  const textEl = document.getElementById('headerAccountBtnText');
-  textEl.textContent = appState.currentApplicant
-    ? `Status (${appState.currentApplicant.noPendaftaran})`
-    : 'Cek Status & Kartu';
-}
-
-async function cekStatus(e) {
-  if (e) e.preventDefault();
-  const kw = document.getElementById('inputCek').value.trim();
-  if (!kw) return;
-
-  const btn = document.getElementById('btnCekStatus');
-  const errBox = document.getElementById('loginErrorBox');
-  btn.disabled = true;
-  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mencari di Server...';
-  errBox.classList.add('hidden');
-
-  try {
-    const res = await apiPost({ action: 'cek_status', keyword: kw });
-    if (!res.found) {
-      errBox.textContent = 'Data pendaftaran tidak ditemukan. Pastikan Nomor Pendaftaran atau NISN sudah benar.';
-      errBox.classList.remove('hidden');
-    } else {
-      appState.currentApplicant = res.record;
-      updateHeaderAccountButton();
-      closeModal('modalLogin');
-      switchMainView('dashboard');
-      showToast(`Data pendaftar ${res.record.noPendaftaran} ditemukan!`, 'success');
-    }
-  } catch (err) {
-    errBox.textContent = 'Gagal mengambil data dari server. Silakan coba lagi.';
-    errBox.classList.remove('hidden');
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> Cari Data di Server';
-  }
-}
-
-function renderApplicantDashboard() {
-  const r = appState.currentApplicant;
-  if (!r) return;
-
-  document.getElementById('dashRegNumber').textContent = r.noPendaftaran;
-  document.getElementById('dashStudentName').textContent = r.nama;
-  document.getElementById('dashMajorInfo').textContent = `Pilihan 1: ${r.jurusan1} • Jalur: ${r.jalur}`;
-
-  const badge = document.getElementById('dashStatusBadge');
-  badge.textContent = r.status || 'Menunggu Verifikasi';
-  badge.className = `text-xs px-2.5 py-0.5 rounded-lg font-bold ${getStatusBadgeClasses(r.status)}`;
-
-  document.getElementById('dashAdminNoteText').textContent =
-    r.catatan && r.catatan.trim() !== ''
-      ? r.catatan
-      : 'Belum ada catatan tambahan dari panitia. Silakan siapkan berkas fisik untuk verifikasi.';
-
-  const docsList = [
-    'Fotokopi Rapor SMP',
-    'Fotokopi Kartu Keluarga (KK)',
-    'Fotokopi Akta Kelahiran',
-    'Pas Foto 3x4 & 4x6',
-    'Surat Keterangan Sehat'
-  ];
-  const verifiedItems = (r.berkas || '').split(',').map(s => s.trim()).filter(Boolean);
-
-  document.getElementById('documentChecklistContainer').innerHTML = docsList.map(label => {
-    const isVerified = verifiedItems.some(v => v.toLowerCase().includes(label.toLowerCase()) || label.toLowerCase().includes(v.toLowerCase()));
-    return `
-      <div class="p-3.5 rounded-2xl bg-white border ${isVerified ? 'border-emerald-300 bg-emerald-50/40' : 'border-[#b5d5ff]'} flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <i class="fa-solid ${isVerified ? 'fa-circle-check text-emerald-600' : 'fa-clock text-amber-500'} text-base"></i>
-          <span class="text-xs sm:text-sm font-bold ${isVerified ? 'text-emerald-900' : 'text-[#061d45]'}">${label}</span>
-        </div>
-        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${isVerified ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-          ${isVerified ? 'Terverifikasi Panitia' : 'Belum Diverifikasi'}
-        </span>
-      </div>
-    `;
-  }).join('');
-
-  document.getElementById('dashTimelineRegTime').textContent = `Tercatat pada ${r.waktuDaftar || '-'} WIB.`;
-  document.getElementById('dashTimelineVerifText').textContent = `Status: ${r.status || 'Menunggu Verifikasi'}`;
-
-  const verifDot = document.getElementById('dashTimelineVerifDot');
-  const finalDot = document.getElementById('dashTimelineFinalDot');
-  const finalText = document.getElementById('dashTimelineFinalText');
-
-  if (r.status === 'Berkas Lengkap' || r.status === 'Diterima') {
-    verifDot.className = 'w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white absolute -left-[8px] top-0.5';
-  } else {
-    verifDot.className = 'w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-white absolute -left-[8px] top-0.5';
-  }
-
-  if (r.status === 'Diterima') {
-    finalDot.className = 'w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white absolute -left-[8px] top-0.5';
-    finalText.textContent = 'Selamat! Anda dinyatakan DITERIMA di SMK Sahid Jakarta.';
-  } else {
-    finalDot.className = 'w-3.5 h-3.5 rounded-full bg-slate-300 border-2 border-white absolute -left-[8px] top-0.5';
-    finalText.textContent = 'Menunggu pengesahan panitia.';
-  }
-}
-
-function openCardFromDashboard() {
-  if (!appState.currentApplicant) return;
-  populateRegistrationCard(appState.currentApplicant);
-  switchMainView('card');
-}
-
-// ==================== LOGIN ADMIN & PANEL ADMIN GOOGLE SHEETS ====================
-function handleHeaderAdminClick() {
-  if (appState.adminAuth) {
-    switchMainView('admin');
-  } else {
-    openModal('modalAdminLogin');
-  }
-}
-
-function toggleAdminPasswordVisibility() {
-  const input = document.getElementById('adm_pass');
-  const icon = document.getElementById('adminPasswordEyeIcon');
-  if (input.type === 'password') {
-    input.type = 'text';
-    icon.classList.replace('fa-eye', 'fa-eye-slash');
-  } else {
-    input.type = 'password';
-    icon.classList.replace('fa-eye-slash', 'fa-eye');
-  }
-}
-
-document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const user = document.getElementById('adm_user').value;
-  const pass = document.getElementById('adm_pass').value;
-  const btn = document.getElementById('btnAdminLogin');
-  const alertBox = document.getElementById('adminLoginAlert');
-
-  btn.disabled = true;
-  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memverifikasi Akun...';
-  alertBox.classList.add('hidden');
-
-  try {
-    const res = await apiPost({ action: 'admin_login', username: user, password: pass });
-    if (!res.success) {
-      alertBox.textContent = res.message || 'Username atau password admin salah.';
-      alertBox.classList.remove('hidden');
-    } else {
-      appState.adminAuth = { username: user, password: pass };
-      appState.adminPendaftar = res.pendaftar || [];
-      appState.jurusan = res.jurusan || [];
-      appState.settings = res.settings || {};
-
-      updateAdminSessionUI();
-      closeModal('modalAdminLogin');
-      renderAdminDashboard();
-      switchMainView('admin');
-      showToast('Login Admin berhasil!', 'success');
-    }
-  } catch (err) {
-    alertBox.textContent = 'Gagal terhubung ke server autentikasi.';
-    alertBox.classList.remove('hidden');
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fa-solid fa-key"></i> Masuk Dashboard Admin';
-  }
-});
-
-async function refreshAdminData() {
-  if (!appState.adminAuth) return;
-  showToast('Menyegarkan data dari Google Sheets...', 'info');
-  const res = await apiPost({
-    action: 'admin_login',
-    username: appState.adminAuth.username,
-    password: appState.adminAuth.password
-  });
-  if (res.success) {
-    appState.adminPendaftar = res.pendaftar || [];
-    appState.jurusan = res.jurusan || [];
-    appState.settings = res.settings || {};
-    renderAdminDashboard();
-    loadInitialData();
-    showToast('Data terbaru berhasil dimuat!', 'success');
-  }
-}
-
-function adminLogout() {
-  appState.adminAuth = null;
-  document.getElementById('adm_pass').value = '';
-  updateAdminSessionUI();
-  switchMainView('form');
-  showToast('Anda telah keluar dari Panel Admin.', 'info');
-}
-
-function updateAdminSessionUI() {
-  const banner = document.getElementById('adminTopBanner');
-  const headerBtnText = document.getElementById('headerAdminBtnText');
-  if (appState.adminAuth) {
-    banner.classList.remove('hidden');
-    headerBtnText.textContent = 'Dashboard Admin';
-  } else {
-    banner.classList.add('hidden');
-    headerBtnText.textContent = 'Login Admin';
-  }
-}
-
-function switchAdminSub(sub, el) {
-  document.querySelectorAll('.sub-btn').forEach(b => {
-    b.className = 'sub-btn px-4 py-3 rounded-xl font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2 text-blue-100 hover:bg-white/10';
-  });
-  el.className = 'sub-btn active px-4 py-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 bg-[#f5ca65] text-[#102750] shadow';
-
-  document.getElementById('adm-sub-pendaftar').style.display = sub === 'pendaftar' ? 'block' : 'none';
-  document.getElementById('adm-sub-pengaturan').style.display = sub === 'pengaturan' ? 'block' : 'none';
-}
-
-function renderAdminDashboard() {
-  const list = appState.adminPendaftar;
-  const total = list.length;
-  const diterima = list.filter(p => p.status === 'Diterima').length;
-  const lengkap = list.filter(p => p.status === 'Berkas Lengkap').length;
-  const menunggu = list.filter(p => p.status === 'Menunggu Verifikasi').length;
-
-  document.getElementById('adminStats').innerHTML = `
-    <div class="bg-[#f3f7ff] border-2 border-[#b5d5ff] rounded-2xl p-4 sm:p-5 shadow-md">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold text-slate-500 uppercase">Total Pendaftar</span>
-        <span class="w-8 h-8 rounded-xl bg-[#0758a5]/15 text-[#0758a5] flex items-center justify-center"><i class="fa-solid fa-users"></i></span>
-      </div>
-      <div class="font-display font-extrabold text-2xl sm:text-3xl text-[#061d45] mt-2">${total}</div>
-      <div class="text-[11px] text-slate-500 mt-0.5">Tercatat di Google Sheets</div>
-    </div>
-
-    <div class="bg-[#f3f7ff] border-2 border-[#b5d5ff] rounded-2xl p-4 sm:p-5 shadow-md">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold text-slate-500 uppercase">Menunggu Verifikasi</span>
-        <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-hourglass-half"></i></span>
-      </div>
-      <div class="font-display font-extrabold text-2xl sm:text-3xl text-amber-700 mt-2">${menunggu}</div>
-      <div class="text-[11px] text-slate-500 mt-0.5">Perlu pengecekan panitia</div>
-    </div>
-
-    <div class="bg-[#f3f7ff] border-2 border-[#b5d5ff] rounded-2xl p-4 sm:p-5 shadow-md">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold text-slate-500 uppercase">Berkas Lengkap</span>
-        <span class="w-8 h-8 rounded-xl bg-blue-100 text-[#0758a5] flex items-center justify-center"><i class="fa-solid fa-folder-check"></i></span>
-      </div>
-      <div class="font-display font-extrabold text-2xl sm:text-3xl text-[#0758a5] mt-2">${lengkap}</div>
-      <div class="text-[11px] text-slate-500 mt-0.5">Dokumen sudah terverifikasi</div>
-    </div>
-
-    <div class="bg-[#f3f7ff] border-2 border-[#b5d5ff] rounded-2xl p-4 sm:p-5 shadow-md">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold text-slate-500 uppercase">Siswa Diterima</span>
-        <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-circle-check"></i></span>
-      </div>
-      <div class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-700 mt-2">${diterima}</div>
-      <div class="text-[11px] text-slate-500 mt-0.5">Lulus seleksi SPMB</div>
-    </div>
-  `;
-
-  renderAdminTable();
-
-  const s = appState.settings;
-  document.getElementById('set_tahun').value = s.Tahun_Pelajaran || '';
-  document.getElementById('set_status').value = s.Status_SPMB || 'DIBUKA';
-  document.getElementById('set_gelombang').value = s.Gelombang_Aktif || '';
-  document.getElementById('set_biaya').value = s.Info_Biaya || '';
-  document.getElementById('set_wa').value = s.WA_Panitia || '';
-  document.getElementById('set_pengumuman').value = s.Pengumuman || '';
-
-  document.getElementById('adminKuotaInputs').innerHTML = appState.jurusan.map(j => `
-    <div class="p-3.5 rounded-xl bg-[#f3f7ff] border border-[#b5d5ff]">
-      <label class="block text-xs font-bold text-[#061d45] mb-1">${escapeHtml(j.nama)}</label>
-      <div class="text-[11px] text-slate-500 mb-2">Terisi: ${j.terisi} • Sisa: ${j.sisa} Kursi</div>
-      <input type="number" class="kuota-input w-full px-3 py-2 rounded-lg bg-white border border-[#b5d5ff] font-bold text-[#061d45]" data-kode="${escapeAttr(j.kode)}" value="${j.kuota}" min="1">
-    </div>
-  `).join('');
-}
-
-function renderAdminTable() {
-  const q = document.getElementById('filterSearch').value.toLowerCase();
-  const jur = document.getElementById('filterJurusan').value;
-  const st = document.getElementById('filterStatus').value;
-
-  const filtered = appState.adminPendaftar.filter(p => {
-    const matchText = (p.nama || '').toLowerCase().includes(q) || (p.nisn || '').includes(q) || (p.noPendaftaran || '').toLowerCase().includes(q);
-    const matchJur = !jur || p.jurusan1 === jur;
-    const matchSt = !st || p.status === st;
-    return matchText && matchJur && matchSt;
+  requestAnimationFrame(() => {
+    toast.classList.remove('translate-y-2', 'opacity-0');
   });
 
-  const tbody = document.getElementById('adminTableBody');
-  if (filtered.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" class="py-8 px-4 text-center text-slate-500 text-xs sm:text-sm">Tidak ada data pendaftar yang sesuai.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = filtered.map(p => `
-    <tr class="hover:bg-blue-50/60 transition">
-      <td class="py-3.5 px-4 whitespace-nowrap">
-        <div class="font-mono font-bold text-[#0758a5]">${escapeHtml(p.noPendaftaran)}</div>
-        <div class="text-[11px] text-slate-500">${escapeHtml(p.waktuDaftar)}</div>
-      </td>
-      <td class="py-3.5 px-4">
-        <div class="font-bold text-[#061d45]">${escapeHtml(p.nama)}</div>
-        <div class="text-[11px] font-mono text-slate-500">NISN: ${escapeHtml(p.nisn)}</div>
-      </td>
-      <td class="py-3.5 px-4 text-slate-700">${escapeHtml(p.asalSekolah)}</td>
-      <td class="py-3.5 px-4">
-        <div class="font-bold text-[#061d45]">${escapeHtml(p.jurusan1)}</div>
-        <div class="text-[11px] text-slate-500">Jalur: ${escapeHtml(p.jalur)}</div>
-      </td>
-      <td class="py-3.5 px-4 whitespace-nowrap">
-        <a href="https://wa.me/${String(p.noWa || '').replace(/^0/, '62')}" target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 text-emerald-700 font-semibold hover:underline">
-          <i class="fa-brands fa-whatsapp"></i> ${escapeHtml(p.noWa)}
-        </a>
-      </td>
-      <td class="py-3.5 px-4 whitespace-nowrap">
-        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${getStatusBadgeClasses(p.status)}">${escapeHtml(p.status)}</span>
-      </td>
-      <td class="py-3.5 px-4 text-right whitespace-nowrap">
-        <button type="button" onclick="openVerifyModal('${escapeAttr(p.noPendaftaran)}')"
-          class="px-3 py-1.5 rounded-lg bg-[#0758a5] hover:bg-[#06366f] text-white font-bold text-xs transition">
-          <i class="fa-solid fa-clipboard-check mr-1"></i> Verifikasi
-        </button>
-      </td>
-    </tr>
-  `).join('');
+  setTimeout(() => {
+    toast.classList.add('opacity-0', 'translate-y-2');
+    setTimeout(() => toast.remove(), 300);
+  }, 3800);
 }
 
-// ==================== MODAL VERIFIKASI PENDAFTAR ====================
-function openVerifyModal(noReg) {
-  const p = appState.adminPendaftar.find(item => item.noPendaftaran === noReg);
-  if (!p) return;
+function showConfirm(title, message, onConfirm) {
+  const modal = document.getElementById('confirm-modal');
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-message').textContent = message;
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
 
-  document.getElementById('verifyModalRegBadge').textContent = p.noPendaftaran;
-  document.getElementById('verifyModalStudentTitle').textContent = `${p.nama} (${p.asalSekolah})`;
-  document.getElementById('ver_noPendaftaran').value = p.noPendaftaran;
-  document.getElementById('ver_status').value = p.status;
-  document.getElementById('ver_catatan').value = p.catatan || '';
+  const cancelBtn = document.getElementById('confirm-cancel-btn');
+  const okBtn = document.getElementById('confirm-ok-btn');
 
-  document.getElementById('modalDetailInfo').innerHTML = `
-    <div><span class="text-slate-500 block">NISN / NIK</span><strong>${escapeHtml(p.nisn)} / ${escapeHtml(p.nik)}</strong></div>
-    <div><span class="text-slate-500 block">Tempat, Tanggal Lahir</span><strong>${escapeHtml(p.tempatLahir)}, ${escapeHtml(p.tanggalLahir)}</strong></div>
-    <div><span class="text-slate-500 block">Pilihan Jurusan 1</span><strong>${escapeHtml(p.jurusan1)}</strong></div>
-    <div><span class="text-slate-500 block">Pilihan Jurusan 2</span><strong>${escapeHtml(p.jurusan2)}</strong></div>
-    <div><span class="text-slate-500 block">Orang Tua / Wali</span><strong>${escapeHtml(p.namaOrtu)}</strong></div>
-    <div><span class="text-slate-500 block">No. WhatsApp</span><strong>${escapeHtml(p.noWa)}</strong></div>
-    <div class="sm:col-span-2"><span class="text-slate-500 block">Alamat Domisili</span><strong>${escapeHtml(p.alamat)}</strong></div>
-  `;
-
-  const checkedList = (p.berkas || '').split(',').map(s => s.trim());
-  document.querySelectorAll('input[name="berkas"]').forEach(cb => {
-    cb.checked = checkedList.includes(cb.value);
-  });
-
-  openModal('verifyModal');
-}
-
-function checkAllVerifyDocs() {
-  document.querySelectorAll('input[name="berkas"]').forEach(cb => cb.checked = true);
-}
-
-document.getElementById('verifyForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const btn = document.getElementById('btnSaveVerify');
-  btn.disabled = true;
-  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
-
-  const checked = Array.from(document.querySelectorAll('input[name="berkas"]:checked')).map(cb => cb.value).join(', ');
-
-  const res = await apiPost({
-    action: 'admin_update_pendaftar',
-    username: appState.adminAuth.username,
-    password: appState.adminAuth.password,
-    noPendaftaran: document.getElementById('ver_noPendaftaran').value,
-    status: document.getElementById('ver_status').value,
-    berkas: checked,
-    catatan: document.getElementById('ver_catatan').value
-  });
-
-  btn.disabled = false;
-  btn.innerHTML = '<i class="fa-solid fa-check-double"></i> Simpan Verifikasi';
-
-  if (res.success) {
-    closeModal('verifyModal');
-    refreshAdminData();
-    showToast('Status & berkas pendaftar berhasil diperbarui!', 'success');
-  } else {
-    alert(res.message || 'Gagal menyimpan verifikasi.');
-  }
-});
-
-async function deleteCurrentPendaftar() {
-  const noReg = document.getElementById('ver_noPendaftaran').value;
-  if (!confirm('Hapus permanen data pendaftar ' + noReg + ' dari Google Sheets?')) return;
-
-  const res = await apiPost({
-    action: 'admin_delete_pendaftar',
-    username: appState.adminAuth.username,
-    password: appState.adminAuth.password,
-    noPendaftaran: noReg
-  });
-
-  if (res.success) {
-    closeModal('verifyModal');
-    refreshAdminData();
-    showToast(`Data pendaftar ${noReg} berhasil dihapus.`, 'info');
-  }
-}
-
-// ==================== SIMPAN PENGATURAN & KUOTA ADMIN ====================
-document.getElementById('adminSettingsForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const btn = document.getElementById('btnSaveSettings');
-  btn.disabled = true;
-  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan ke Google Sheets...';
-
-  const newPass = document.getElementById('set_newpass').value.trim();
-  const kuotaList = Array.from(document.querySelectorAll('.kuota-input')).map(inp => ({
-    kode: inp.dataset.kode,
-    kuota: inp.value
-  }));
-
-  const res = await apiPost({
-    action: 'admin_save_settings',
-    username: appState.adminAuth.username,
-    password: appState.adminAuth.password,
-    settings: {
-      Tahun_Pelajaran: document.getElementById('set_tahun').value,
-      Status_SPMB: document.getElementById('set_status').value,
-      Gelombang_Aktif: document.getElementById('set_gelombang').value,
-      Info_Biaya: document.getElementById('set_biaya').value,
-      WA_Panitia: document.getElementById('set_wa').value,
-      Pengumuman: document.getElementById('set_pengumuman').value,
-      Admin_Pass: newPass
-    },
-    kuotaList: kuotaList
-  });
-
-  btn.disabled = false;
-  btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Semua Pengaturan ke Google Sheets';
-
-  if (res.success) {
-    if (newPass) {
-      appState.adminAuth.password = newPass;
-      document.getElementById('set_newpass').value = '';
-    }
-    showToast('Pengaturan & Kuota berhasil diperbarui di Google Sheets!', 'success');
-    refreshAdminData();
-  } else {
-    alert(res.message || 'Gagal menyimpan pengaturan.');
-  }
-});
-
-// ==================== EXPORT CSV ====================
-function exportCSV() {
-  const headers = ['No_Pendaftaran','Waktu_Daftar','Nama_Lengkap','NISN','NIK','Jenis_Kelamin','Tempat_Lahir','Tanggal_Lahir','Asal_Sekolah','Jalur','Jurusan_1','Jurusan_2','Nama_Ortu','No_WA','Alamat','Status','Berkas','Catatan'];
-  const rows = appState.adminPendaftar.map(p => [
-    p.noPendaftaran, p.waktuDaftar, p.nama, p.nisn, p.nik, p.jk, p.tempatLahir, p.tanggalLahir,
-    p.asalSekolah, p.jalur, p.jurusan1, p.jurusan2, p.namaOrtu, p.noWa, p.alamat, p.status, p.berkas, p.catatan
-  ].map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(','));
-
-  const csv = [headers.join(','), ...rows].join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = 'Rekap_SPMB_SMK_Sahid_Jakarta.csv';
-  link.click();
-  showToast('File CSV berhasil diunduh.', 'success');
-}
-
-// ==================== MANAJEMEN VIEW, MODAL & UTILITAS UI ====================
-function switchMainView(viewName) {
-  currentViewName = viewName;
-  document.getElementById('viewRegistrationHome').classList.add('hidden');
-  document.getElementById('viewRegistrationCard').classList.add('hidden');
-  document.getElementById('viewApplicantDashboard').classList.add('hidden');
-  document.getElementById('viewAdminDashboard').classList.add('hidden');
-
-  if (viewName === 'form') {
-    document.getElementById('viewRegistrationHome').classList.remove('hidden');
-  } else if (viewName === 'card') {
-    document.getElementById('viewRegistrationCard').classList.remove('hidden');
-  } else if (viewName === 'dashboard') {
-    if (!appState.currentApplicant) {
-      openModal('modalLogin');
-      document.getElementById('viewRegistrationHome').classList.remove('hidden');
-      return;
-    }
-    renderApplicantDashboard();
-    document.getElementById('viewApplicantDashboard').classList.remove('hidden');
-  } else if (viewName === 'admin') {
-    if (!appState.adminAuth) {
-      openModal('modalAdminLogin');
-      document.getElementById('viewRegistrationHome').classList.remove('hidden');
-      return;
-    }
-    document.getElementById('viewAdminDashboard').classList.remove('hidden');
-  }
-
-  const toggleBtn = document.getElementById('bannerToggleAdminViewBtn');
-  if (toggleBtn) {
-    toggleBtn.innerHTML = currentViewName === 'admin'
-      ? '<i class="fa-solid fa-eye mr-1"></i> Lihat Halaman Publik'
-      : '<i class="fa-solid fa-shield-halved mr-1"></i> Kembali ke Dashboard Admin';
-  }
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function toggleAdminAndPublicView() {
-  switchMainView(currentViewName === 'admin' ? 'form' : 'admin');
-}
-
-function toggleMobileMenu(forceState) {
-  const menu = document.getElementById('mobileMenuDropdown');
-  const icon = document.getElementById('mobileMenuIcon');
-  const shouldOpen = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
-  if (shouldOpen) {
-    menu.classList.remove('hidden');
-    icon.classList.replace('fa-bars', 'fa-xmark');
-  } else {
-    menu.classList.add('hidden');
-    icon.classList.replace('fa-xmark', 'fa-bars');
-  }
-}
-
-function openModal(modalId) {
-  const modal = document.getElementById(modalId);
-  if (modal) {
-    modal.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
-  }
-}
-
-function closeModal(modalId) {
-  const modal = document.getElementById(modalId);
-  if (modal) {
+  const cleanup = () => {
     modal.classList.add('hidden');
-    document.body.style.overflow = '';
+    modal.classList.remove('flex');
+  };
+
+  cancelBtn.onclick = cleanup;
+  okBtn.onclick = () => {
+    cleanup();
+    onConfirm();
+  };
+}
+
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.classList.remove('hidden');
+    el.classList.add('flex');
   }
 }
 
-document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
-  backdrop.addEventListener('click', (e) => {
-    if (e.target === backdrop) {
-      backdrop.classList.add('hidden');
-      document.body.style.overflow = '';
-    }
-  });
-});
-
-function toggleFaq(btn) {
-  const answer = btn.nextElementSibling;
-  const icon = btn.querySelector('i');
-  answer.classList.toggle('hidden');
-  icon.classList.toggle('rotate-180');
-}
-
-function getStatusBadgeClasses(status) {
-  if (!status) return 'bg-amber-100 text-amber-900 border border-amber-300';
-  if (status.includes('Diterima')) return 'bg-emerald-100 text-emerald-800 border border-emerald-300';
-  if (status.includes('Lengkap')) return 'bg-blue-100 text-[#0758a5] border border-blue-300';
-  return 'bg-amber-100 text-amber-900 border border-amber-300';
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.classList.add('hidden');
+    el.classList.remove('flex');
+  }
 }
 
 function escapeHtml(str) {
@@ -1155,36 +472,1818 @@ function escapeHtml(str) {
     .replace(/'/g, '&#039;');
 }
 
-function escapeAttr(str) {
-  return escapeHtml(str);
+// ---------------------------------------------------------
+// 4. NAVIGATION & RENDER PUBLIC VIEWS
+// ---------------------------------------------------------
+function navigateTo(viewName) {
+  if (viewName === 'admin' && !isAdminLoggedIn()) {
+    openModal('admin-login-modal');
+    return;
+  }
+
+  document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+  const target = document.getElementById(`view-${viewName}`);
+  if (target) target.classList.remove('hidden');
+
+  document.querySelectorAll('.nav-link').forEach(btn => {
+    if (btn.dataset.nav === viewName) {
+      btn.classList.add('bg-white/15', 'text-sahid-goldLight', 'font-bold');
+      btn.classList.remove('text-blue-100');
+    } else {
+      btn.classList.remove('bg-white/15', 'text-sahid-goldLight', 'font-bold');
+      btn.classList.add('text-blue-100', 'hover:bg-white/10');
+    }
+  });
+
+  document.querySelectorAll('.nav-link-mobile').forEach(btn => {
+    if (btn.dataset.nav === viewName) {
+      btn.classList.add('bg-white/15', 'text-sahid-goldLight', 'font-bold');
+    } else {
+      btn.classList.remove('bg-white/15', 'text-sahid-goldLight', 'font-bold');
+    }
+  });
+
+  if (viewName === 'admin') {
+    renderAdminDashboard();
+  } else if (viewName === 'daftar') {
+    checkRegistrationOpenState();
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function showToast(message, type = 'info') {
-  const container = document.getElementById('toastContainer');
-  const styles = {
-    success: 'bg-emerald-900 border-emerald-400 text-white',
-    warning: 'bg-amber-900 border-amber-400 text-white',
-    info: 'bg-[#061d45] border-[#ffda76] text-white'
-  };
-  const icons = {
-    success: 'fa-circle-check text-emerald-300',
-    warning: 'fa-triangle-exclamation text-amber-300',
-    info: 'fa-circle-info text-[#ffda76]'
-  };
-
-  const toast = document.createElement('div');
-  toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 animate-step ${styles[type] || styles.info}`;
-  toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span class="flex-1">${escapeHtml(message)}</span>`;
-  container.appendChild(toast);
-
-  setTimeout(() => {
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateY(6px)';
-    toast.style.transition = 'all 0.25s ease';
-    setTimeout(() => toast.remove(), 260);
-  }, 3600);
+function toggleMobileMenu(forceState) {
+  const menu = document.getElementById('mobile-menu');
+  if (typeof forceState === 'boolean') {
+    menu.classList.toggle('hidden', !forceState);
+  } else {
+    menu.classList.toggle('hidden');
+  }
 }
 
-// ==================== JALANKAN SAAT HALAMAN DIBUKA ====================
-updateStepUI();
-loadInitialData();
+function getMajorCount(majorName) {
+  if (appState.adminLoadedFromServer) {
+    return appState.applicants.filter(a => a.jurusan1 === majorName).length;
+  }
+  const majorObj = appState.majors.find(m => m.name === majorName);
+  if (majorObj && typeof majorObj.serverTerisi === 'number') {
+    return majorObj.serverTerisi;
+  }
+  return appState.applicants.filter(a => a.jurusan1 === majorName).length;
+}
+
+function renderAllPublicViews() {
+  const s = appState.settings;
+  document.querySelectorAll('.js-tahun-pelajaran').forEach(el => (el.textContent = s.tahunPelajaran));
+  document.getElementById('nav-sub-brand').textContent = `SPMB TP ${s.tahunPelajaran}`;
+  document.getElementById('hero-badge-text').textContent = `SPMB TAHUN PELAJARAN ${s.tahunPelajaran}`;
+  document.getElementById('hero-title').textContent = s.heroTitle;
+  document.getElementById('hero-subtitle').textContent = s.heroSubtitle;
+
+  const waUrl = `https://wa.me/${s.waPanitia}?text=${encodeURIComponent(`Halo Panitia SPMB SMK Sahid Jakarta, saya ingin bertanya informasi pendaftaran TP ${s.tahunPelajaran}.`)}`;
+  document.getElementById('header-wa-link').href = waUrl;
+  document.getElementById('home-wa-cta').href = waUrl;
+
+  const statusPill = document.getElementById('header-status-pill');
+  if (s.isOpen) {
+    statusPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Pendaftaran TP ${escapeHtml(s.tahunPelajaran)} Dibuka`;
+  } else {
+    statusPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span> Pendaftaran Online Ditutup`;
+  }
+
+  const activeWave = s.waves.find(w => w.active) || s.waves[0];
+  if (activeWave) {
+    document.getElementById('home-active-wave-badge').textContent = `${activeWave.name} Aktif`;
+  }
+
+  const homeQuotaList = document.getElementById('home-quota-list');
+  const homeMajorsGrid = document.getElementById('home-majors-grid');
+  const majorsDetailList = document.getElementById('majors-detail-list');
+
+  homeQuotaList.innerHTML = '';
+  homeMajorsGrid.innerHTML = '';
+  majorsDetailList.innerHTML = '';
+
+  appState.majors.forEach(m => {
+    const filled = getMajorCount(m.name);
+    const remaining = Math.max(0, m.quota - filled);
+    const pct = m.quota > 0 ? Math.min(100, Math.round((filled / m.quota) * 100)) : 0;
+
+    homeQuotaList.innerHTML += `
+      <div>
+        <div class="flex justify-between text-xs font-bold mb-1">
+          <span class="text-sahid-dark">${escapeHtml(m.name)}</span>
+          <span class="text-sahid-navy">Sisa ${remaining} / ${m.quota} Kursi</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-sahid-navy to-blue-600 rounded-full transition-all" style="width: ${pct}%"></div>
+        </div>
+      </div>
+    `;
+
+    homeMajorsGrid.innerHTML += `
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-sahid-navy/40 transition flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 rounded-xl bg-sahid-panel text-sahid-navy flex items-center justify-center text-lg">
+              <i class="fa-solid ${escapeHtml(m.icon)}"></i>
+            </div>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-sahid-panel text-sahid-navy border border-sahid-border">
+              Kuota ${m.quota}
+            </span>
+          </div>
+          <h3 class="text-lg font-extrabold text-sahid-dark mb-2">${escapeHtml(m.name)}</h3>
+          <p class="text-xs text-slate-600 leading-relaxed line-clamp-3">${escapeHtml(m.desc)}</p>
+        </div>
+        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+          <span class="font-semibold text-emerald-700">Tersedia ${remaining} Kursi</span>
+          <button type="button" onclick="selectMajorAndRegister('${escapeHtml(m.name)}')" class="font-bold text-sahid-navy hover:underline">Daftar &rarr;</button>
+        </div>
+      </div>
+    `;
+
+    majorsDetailList.innerHTML += `
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between space-y-5">
+        <div class="space-y-4">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-sahid-navy text-sahid-gold flex items-center justify-center text-xl shrink-0">
+                <i class="fa-solid ${escapeHtml(m.icon)}"></i>
+              </div>
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-sahid-navy">Kode: ${escapeHtml(m.code)}</span>
+                <h3 class="text-xl font-extrabold text-sahid-dark">${escapeHtml(m.name)}</h3>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs text-slate-500">Kuota Kursi</div>
+              <div class="text-lg font-extrabold text-sahid-navy">${m.quota} <span class="text-xs font-normal text-slate-500">(Sisa ${remaining})</span></div>
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(m.desc)}</p>
+
+          <div class="bg-sahid-panel rounded-xl p-4 border border-sahid-border space-y-2.5 text-xs sm:text-sm">
+            <div>
+              <span class="font-bold text-sahid-dark"><i class="fa-solid fa-flask text-sahid-navy mr-1.5"></i>Fasilitas Praktik:</span>
+              <span class="text-slate-700">${escapeHtml(m.facilities)}</span>
+            </div>
+            <div>
+              <span class="font-bold text-sahid-dark"><i class="fa-solid fa-briefcase text-sahid-navy mr-1.5"></i>Prospek Karier:</span>
+              <span class="text-slate-700">${escapeHtml(m.careers)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button type="button" onclick="selectMajorAndRegister('${escapeHtml(m.name)}')" class="w-full py-3 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white font-bold text-sm transition shadow">
+            Pilih Jurusan ${escapeHtml(m.name)} & Daftar Sekarang
+          </button>
+        </div>
+      </div>
+    `;
+  });
+
+  const wavesGrid = document.getElementById('info-waves-grid');
+  wavesGrid.innerHTML = s.waves.map(w => `
+    <div class="rounded-2xl p-6 border ${w.active ? 'bg-sahid-panel border-sahid-navy ring-2 ring-sahid-navy/15' : 'bg-white border-slate-200'} shadow-sm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="text-xs font-extrabold uppercase px-2.5 py-1 rounded-full ${w.active ? 'bg-sahid-gold text-sahid-dark' : 'bg-slate-100 text-slate-600'}">
+            ${w.active ? 'Gelombang Aktif' : 'Terjadwal'}
+          </span>
+        </div>
+        <h3 class="text-lg font-extrabold text-sahid-dark">${escapeHtml(w.name)}</h3>
+        <p class="text-sm font-semibold text-sahid-navy mt-1"><i class="fa-regular fa-calendar mr-1.5"></i>${escapeHtml(w.period)}</p>
+      </div>
+      <div class="mt-4 pt-3 border-t border-slate-200/70 text-xs text-slate-700 font-medium">
+        <i class="fa-solid fa-gift text-amber-600 mr-1.5"></i>${escapeHtml(w.promo)}
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('info-docs-list').innerHTML = s.documents.map(doc => `
+    <li class="flex items-start gap-2.5">
+      <i class="fa-solid fa-circle-check text-sahid-navy mt-1 shrink-0"></i>
+      <span>${escapeHtml(doc)}</span>
+    </li>
+  `).join('');
+
+  document.getElementById('info-faq-list').innerHTML = s.faqs.map((item, idx) => `
+    <div class="border border-slate-200 rounded-xl overflow-hidden">
+      <button type="button" onclick="toggleFaq(${idx})" class="w-full flex items-center justify-between p-4 text-left bg-slate-50 hover:bg-sahid-panel transition font-bold text-sm text-sahid-dark">
+        <span>${escapeHtml(item.q)}</span>
+        <i id="faq-icon-${idx}" class="fa-solid fa-chevron-down text-sahid-navy transition-transform"></i>
+      </button>
+      <div id="faq-body-${idx}" class="hidden p-4 text-sm text-slate-600 bg-white border-t border-slate-100 leading-relaxed">
+        ${escapeHtml(item.a)}
+      </div>
+    </div>
+  `).join('');
+
+  populateFormMajorSelects();
+}
+
+function toggleFaq(idx) {
+  const body = document.getElementById(`faq-body-${idx}`);
+  const icon = document.getElementById(`faq-icon-${idx}`);
+  body.classList.toggle('hidden');
+  icon.classList.toggle('rotate-180');
+}
+
+function selectMajorAndRegister(majorName) {
+  navigateTo('daftar');
+  const sel1 = document.getElementById('f-jurusan1');
+  if (sel1) {
+    sel1.value = majorName;
+    updateMajorPreview();
+    saveDraft();
+  }
+}
+
+// ---------------------------------------------------------
+// 5. FORMULIR 5 LANGKAH + AUTO-SAVE DRAF + KIRIM KE GOOGLE SHEETS
+// ---------------------------------------------------------
+function populateFormMajorSelects() {
+  const sel1 = document.getElementById('f-jurusan1');
+  const sel2 = document.getElementById('f-jurusan2');
+  if (!sel1 || !sel2) return;
+
+  const prev1 = sel1.value;
+  const prev2 = sel2.value;
+
+  const optionsHtml = `<option value="">-- Pilih Kompetensi Keahlian --</option>` +
+    appState.majors.map(m => {
+      const rem = Math.max(0, m.quota - getMajorCount(m.name));
+      return `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)} (Sisa Kuota: ${rem} Kursi)</option>`;
+    }).join('');
+
+  sel1.innerHTML = optionsHtml;
+  sel2.innerHTML = optionsHtml;
+
+  if (prev1) sel1.value = prev1;
+  if (prev2) sel2.value = prev2;
+  updateMajorPreview();
+}
+
+function updateMajorPreview() {
+  const val1 = document.getElementById('f-jurusan1').value;
+  const box = document.getElementById('major-dynamic-info');
+  const major = appState.majors.find(m => m.name === val1);
+
+  if (!major) {
+    box.innerHTML = `<div class="text-slate-500 text-xs"><i class="fa-solid fa-circle-info mr-1.5 text-sahid-navy"></i>Pilih Kompetensi Keahlian 1 untuk melihat informasi fasilitas laboratorium dan sisa kuota kursi.</div>`;
+    return;
+  }
+
+  const filled = getMajorCount(major.name);
+  const rem = Math.max(0, major.quota - filled);
+
+  box.innerHTML = `
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+      <span class="font-extrabold text-sahid-dark text-sm"><i class="fa-solid ${escapeHtml(major.icon)} text-sahid-navy mr-1.5"></i>${escapeHtml(major.name)}</span>
+      <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${rem > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+        Sisa Kuota: ${rem} dari ${major.quota} Kursi
+      </span>
+    </div>
+    <p class="text-xs text-slate-600 mb-1.5">${escapeHtml(major.desc)}</p>
+    <div class="text-xs text-sahid-navy font-medium"><strong>Fasilitas:</strong> ${escapeHtml(major.facilities)}</div>
+  `;
+}
+
+function checkRegistrationOpenState() {
+  const closedBanner = document.getElementById('registration-closed-banner');
+  const wizardCard = document.getElementById('registration-wizard-card');
+  if (appState.settings.isOpen) {
+    closedBanner.classList.add('hidden');
+    wizardCard.classList.remove('hidden');
+  } else {
+    closedBanner.classList.remove('hidden');
+    wizardCard.classList.add('hidden');
+  }
+}
+
+function updateStepperUI(step) {
+  appState.currentStep = step;
+  document.querySelectorAll('.form-step').forEach((el, idx) => {
+    el.classList.toggle('hidden', idx + 1 !== step);
+  });
+
+  document.querySelectorAll('.step-indicator').forEach(btn => {
+    const sNum = parseInt(btn.dataset.step, 10);
+    const circle = btn.querySelector('.step-circle');
+    const label = btn.querySelector('.step-label');
+
+    if (sNum < step) {
+      circle.className = 'step-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 bg-emerald-600 text-white';
+      circle.innerHTML = '<i class="fa-solid fa-check"></i>';
+      label.className = 'step-label text-[11px] sm:text-xs font-bold text-emerald-700 leading-tight';
+    } else if (sNum === step) {
+      circle.className = 'step-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-extrabold text-xs sm:text-sm mb-1.5 bg-sahid-navy text-sahid-gold ring-4 ring-sahid-navy/15';
+      circle.textContent = sNum;
+      label.className = 'step-label text-[11px] sm:text-xs font-extrabold text-sahid-navy leading-tight';
+    } else {
+      circle.className = 'step-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 bg-white border border-slate-300 text-slate-500';
+      circle.textContent = sNum;
+      label.className = 'step-label text-[11px] sm:text-xs font-semibold text-slate-500 leading-tight';
+    }
+  });
+
+  if (step === 5) {
+    renderConfirmationSummary();
+  }
+}
+
+function validateStep(step) {
+  if (step === 1) {
+    const j1 = document.getElementById('f-jurusan1').value;
+    const j2 = document.getElementById('f-jurusan2').value;
+    if (!j1 || !j2) {
+      showToast('Silakan pilih Kompetensi Keahlian 1 dan 2 terlebih dahulu.', 'error');
+      return false;
+    }
+    if (j1 === j2) {
+      showToast('Pilihan Jurusan 1 dan Jurusan 2 tidak boleh sama.', 'error');
+      return false;
+    }
+    return true;
+  }
+
+  if (step === 2) {
+    const nama = document.getElementById('f-nama').value.trim();
+    const nisn = document.getElementById('f-nisn').value.trim();
+    const nik = document.getElementById('f-nik').value.trim();
+    const tempat = document.getElementById('f-tempatLahir').value.trim();
+    const tgl = document.getElementById('f-tanggalLahir').value;
+    const jk = document.getElementById('f-jenisKelamin').value;
+    const wa = document.getElementById('f-waSiswa').value.trim();
+    const email = document.getElementById('f-email').value.trim();
+
+    if (!nama || !nisn || !nik || !tempat || !tgl || !jk || !wa || !email) {
+      showToast('Mohon lengkapi seluruh kolom biodata calon murid.', 'error');
+      return false;
+    }
+    if (!/^\d{10}$/.test(nisn)) {
+      showToast('NISN harus terdiri dari tepat 10 digit angka.', 'error');
+      return false;
+    }
+    if (!/^\d{16}$/.test(nik)) {
+      showToast('NIK harus terdiri dari tepat 16 digit angka.', 'error');
+      return false;
+    }
+    return true;
+  }
+
+  if (step === 3) {
+    const sekolah = document.getElementById('f-asalSekolah').value.trim();
+    const nilai = parseFloat(document.getElementById('f-nilaiRapor').value);
+    if (!sekolah || isNaN(nilai)) {
+      showToast('Mohon lengkapi Nama Asal Sekolah dan Rata-rata Nilai Rapor.', 'error');
+      return false;
+    }
+    if (nilai < 50 || nilai > 100) {
+      showToast('Rata-rata nilai rapor harus berada pada rentang 50.00 – 100.00.', 'error');
+      return false;
+    }
+    return true;
+  }
+
+  if (step === 4) {
+    const ayah = document.getElementById('f-namaAyah').value.trim();
+    const pekAyah = document.getElementById('f-pekerjaanAyah').value.trim();
+    const ibu = document.getElementById('f-namaIbu').value.trim();
+    const pekIbu = document.getElementById('f-pekerjaanIbu').value.trim();
+    const waOrtu = document.getElementById('f-waOrtu').value.trim();
+    const alamat = document.getElementById('f-alamat').value.trim();
+
+    if (!ayah || !pekAyah || !ibu || !pekIbu || !waOrtu || !alamat) {
+      showToast('Mohon lengkapi seluruh data orang tua/wali dan alamat domisili.', 'error');
+      return false;
+    }
+    return true;
+  }
+
+  return true;
+}
+
+function nextStep(current) {
+  if (validateStep(current)) {
+    updateStepperUI(current + 1);
+  }
+}
+
+function goToStep(targetStep) {
+  if (targetStep < appState.currentStep) {
+    updateStepperUI(targetStep);
+    return;
+  }
+  for (let s = appState.currentStep; s < targetStep; s++) {
+    if (!validateStep(s)) return;
+  }
+  updateStepperUI(targetStep);
+}
+
+function getFormValues() {
+  return {
+    jalur: document.getElementById('f-jalur').value,
+    jurusan1: document.getElementById('f-jurusan1').value,
+    jurusan2: document.getElementById('f-jurusan2').value,
+    nama: document.getElementById('f-nama').value.trim(),
+    nisn: document.getElementById('f-nisn').value.trim(),
+    nik: document.getElementById('f-nik').value.trim(),
+    tempatLahir: document.getElementById('f-tempatLahir').value.trim(),
+    tanggalLahir: document.getElementById('f-tanggalLahir').value,
+    jenisKelamin: document.getElementById('f-jenisKelamin').value,
+    agama: document.getElementById('f-agama').value,
+    waSiswa: document.getElementById('f-waSiswa').value.trim(),
+    email: document.getElementById('f-email').value.trim(),
+    asalSekolah: document.getElementById('f-asalSekolah').value.trim(),
+    npsn: document.getElementById('f-npsn').value.trim(),
+    statusSekolah: document.getElementById('f-statusSekolah').value,
+    tahunLulus: document.getElementById('f-tahunLulus').value,
+    nilaiRapor: document.getElementById('f-nilaiRapor').value,
+    namaAyah: document.getElementById('f-namaAyah').value.trim(),
+    pekerjaanAyah: document.getElementById('f-pekerjaanAyah').value.trim(),
+    namaIbu: document.getElementById('f-namaIbu').value.trim(),
+    pekerjaanIbu: document.getElementById('f-pekerjaanIbu').value.trim(),
+    waOrtu: document.getElementById('f-waOrtu').value.trim(),
+    alamat: document.getElementById('f-alamat').value.trim()
+  };
+}
+
+function saveDraft() {
+  const data = getFormValues();
+  localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(data));
+  const ind = document.getElementById('autosave-indicator');
+  if (ind) {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    ind.textContent = `Draf tersimpan (${hh}:${mm})`;
+  }
+}
+
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.DRAFT);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.jalur) document.getElementById('f-jalur').value = d.jalur;
+    if (d.jurusan1) document.getElementById('f-jurusan1').value = d.jurusan1;
+    if (d.jurusan2) document.getElementById('f-jurusan2').value = d.jurusan2;
+    if (d.nama) document.getElementById('f-nama').value = d.nama;
+    if (d.nisn) document.getElementById('f-nisn').value = d.nisn;
+    if (d.nik) document.getElementById('f-nik').value = d.nik;
+    if (d.tempatLahir) document.getElementById('f-tempatLahir').value = d.tempatLahir;
+    if (d.tanggalLahir) document.getElementById('f-tanggalLahir').value = d.tanggalLahir;
+    if (d.jenisKelamin) document.getElementById('f-jenisKelamin').value = d.jenisKelamin;
+    if (d.agama) document.getElementById('f-agama').value = d.agama;
+    if (d.waSiswa) document.getElementById('f-waSiswa').value = d.waSiswa;
+    if (d.email) document.getElementById('f-email').value = d.email;
+    if (d.asalSekolah) document.getElementById('f-asalSekolah').value = d.asalSekolah;
+    if (d.npsn) document.getElementById('f-npsn').value = d.npsn;
+    if (d.statusSekolah) document.getElementById('f-statusSekolah').value = d.statusSekolah;
+    if (d.tahunLulus) document.getElementById('f-tahunLulus').value = d.tahunLulus;
+    if (d.nilaiRapor) document.getElementById('f-nilaiRapor').value = d.nilaiRapor;
+    if (d.namaAyah) document.getElementById('f-namaAyah').value = d.namaAyah;
+    if (d.pekerjaanAyah) document.getElementById('f-pekerjaanAyah').value = d.pekerjaanAyah;
+    if (d.namaIbu) document.getElementById('f-namaIbu').value = d.namaIbu;
+    if (d.pekerjaanIbu) document.getElementById('f-pekerjaanIbu').value = d.pekerjaanIbu;
+    if (d.waOrtu) document.getElementById('f-waOrtu').value = d.waOrtu;
+    if (d.alamat) document.getElementById('f-alamat').value = d.alamat;
+    updateMajorPreview();
+  } catch (e) {
+    console.warn('Draf tidak dapat dipulihkan:', e);
+  }
+}
+
+function resetDraftForm() {
+  showConfirm('Reset Draf Formulir', 'Seluruh isian sementara pada formulir pendaftaran akan dikosongkan. Lanjutkan?', () => {
+    localStorage.removeItem(STORAGE_KEYS.DRAFT);
+    document.getElementById('spmb-form').reset();
+    updateMajorPreview();
+    updateStepperUI(1);
+    showToast('Draf formulir berhasil dibersihkan.', 'info');
+  });
+}
+
+function renderConfirmationSummary() {
+  const v = getFormValues();
+  const box = document.getElementById('summary-preview-box');
+  box.innerHTML = `
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="bg-white p-3.5 rounded-xl border border-sahid-border">
+        <div class="text-xs font-extrabold uppercase text-sahid-navy mb-2">Pilihan Kompetensi</div>
+        <div class="space-y-1 text-xs">
+          <div><span class="text-slate-500">Jalur:</span> <strong>${escapeHtml(v.jalur)}</strong></div>
+          <div><span class="text-slate-500">Pilihan 1:</span> <strong>${escapeHtml(v.jurusan1)}</strong></div>
+          <div><span class="text-slate-500">Pilihan 2:</span> <strong>${escapeHtml(v.jurusan2)}</strong></div>
+        </div>
+      </div>
+      <div class="bg-white p-3.5 rounded-xl border border-sahid-border">
+        <div class="text-xs font-extrabold uppercase text-sahid-navy mb-2">Asal Sekolah</div>
+        <div class="space-y-1 text-xs">
+          <div><span class="text-slate-500">Sekolah:</span> <strong>${escapeHtml(v.asalSekolah)}</strong> (${escapeHtml(v.statusSekolah)})</div>
+          <div><span class="text-slate-500">Tahun Lulus:</span> <strong>${escapeHtml(v.tahunLulus)}</strong></div>
+          <div><span class="text-slate-500">Rata-rata Rapor:</span> <strong>${escapeHtml(v.nilaiRapor)}</strong></div>
+        </div>
+      </div>
+      <div class="bg-white p-3.5 rounded-xl border border-sahid-border">
+        <div class="text-xs font-extrabold uppercase text-sahid-navy mb-2">Biodata Calon Murid</div>
+        <div class="space-y-1 text-xs">
+          <div><span class="text-slate-500">Nama:</span> <strong>${escapeHtml(v.nama)}</strong></div>
+          <div><span class="text-slate-500">NISN / NIK:</span> <strong>${escapeHtml(v.nisn)}</strong> / ${escapeHtml(v.nik)}</div>
+          <div><span class="text-slate-500">TTL:</span> ${escapeHtml(v.tempatLahir)}, ${escapeHtml(v.tanggalLahir)} (${escapeHtml(v.jenisKelamin)})</div>
+          <div><span class="text-slate-500">WA / Email:</span> ${escapeHtml(v.waSiswa)} / ${escapeHtml(v.email)}</div>
+        </div>
+      </div>
+      <div class="bg-white p-3.5 rounded-xl border border-sahid-border">
+        <div class="text-xs font-extrabold uppercase text-sahid-navy mb-2">Orang Tua & Domisili</div>
+        <div class="space-y-1 text-xs">
+          <div><span class="text-slate-500">Ayah:</span> <strong>${escapeHtml(v.namaAyah)}</strong> (${escapeHtml(v.pekerjaanAyah)})</div>
+          <div><span class="text-slate-500">Ibu:</span> <strong>${escapeHtml(v.namaIbu)}</strong> (${escapeHtml(v.pekerjaanIbu)})</div>
+          <div><span class="text-slate-500">WA Ortu:</span> <strong>${escapeHtml(v.waOrtu)}</strong></div>
+          <div><span class="text-slate-500">Alamat:</span> ${escapeHtml(v.alamat)}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function submitRegistration(e) {
+  e.preventDefault();
+  for (let s = 1; s <= 4; s++) {
+    if (!validateStep(s)) {
+      updateStepperUI(s);
+      return;
+    }
+  }
+
+  if (!document.getElementById('f-persetujuan').checked) {
+    showToast('Silakan centang pernyataan kebenaran data terlebih dahulu.', 'error');
+    return;
+  }
+
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  const origHtml = submitBtn ? submitBtn.innerHTML : '';
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Menyimpan Permanen ke Google Sheets...</span>';
+  }
+
+  const v = getFormValues();
+  const formattedSekolah = `${v.asalSekolah} (${v.statusSekolah}, Lulus ${v.tahunLulus}, Rapor: ${v.nilaiRapor})`;
+  const formattedOrtu = `Ayah: ${v.namaAyah} (${v.pekerjaanAyah}) | Ibu: ${v.namaIbu} (${v.pekerjaanIbu})`;
+  const formattedAlamat = `${v.alamat} • Agama: ${v.agama} | WA Ortu: ${v.waOrtu} | Email: ${v.email}`;
+
+  try {
+    const res = await apiPost({
+      action: 'daftar',
+      data: {
+        nama: v.nama,
+        nisn: v.nisn,
+        nik: v.nik,
+        jk: v.jenisKelamin,
+        tempatLahir: v.tempatLahir,
+        tanggalLahir: v.tanggalLahir,
+        asalSekolah: formattedSekolah,
+        jalur: v.jalur,
+        jurusan1: v.jurusan1,
+        jurusan2: v.jurusan2,
+        namaOrtu: formattedOrtu,
+        noWa: v.waSiswa,
+        alamat: formattedAlamat
+      }
+    });
+
+    if (!res || !res.success) {
+      showToast(res?.message || 'Gagal menyimpan pendaftaran ke server.', 'error');
+      return;
+    }
+
+    const normalized = normalizeServerRecord(res.record);
+    appState.applicants.push(normalized);
+    saveStateToStorage();
+    localStorage.removeItem(STORAGE_KEYS.DRAFT);
+    document.getElementById('spmb-form').reset();
+    updateStepperUI(1);
+
+    await syncWithGoogleSheets(true);
+
+    showToast(`Pendaftaran berhasil! Nomor Anda: ${normalized.noPendaftaran}`, 'success');
+
+    navigateTo('cek-status');
+    document.getElementById('check-no-reg').value = normalized.noPendaftaran;
+    document.getElementById('check-nisn').value = normalized.nisn;
+    displayApplicantCard(normalized);
+  } catch (err) {
+    console.error('Error saat mendaftar:', err);
+    showToast('Gagal terhubung ke server Google Sheets. Periksa koneksi internet Anda lalu coba lagi.', 'error');
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = origHtml;
+    }
+  }
+}
+
+// ---------------------------------------------------------
+// 6. PORTAL PENDAFTAR & KARTU BUKTI (QR SVG + PRINT + TXT)
+// ---------------------------------------------------------
+async function handleCheckStatus(e) {
+  e.preventDefault();
+  const noReg = document.getElementById('check-no-reg').value.trim().toUpperCase();
+  const nisn = document.getElementById('check-nisn').value.trim();
+  const btn = e.target.querySelector('button[type="submit"]');
+  const origHtml = btn ? btn.innerHTML : '';
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Memeriksa...</span>';
+  }
+
+  try {
+    const res = await apiPost({ action: 'cek_status', keyword: noReg });
+    if (!res || !res.success || !res.found || !res.record) {
+      document.getElementById('status-result-wrapper').classList.add('hidden');
+      showToast('Data tidak ditemukan di database. Pastikan Nomor Pendaftaran sudah benar.', 'error');
+      return;
+    }
+
+    const normalized = normalizeServerRecord(res.record);
+    if (normalized.nisn !== nisn) {
+      document.getElementById('status-result-wrapper').classList.add('hidden');
+      showToast('NISN 10 digit tidak cocok dengan Nomor Pendaftaran tersebut.', 'error');
+      return;
+    }
+
+    displayApplicantCard(normalized);
+    showToast('Data pendaftar berhasil dimuat dari server.', 'success');
+  } catch (err) {
+    // Fallback ke cache lokal jika offline
+    const localFound = appState.applicants.find(
+      a => a.noPendaftaran.toUpperCase() === noReg && a.nisn === nisn
+    );
+    if (localFound) {
+      displayApplicantCard(localFound);
+      showToast('Menampilkan data dari cache lokal (mode offline).', 'info');
+    } else {
+      document.getElementById('status-result-wrapper').classList.add('hidden');
+      showToast('Gagal terhubung ke server Google Sheets. Silakan coba kembali.', 'error');
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
+}
+
+function generateDeterministicQrSvg(seedText) {
+  let hash = 2166136261;
+  for (let i = 0; i < seedText.length; i++) {
+    hash ^= seedText.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+
+  const size = 21;
+  let rects = '';
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const inTopLeft = r < 7 && c < 7;
+      const inTopRight = r < 7 && c >= size - 7;
+      const inBottomLeft = r >= size - 7 && c < 7;
+
+      let fill = false;
+      if (inTopLeft || inTopRight || inBottomLeft) {
+        const lr = inBottomLeft ? r - (size - 7) : r;
+        const lc = inTopRight ? c - (size - 7) : c;
+        fill = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+      } else {
+        const val = Math.abs(Math.sin((r * 31 + c * 17) ^ hash));
+        fill = val > 0.48;
+      }
+
+      if (fill) {
+        rects += `<rect x="${c * 4}" y="${r * 4}" width="4" height="4" fill="#061d45" />`;
+      }
+    }
+  }
+
+  return `<svg viewBox="0 0 ${size * 4} ${size * 4}" class="w-24 h-24 sm:w-28 sm:h-28 border border-slate-200 p-1.5 rounded-xl bg-white" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+}
+
+function getStatusBadgeClass(status) {
+  switch (status) {
+    case 'Diterima':
+      return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+    case 'Berkas Lengkap':
+      return 'bg-blue-100 text-blue-800 border-blue-300';
+    case 'Jadwal Wawancara':
+      return 'bg-indigo-100 text-indigo-800 border-indigo-300';
+    case 'Perlu Perbaikan':
+      return 'bg-rose-100 text-rose-800 border-rose-300';
+    default:
+      return 'bg-amber-100 text-amber-800 border-amber-300';
+  }
+}
+
+function displayApplicantCard(app) {
+  appState.activeApplicantForPrint = app;
+  const wrapper = document.getElementById('status-result-wrapper');
+  const body = document.getElementById('applicant-card-body');
+  const qrSvg = generateDeterministicQrSvg(`${app.noPendaftaran}|${app.nisn}`);
+  const c = app.docsChecklist || {};
+
+  const docItems = [
+    { label: 'Fotokopi Akta Kelahiran (2 lbr)', ok: !!c.akta },
+    { label: 'Fotokopi Kartu Keluarga (2 lbr)', ok: !!c.kk },
+    { label: 'Fotokopi Rapor Sem. 1–5 Legalisir', ok: !!c.rapor },
+    { label: 'Pas Foto 3x4 Warna (3 lbr)', ok: !!c.foto },
+    { label: 'SKL / Ijazah SMP / Dokumen Jalur Khusus', ok: !!c.skl }
+  ];
+
+  body.innerHTML = `
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-sahid-panel border border-sahid-border rounded-2xl p-5">
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold uppercase text-slate-500">Nomor Pendaftaran Resmi</div>
+        <div class="text-2xl sm:text-3xl font-display font-extrabold text-sahid-navy tracking-wide">${escapeHtml(app.noPendaftaran)}</div>
+        <div class="text-xs text-slate-600">Tanggal Daftar: <strong>${escapeHtml(app.tanggalDaftar)}</strong> • Jalur: <strong>${escapeHtml(app.jalur)}</strong></div>
+        <div class="pt-1">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${getStatusBadgeClass(app.status)}">
+            <i class="fa-solid fa-circle-dot"></i>
+            Status: ${escapeHtml(app.status)}
+          </span>
+        </div>
+      </div>
+      <div class="flex flex-col items-center">
+        ${qrSvg}
+        <span class="text-[10px] font-mono text-slate-500 mt-1">VERIFIKASI: ${escapeHtml(app.noPendaftaran)}</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+      <div class="space-y-2.5">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-sahid-navy border-b border-slate-200 pb-1.5">Identitas Calon Murid</h4>
+        <div class="grid grid-cols-3 gap-1 text-xs">
+          <span class="text-slate-500">Nama Lengkap</span>
+          <span class="col-span-2 font-bold text-slate-900">: ${escapeHtml(app.nama)}</span>
+
+          <span class="text-slate-500">NISN / NIK</span>
+          <span class="col-span-2 font-semibold">: ${escapeHtml(app.nisn)} / ${escapeHtml(app.nik)}</span>
+
+          <span class="text-slate-500">Tempat, Tgl Lahir</span>
+          <span class="col-span-2">: ${escapeHtml(app.tempatLahir)}, ${escapeHtml(app.tanggalLahir)}</span>
+
+          <span class="text-slate-500">Jenis Kelamin</span>
+          <span class="col-span-2">: ${escapeHtml(app.jenisKelamin)} (${escapeHtml(app.agama)})</span>
+
+          <span class="text-slate-500">Asal Sekolah</span>
+          <span class="col-span-2 font-semibold">: ${escapeHtml(app.asalSekolah)}</span>
+
+          <span class="text-slate-500">No. WhatsApp</span>
+          <span class="col-span-2">: ${escapeHtml(app.waSiswa)}</span>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-sahid-navy border-b border-slate-200 pb-1.5">Pilihan Kompetensi & Orang Tua</h4>
+        <div class="grid grid-cols-3 gap-1 text-xs">
+          <span class="text-slate-500">Pilihan Jurusan 1</span>
+          <span class="col-span-2 font-extrabold text-sahid-navy">: ${escapeHtml(app.jurusan1)}</span>
+
+          <span class="text-slate-500">Pilihan Jurusan 2</span>
+          <span class="col-span-2 font-semibold">: ${escapeHtml(app.jurusan2)}</span>
+
+          <span class="text-slate-500">Nama Ayah / Ibu</span>
+          <span class="col-span-2">: ${escapeHtml(app.namaAyah)}${app.namaIbu && app.namaIbu !== '-' ? ' / ' + escapeHtml(app.namaIbu) : ''}</span>
+
+          <span class="text-slate-500">WA Orang Tua</span>
+          <span class="col-span-2">: ${escapeHtml(app.waOrtu)}</span>
+
+          <span class="text-slate-500">Alamat Domisili</span>
+          <span class="col-span-2">: ${escapeHtml(app.alamat)}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 pt-2">
+      <div class="md:col-span-6 bg-slate-50 rounded-xl p-4 border border-slate-200">
+        <h4 class="text-xs font-extrabold uppercase text-sahid-dark mb-2.5">Status Verifikasi 5 Berkas Fisik</h4>
+        <ul class="space-y-1.5 text-xs">
+          ${docItems.map(d => `
+            <li class="flex items-center justify-between">
+              <span class="text-slate-700">${escapeHtml(d.label)}</span>
+              <span class="font-bold ${d.ok ? 'text-emerald-600' : 'text-amber-600'}">
+                ${d.ok ? '<i class="fa-solid fa-circle-check mr-1"></i>Terverifikasi' : '<i class="fa-regular fa-clock mr-1"></i>Belum'}
+              </span>
+            </li>
+          `).join('')}
+        </ul>
+      </div>
+
+      <div class="md:col-span-6 bg-amber-50/70 rounded-xl p-4 border border-amber-200 flex flex-col justify-between space-y-3">
+        <div>
+          <h4 class="text-xs font-extrabold uppercase text-amber-900 mb-1">Jadwal Tes Minat & Wawancara</h4>
+          <p class="text-xs font-bold text-sahid-dark">${escapeHtml(app.jadwalWawancara || 'Menunggu penjadwalan panitia')}</p>
+        </div>
+        <div>
+          <h4 class="text-xs font-extrabold uppercase text-amber-900 mb-1">Catatan Panitia SPMB</h4>
+          <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(app.catatanPanitia || '-')}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 text-[11px] text-slate-500">
+      <div class="max-w-md">
+        * Kartu Bukti Pendaftaran ini sah dan diterbitkan secara elektronik oleh Sistem SPMB SMK Sahid Jakarta Tahun Pelajaran ${escapeHtml(appState.settings.tahunPelajaran)}. Harap dibawa saat verifikasi berkas fisik di sekolah.
+      </div>
+      <div class="text-center sm:text-right shrink-0">
+        <div>Jakarta, ${escapeHtml(app.tanggalDaftar)}</div>
+        <div class="font-bold text-sahid-dark mt-6">Panitia SPMB SMK Sahid Jakarta</div>
+      </div>
+    </div>
+  `;
+
+  wrapper.classList.remove('hidden');
+  wrapper.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function downloadApplicantTxt() {
+  const a = appState.activeApplicantForPrint;
+  if (!a) return;
+  const content = [
+    '==============================================================',
+    `KARTU BUKTI PENDAFTARAN SPMB SMK SAHID JAKARTA TP ${appState.settings.tahunPelajaran}`,
+    '==============================================================',
+    `Nomor Pendaftaran : ${a.noPendaftaran}`,
+    `Tanggal Daftar    : ${a.tanggalDaftar}`,
+    `Status Seleksi    : ${a.status}`,
+    '--------------------------------------------------------------',
+    `Nama Lengkap      : ${a.nama}`,
+    `NISN              : ${a.nisn}`,
+    `NIK               : ${a.nik}`,
+    `TTL               : ${a.tempatLahir}, ${a.tanggalLahir}`,
+    `Jenis Kelamin     : ${a.jenisKelamin}`,
+    `Asal Sekolah      : ${a.asalSekolah} (${a.statusSekolah})`,
+    `Jalur Pendaftaran : ${a.jalur}`,
+    `Pilihan Jurusan 1 : ${a.jurusan1}`,
+    `Pilihan Jurusan 2 : ${a.jurusan2}`,
+    `Nama Orang Tua    : ${a.namaAyah} / ${a.namaIbu}`,
+    `No. WhatsApp      : ${a.waSiswa} / ${a.waOrtu}`,
+    `Alamat            : ${a.alamat}`,
+    '--------------------------------------------------------------',
+    `Jadwal Wawancara  : ${a.jadwalWawancara || '-'}`,
+    `Catatan Panitia   : ${a.catatanPanitia || '-'}`,
+    '=============================================================='
+  ].join('\n');
+
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `Kartu_SPMB_${a.noPendaftaran}.txt`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+// ---------------------------------------------------------
+// 7. ADMINISTRATOR AUTHENTICATION & DASHBOARD (GOOGLE SHEETS)
+// ---------------------------------------------------------
+function getAdminSessionAuth() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+
+function isAdminLoggedIn() {
+  const auth = getAdminSessionAuth();
+  return Boolean(auth && auth.username && auth.password);
+}
+
+function updateAdminNavButton() {
+  const textEl = document.getElementById('btn-admin-nav-text');
+  if (isAdminLoggedIn()) {
+    textEl.textContent = 'Panel Admin';
+  } else {
+    textEl.textContent = 'Login Admin';
+  }
+}
+
+function handleAdminNavClick() {
+  if (isAdminLoggedIn()) {
+    navigateTo('admin');
+  } else {
+    openModal('admin-login-modal');
+  }
+}
+
+async function handleAdminLogin(e) {
+  e.preventDefault();
+  const userInput = document.getElementById('login-username').value.trim();
+  const passInput = document.getElementById('login-password').value;
+  const btn = e.target.querySelector('button[type="submit"]');
+  const origHtml = btn ? btn.innerHTML : '';
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Memverifikasi ke Server...';
+  }
+
+  try {
+    const res = await apiPost({
+      action: 'admin_login',
+      username: userInput,
+      password: passInput
+    });
+
+    if (!res || !res.success) {
+      showToast(res?.message || 'Username atau Password Administrator tidak sesuai.', 'error');
+      return;
+    }
+
+    sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, JSON.stringify({
+      username: userInput,
+      password: passInput
+    }));
+
+    appState.applicants = Array.isArray(res.pendaftar)
+      ? res.pendaftar.map(normalizeServerRecord)
+      : [];
+    appState.adminLoadedFromServer = true;
+    appState.serverConnected = true;
+
+    applyServerSettingsAndMajors(res.settings, res.jurusan);
+    saveStateToStorage();
+    renderAllPublicViews();
+
+    closeModal('admin-login-modal');
+    document.getElementById('login-password').value = '';
+    updateAdminNavButton();
+    showToast(`Selamat datang, ${userInput}! Data tersinkronisasi dengan Google Sheets.`, 'success');
+    navigateTo('admin');
+  } catch (err) {
+    console.error('Admin login error:', err);
+    showToast('Gagal terhubung ke server autentikasi Google Sheets.', 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
+}
+
+async function refreshAdminFromServer(showNotify = false) {
+  const auth = getAdminSessionAuth();
+  if (!auth) return;
+
+  try {
+    const res = await apiPost({
+      action: 'admin_login',
+      username: auth.username,
+      password: auth.password
+    });
+
+    if (res && res.success) {
+      appState.applicants = Array.isArray(res.pendaftar)
+        ? res.pendaftar.map(normalizeServerRecord)
+        : [];
+      appState.adminLoadedFromServer = true;
+      applyServerSettingsAndMajors(res.settings, res.jurusan);
+      saveStateToStorage();
+      renderAllPublicViews();
+      renderAdminSummary();
+      renderAdminApplicantsTable();
+      if (showNotify) {
+        showToast('Data terbaru berhasil dimuat dari Google Sheets.', 'success');
+      }
+    }
+  } catch (err) {
+    if (showNotify) {
+      showToast('Gagal menyegarkan data dari Google Sheets.', 'error');
+    }
+  }
+}
+
+function adminLogout() {
+  sessionStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+  appState.adminLoadedFromServer = false;
+  updateAdminNavButton();
+  showToast('Anda telah keluar dari Panel Administrator.', 'info');
+  navigateTo('beranda');
+}
+
+function switchAdminTab(tabName) {
+  document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.add('hidden'));
+  document.getElementById(`admin-panel-${tabName}`).classList.remove('hidden');
+
+  document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+    if (btn.dataset.admintab === tabName) {
+      btn.className = 'admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-sahid-navy text-white shadow-sm';
+    } else {
+      btn.className = 'admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 text-slate-600 hover:bg-sahid-panel';
+    }
+  });
+
+  if (tabName === 'ringkasan') renderAdminSummary();
+  if (tabName === 'pendaftar') renderAdminApplicantsTable();
+  if (tabName === 'pengaturan') renderAdminSettingsForm();
+  if (tabName === 'jurusan-admin') renderAdminMajorsList();
+  if (tabName === 'keamanan') {
+    const auth = getAdminSessionAuth();
+    const cred = JSON.parse(localStorage.getItem(STORAGE_KEYS.ADMIN_CRED) || JSON.stringify(DEFAULT_ADMIN_CRED));
+    document.getElementById('cred-new-user').value = auth?.username || cred.username;
+  }
+}
+
+function renderAdminDashboard() {
+  const auth = getAdminSessionAuth();
+  const cred = JSON.parse(localStorage.getItem(STORAGE_KEYS.ADMIN_CRED) || JSON.stringify(DEFAULT_ADMIN_CRED));
+  document.getElementById('admin-logged-username').textContent = auth?.username || cred.username;
+
+  const filterMaj = document.getElementById('admin-filter-major');
+  filterMaj.innerHTML = `<option value="">Semua Jurusan (Pilihan 1)</option>` +
+    appState.majors.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join('');
+
+  switchAdminTab('ringkasan');
+  if (!appState.adminLoadedFromServer) {
+    refreshAdminFromServer(false);
+  }
+}
+
+function renderAdminSummary() {
+  const total = appState.applicants.length;
+  const totalQuota = appState.majors.reduce((acc, m) => acc + Number(m.quota || 0), 0);
+  const accepted = appState.applicants.filter(a => a.status === 'Diterima').length;
+  const pending = appState.applicants.filter(a => a.status === 'Menunggu Verifikasi').length;
+
+  document.getElementById('admin-kpi-cards').innerHTML = `
+    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+      <div class="text-xs font-bold uppercase text-slate-500">Total Pendaftar Masuk</div>
+      <div class="text-3xl font-extrabold text-sahid-navy mt-1">${total}</div>
+      <div class="text-xs text-slate-500 mt-1">Dari total kuota ${totalQuota} kursi</div>
+    </div>
+    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+      <div class="text-xs font-bold uppercase text-slate-500">Menunggu Verifikasi</div>
+      <div class="text-3xl font-extrabold text-amber-600 mt-1">${pending}</div>
+      <div class="text-xs text-slate-500 mt-1">Perlu pengecekan berkas fisik</div>
+    </div>
+    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+      <div class="text-xs font-bold uppercase text-slate-500">Status Diterima</div>
+      <div class="text-3xl font-extrabold text-emerald-600 mt-1">${accepted}</div>
+      <div class="text-xs text-slate-500 mt-1">Calon murid lulus seleksi</div>
+    </div>
+    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+      <div class="text-xs font-bold uppercase text-slate-500">Sisa Kuota Keseluruhan</div>
+      <div class="text-3xl font-extrabold text-sahid-dark mt-1">${Math.max(0, totalQuota - total)}</div>
+      <div class="text-xs text-slate-500 mt-1">${appState.majors.length} Kompetensi Keahlian</div>
+    </div>
+  `;
+
+  document.getElementById('admin-major-stats').innerHTML = appState.majors.map(m => {
+    const count = getMajorCount(m.name);
+    const pct = m.quota > 0 ? Math.min(100, Math.round((count / m.quota) * 100)) : 0;
+    return `
+      <div>
+        <div class="flex justify-between text-xs font-bold mb-1.5">
+          <span class="text-sahid-dark">${escapeHtml(m.name)} (${escapeHtml(m.code)})</span>
+          <span class="text-sahid-navy">${count} / ${m.quota} Kursi (${pct}%)</span>
+        </div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-sahid-navy rounded-full" style="width: ${pct}%"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const pathways = ['Reguler', 'Prestasi', 'Beasiswa Yayasan Sahid'];
+  document.getElementById('admin-pathway-stats').innerHTML = pathways.map(p => {
+    const cnt = appState.applicants.filter(a => a.jalur === p).length;
+    const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
+    return `
+      <div>
+        <div class="flex justify-between text-xs font-bold mb-1.5">
+          <span class="text-slate-700">${escapeHtml(p)}</span>
+          <span class="text-sahid-navy">${cnt} Pendaftar (${pct}%)</span>
+        </div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-sahid-gold rounded-full" style="width: ${pct}%"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderAdminApplicantsTable() {
+  const q = (document.getElementById('admin-search-input').value || '').trim().toLowerCase();
+  const fMaj = document.getElementById('admin-filter-major').value;
+  const fStat = document.getElementById('admin-filter-status').value;
+
+  const filtered = appState.applicants.filter(a => {
+    const matchQ = !q ||
+      a.nama.toLowerCase().includes(q) ||
+      a.noPendaftaran.toLowerCase().includes(q) ||
+      a.nisn.includes(q) ||
+      a.asalSekolah.toLowerCase().includes(q);
+    const matchMaj = !fMaj || a.jurusan1 === fMaj;
+    const matchStat = !fStat || a.status === fStat;
+    return matchQ && matchMaj && matchStat;
+  });
+
+  document.getElementById('admin-filtered-count').textContent = filtered.length;
+  const tbody = document.getElementById('admin-applicants-tbody');
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" class="py-10 px-4 text-center text-sm text-slate-500">
+          Belum ada data pendaftar yang sesuai dengan kriteria pencarian/filter.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = filtered.slice().reverse().map(a => {
+    const c = a.docsChecklist || {};
+    const docCount = [c.akta, c.kk, c.rapor, c.foto, c.skl].filter(Boolean).length;
+    return `
+      <tr class="hover:bg-slate-50/80 transition">
+        <td class="py-3.5 px-4">
+          <div class="font-extrabold text-sahid-navy text-xs">${escapeHtml(a.noPendaftaran)}</div>
+          <div class="text-[11px] text-slate-500">${escapeHtml(a.tanggalDaftar)}</div>
+        </td>
+        <td class="py-3.5 px-4">
+          <div class="font-bold text-slate-900">${escapeHtml(a.nama)}</div>
+          <div class="text-xs text-slate-500">NISN: ${escapeHtml(a.nisn)}</div>
+        </td>
+        <td class="py-3.5 px-4 text-xs text-slate-700">${escapeHtml(a.asalSekolah)}</td>
+        <td class="py-3.5 px-4">
+          <div class="text-xs font-bold text-sahid-dark">${escapeHtml(a.jurusan1)}</div>
+          <div class="text-[11px] text-slate-500">${escapeHtml(a.jalur)}</div>
+        </td>
+        <td class="py-3.5 px-4">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${docCount === 5 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'}">
+            ${docCount}/5 Berkas
+          </span>
+        </td>
+        <td class="py-3.5 px-4">
+          <span class="inline-block px-2.5 py-1 rounded-full text-xs font-extrabold border ${getStatusBadgeClass(a.status)}">
+            ${escapeHtml(a.status)}
+          </span>
+        </td>
+        <td class="py-3.5 px-4 text-right">
+          <button type="button" onclick="openVerifyModal('${escapeHtml(a.noPendaftaran)}')" class="px-3 py-1.5 rounded-lg bg-sahid-navy hover:bg-sahid-dark text-white text-xs font-bold transition">
+            Verifikasi
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function openVerifyModal(noReg) {
+  const app = appState.applicants.find(a => a.noPendaftaran === noReg);
+  if (!app) return;
+
+  document.getElementById('verify-reg-id').value = app.noPendaftaran;
+  document.getElementById('verify-modal-title').textContent = `${app.noPendaftaran} — ${app.nama}`;
+
+  document.getElementById('verify-biodata-summary').innerHTML = `
+    <div><span class="text-slate-500">NISN / NIK:</span> <strong>${escapeHtml(app.nisn)}</strong> / ${escapeHtml(app.nik)}</div>
+    <div><span class="text-slate-500">Asal Sekolah:</span> <strong>${escapeHtml(app.asalSekolah)}</strong> (Rapor: ${escapeHtml(app.nilaiRapor)})</div>
+    <div><span class="text-slate-500">Pilihan 1 & 2:</span> <strong>${escapeHtml(app.jurusan1)}</strong> / ${escapeHtml(app.jurusan2)}</div>
+    <div><span class="text-slate-500">Jalur:</span> <strong>${escapeHtml(app.jalur)}</strong></div>
+    <div><span class="text-slate-500">WA Siswa / Ortu:</span> ${escapeHtml(app.waSiswa)} / ${escapeHtml(app.waOrtu)}</div>
+    <div><span class="text-slate-500">Alamat:</span> ${escapeHtml(app.alamat)}</div>
+  `;
+
+  const c = app.docsChecklist || {};
+  document.getElementById('doc-akta').checked = !!c.akta;
+  document.getElementById('doc-kk').checked = !!c.kk;
+  document.getElementById('doc-rapor').checked = !!c.rapor;
+  document.getElementById('doc-foto').checked = !!c.foto;
+  document.getElementById('doc-skl').checked = !!c.skl;
+
+  document.getElementById('verify-status').value = app.status;
+  document.getElementById('verify-interview').value = app.jadwalWawancara || '';
+  document.getElementById('verify-notes').value = app.catatanPanitia || '';
+
+  openModal('verify-modal');
+}
+
+async function saveVerification(e) {
+  e.preventDefault();
+  const auth = getAdminSessionAuth();
+  if (!auth) {
+    showToast('Sesi admin berakhir. Silakan login kembali.', 'error');
+    return;
+  }
+
+  const noReg = document.getElementById('verify-reg-id').value;
+  const idx = appState.applicants.findIndex(a => a.noPendaftaran === noReg);
+  if (idx === -1) return;
+
+  const docsChecklist = {
+    akta: document.getElementById('doc-akta').checked,
+    kk: document.getElementById('doc-kk').checked,
+    rapor: document.getElementById('doc-rapor').checked,
+    foto: document.getElementById('doc-foto').checked,
+    skl: document.getElementById('doc-skl').checked
+  };
+
+  const berkasLabels = [];
+  if (docsChecklist.akta) berkasLabels.push('Akta Kelahiran');
+  if (docsChecklist.kk) berkasLabels.push('Kartu Keluarga');
+  if (docsChecklist.rapor) berkasLabels.push('Rapor Sem 1-5');
+  if (docsChecklist.foto) berkasLabels.push('Pas Foto 3x4');
+  if (docsChecklist.skl) berkasLabels.push('SKL / Ijazah');
+
+  const statusVal = document.getElementById('verify-status').value;
+  const interviewVal = document.getElementById('verify-interview').value.trim();
+  const notesVal = document.getElementById('verify-notes').value.trim();
+  const combinedCatatan = interviewVal ? `[Jadwal: ${interviewVal}] ${notesVal}` : notesVal;
+
+  const btn = e.target.querySelector('button[type="submit"]');
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Menyimpan ke Server...';
+  }
+
+  try {
+    const res = await apiPost({
+      action: 'admin_update_pendaftar',
+      username: auth.username,
+      password: auth.password,
+      noPendaftaran: noReg,
+      status: statusVal,
+      berkas: berkasLabels.join(', '),
+      catatan: combinedCatatan
+    });
+
+    if (!res || !res.success) {
+      showToast(res?.message || 'Gagal menyimpan verifikasi ke Google Sheets.', 'error');
+      return;
+    }
+
+    appState.applicants[idx].docsChecklist = docsChecklist;
+    appState.applicants[idx].berkas = berkasLabels.join(', ');
+    appState.applicants[idx].status = statusVal;
+    appState.applicants[idx].jadwalWawancara = interviewVal;
+    appState.applicants[idx].catatanPanitia = notesVal;
+
+    saveStateToStorage();
+    closeModal('verify-modal');
+    renderAdminApplicantsTable();
+    renderAdminSummary();
+    showToast(`Status verifikasi ${noReg} berhasil disimpan ke Google Sheets.`, 'success');
+  } catch (err) {
+    showToast('Gagal terhubung ke server Google Sheets saat menyimpan verifikasi.', 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
+}
+
+function deleteApplicantFromModal() {
+  const noReg = document.getElementById('verify-reg-id').value;
+  const auth = getAdminSessionAuth();
+  if (!auth) return;
+
+  closeModal('verify-modal');
+  showConfirm('Hapus Data Pendaftar', `Apakah Anda yakin ingin menghapus data pendaftar ${noReg} secara permanen dari Google Sheets?`, async () => {
+    try {
+      const res = await apiPost({
+        action: 'admin_delete_pendaftar',
+        username: auth.username,
+        password: auth.password,
+        noPendaftaran: noReg
+      });
+
+      if (!res || !res.success) {
+        showToast(res?.message || 'Gagal menghapus data dari Google Sheets.', 'error');
+        return;
+      }
+
+      appState.applicants = appState.applicants.filter(a => a.noPendaftaran !== noReg);
+      saveStateToStorage();
+      renderAdminApplicantsTable();
+      renderAdminSummary();
+      await syncWithGoogleSheets(true);
+      showToast(`Data pendaftar ${noReg} telah dihapus dari server.`, 'info');
+    } catch (err) {
+      showToast('Gagal terhubung ke server saat menghapus data.', 'error');
+    }
+  });
+}
+
+function openOfflineModal() {
+  const opts = appState.majors.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join('');
+  document.getElementById('off-jurusan1').innerHTML = opts;
+  document.getElementById('off-jurusan2').innerHTML = opts;
+  if (appState.majors.length > 1) {
+    document.getElementById('off-jurusan2').selectedIndex = 1;
+  }
+  openModal('offline-modal');
+}
+
+async function saveOfflineApplicant(e) {
+  e.preventDefault();
+  const auth = getAdminSessionAuth();
+  const nisn = document.getElementById('off-nisn').value.trim();
+  const j1 = document.getElementById('off-jurusan1').value;
+  const j2 = document.getElementById('off-jurusan2').value;
+
+  if (!/^\d{10}$/.test(nisn)) {
+    showToast('NISN harus 10 digit angka.', 'error');
+    return;
+  }
+  if (j1 === j2) {
+    showToast('Pilihan Jurusan 1 dan 2 tidak boleh sama.', 'error');
+    return;
+  }
+
+  const btn = e.target.querySelector('button[type="submit"]');
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Menyimpan...';
+  }
+
+  const statusAwal = document.getElementById('off-status').value;
+  const isComplete = statusAwal === 'Berkas Lengkap' || statusAwal === 'Diterima';
+
+  try {
+    const res = await apiPost({
+      action: 'daftar',
+      data: {
+        nama: document.getElementById('off-nama').value.trim(),
+        nisn: nisn,
+        nik: document.getElementById('off-nik').value.trim(),
+        jk: document.getElementById('off-jk').value,
+        tempatLahir: 'Jakarta',
+        tanggalLahir: '2012-01-01',
+        asalSekolah: document.getElementById('off-sekolah').value.trim(),
+        jalur: document.getElementById('off-jalur').value,
+        jurusan1: j1,
+        jurusan2: j2,
+        namaOrtu: document.getElementById('off-ortu').value.trim(),
+        noWa: document.getElementById('off-wa').value.trim(),
+        alamat: document.getElementById('off-alamat').value.trim()
+      }
+    });
+
+    if (!res || !res.success) {
+      showToast(res?.message || 'Gagal menambahkan pendaftar offline.', 'error');
+      return;
+    }
+
+    const noReg = res.record.noPendaftaran;
+    if (auth && (statusAwal !== 'Menunggu Verifikasi' || isComplete)) {
+      await apiPost({
+        action: 'admin_update_pendaftar',
+        username: auth.username,
+        password: auth.password,
+        noPendaftaran: noReg,
+        status: statusAwal,
+        berkas: isComplete ? 'Akta Kelahiran, Kartu Keluarga, Rapor Sem 1-5, Pas Foto 3x4, SKL / Ijazah' : '',
+        catatan: '[Jadwal: Dijadwalkan di Sekretariat SPMB] Pendaftaran diinput langsung melalui Sekretariat SPMB SMK Sahid Jakarta.'
+      });
+    }
+
+    closeModal('offline-modal');
+    e.target.reset();
+    await refreshAdminFromServer(false);
+    showToast(`Pendaftar offline berhasil ditambahkan (${noReg}) ke Google Sheets.`, 'success');
+  } catch (err) {
+    showToast('Gagal terhubung ke server Google Sheets.', 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
+}
+
+function exportApplicantsCSV() {
+  if (appState.applicants.length === 0) {
+    showToast('Belum ada data pendaftar untuk diekspor.', 'info');
+    return;
+  }
+
+  const headers = [
+    'No_Pendaftaran', 'Tanggal_Daftar', 'Nama_Lengkap', 'NISN', 'NIK',
+    'Jenis_Kelamin', 'Tempat_Lahir', 'Tanggal_Lahir', 'Asal_Sekolah',
+    'Nilai_Rapor', 'Jalur_Pendaftaran', 'Pilihan_Jurusan_1', 'Pilihan_Jurusan_2',
+    'Nama_Ayah', 'Nama_Ibu', 'WA_Siswa', 'WA_Ortu', 'Alamat', 'Status_Seleksi', 'Jadwal_Wawancara'
+  ];
+
+  const rows = appState.applicants.map(a => [
+    a.noPendaftaran, a.tanggalDaftar, a.nama, `'${a.nisn}`, `'${a.nik}`,
+    a.jenisKelamin, a.tempatLahir, a.tanggalLahir, a.asalSekolah,
+    a.nilaiRapor, a.jalur, a.jurusan1, a.jurusan2,
+    a.namaAyah, a.namaIbu, `'${a.waSiswa}`, `'${a.waOrtu}`, a.alamat, a.status, a.jadwalWawancara || ''
+  ].map(val => `"${String(val || '').replace(/"/g, '""')}"`).join(','));
+
+  const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Data_SPMB_SMK_Sahid_Jakarta_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('File Excel (.CSV) berhasil diunduh.', 'success');
+}
+
+// ---------------------------------------------------------
+// 8. ADMIN TAB 3: PENGATURAN KONTEN & JADWAL
+// ---------------------------------------------------------
+function renderAdminSettingsForm() {
+  const s = appState.settings;
+  document.getElementById('set-tahun').value = s.tahunPelajaran;
+  document.getElementById('set-status-buka').value = String(s.isOpen);
+  document.getElementById('set-wa').value = s.waPanitia;
+  document.getElementById('set-hero-title').value = s.heroTitle;
+  document.getElementById('set-hero-subtitle').value = s.heroSubtitle;
+  document.getElementById('set-docs').value = s.documents.join('\n');
+
+  const wavesCont = document.getElementById('set-waves-container');
+  wavesCont.innerHTML = s.waves.map((w, idx) => `
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold text-sahid-navy">Gelombang ${idx + 1}</span>
+        <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
+          <input type="radio" name="active-wave-radio" value="${idx}" ${w.active ? 'checked' : ''} />
+          <span>Aktif</span>
+        </label>
+      </div>
+      <input type="text" id="wave-name-${idx}" value="${escapeHtml(w.name)}" placeholder="Nama Gelombang" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold" />
+      <input type="text" id="wave-period-${idx}" value="${escapeHtml(w.period)}" placeholder="Periode Tanggal" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs" />
+      <input type="text" id="wave-promo-${idx}" value="${escapeHtml(w.promo)}" placeholder="Keterangan Promo" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs" />
+    </div>
+  `).join('');
+
+  const faqCont = document.getElementById('set-faq-container');
+  faqCont.innerHTML = s.faqs.map((f, idx) => renderFaqEditorRow(f, idx)).join('');
+}
+
+function renderFaqEditorRow(f, idx) {
+  return `
+    <div class="faq-editor-item p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+      <div class="flex justify-between items-center">
+        <span class="text-xs font-bold text-sahid-navy">Pertanyaan #${idx + 1}</span>
+        <button type="button" onclick="this.closest('.faq-editor-item').remove()" class="text-xs text-rose-600 hover:underline font-semibold">Hapus</button>
+      </div>
+      <input type="text" class="faq-q-input w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold" value="${escapeHtml(f.q)}" placeholder="Tulis pertanyaan..." required />
+      <textarea rows="2" class="faq-a-input w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs" placeholder="Tulis jawaban..." required>${escapeHtml(f.a)}</textarea>
+    </div>
+  `;
+}
+
+function addFaqField() {
+  const faqCont = document.getElementById('set-faq-container');
+  const idx = faqCont.children.length;
+  faqCont.insertAdjacentHTML('beforeend', renderFaqEditorRow({ q: '', a: '' }, idx));
+}
+
+async function saveAdminSettings(e) {
+  e.preventDefault();
+  const auth = getAdminSessionAuth();
+  const activeWaveIdx = parseInt(document.querySelector('input[name="active-wave-radio"]:checked')?.value || '0', 10);
+
+  const updatedWaves = appState.settings.waves.map((_, idx) => ({
+    name: document.getElementById(`wave-name-${idx}`).value.trim(),
+    period: document.getElementById(`wave-period-${idx}`).value.trim(),
+    promo: document.getElementById(`wave-promo-${idx}`).value.trim(),
+    active: idx === activeWaveIdx
+  }));
+
+  const docsLines = document.getElementById('set-docs').value
+    .split('\n')
+    .map(line => line.trim())
+    .filter(Boolean);
+
+  const faqItems = [];
+  document.querySelectorAll('.faq-editor-item').forEach(el => {
+    const q = el.querySelector('.faq-q-input').value.trim();
+    const a = el.querySelector('.faq-a-input').value.trim();
+    if (q && a) faqItems.push({ q, a });
+  });
+
+  const tahun = document.getElementById('set-tahun').value.trim();
+  const isOpen = document.getElementById('set-status-buka').value === 'true';
+  const wa = document.getElementById('set-wa').value.replace(/[^0-9]/g, '');
+  const heroTitle = document.getElementById('set-hero-title').value.trim();
+  const heroSubtitle = document.getElementById('set-hero-subtitle').value.trim();
+
+  appState.settings = {
+    tahunPelajaran: tahun,
+    isOpen: isOpen,
+    waPanitia: wa,
+    heroTitle: heroTitle,
+    heroSubtitle: heroSubtitle,
+    waves: updatedWaves,
+    documents: docsLines,
+    faqs: faqItems
+  };
+
+  saveStateToStorage();
+  renderAllPublicViews();
+
+  if (auth) {
+    const activeWave = updatedWaves[activeWaveIdx] || updatedWaves[0];
+    try {
+      const res = await apiPost({
+        action: 'admin_save_settings',
+        username: auth.username,
+        password: auth.password,
+        settings: {
+          Tahun_Pelajaran: tahun,
+          Status_SPMB: isOpen ? 'DIBUKA' : 'DITUTUP',
+          Gelombang_Aktif: activeWave ? `${activeWave.name} (${activeWave.period})` : '',
+          Info_Biaya: activeWave ? activeWave.promo : '',
+          WA_Panitia: wa,
+          Pengumuman: heroSubtitle
+        }
+      });
+      if (res && res.success) {
+        showToast('Pengaturan konten & jadwal berhasil disimpan ke Google Sheets.', 'success');
+        return;
+      }
+    } catch (err) {
+      console.warn('Gagal menyinkronkan pengaturan ke server:', err);
+    }
+  }
+
+  showToast('Pengaturan konten & jadwal berhasil disimpan.', 'success');
+}
+
+// ---------------------------------------------------------
+// 9. ADMIN TAB 4: MANAJEMEN JURUSAN & KUOTA
+// ---------------------------------------------------------
+function renderAdminMajorsList() {
+  const container = document.getElementById('admin-majors-list');
+  container.innerHTML = appState.majors.map(m => {
+    const count = getMajorCount(m.name);
+    return `
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-sahid-panel border border-sahid-border text-sahid-navy text-xs font-extrabold">${escapeHtml(m.code)}</span>
+            <span class="text-xs font-bold text-slate-600">Terisi: <strong>${count}</strong> / Kuota <strong>${m.quota}</strong></span>
+          </div>
+          <h4 class="text-lg font-extrabold text-sahid-dark">${escapeHtml(m.name)}</h4>
+          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(m.desc)}</p>
+          <div class="text-xs text-slate-500 mt-3 space-y-1">
+            <div><strong>Fasilitas:</strong> ${escapeHtml(m.facilities)}</div>
+            <div><strong>Karier:</strong> ${escapeHtml(m.careers)}</div>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="openMajorModal('${escapeHtml(m.id)}')" class="px-3.5 py-1.5 rounded-lg bg-sahid-panel hover:bg-blue-100 text-sahid-navy text-xs font-bold transition">
+            <i class="fa-solid fa-pen mr-1"></i>Edit Jurusan
+          </button>
+          <button type="button" onclick="deleteMajor('${escapeHtml(m.id)}')" class="px-3.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+            <i class="fa-solid fa-trash mr-1"></i>Hapus
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openMajorModal(majorId = '') {
+  if (majorId) {
+    const m = appState.majors.find(x => x.id === majorId);
+    if (!m) return;
+    document.getElementById('major-modal-title').textContent = 'Edit Kompetensi Keahlian';
+    document.getElementById('maj-id').value = m.id;
+    document.getElementById('maj-name').value = m.name;
+    document.getElementById('maj-code').value = m.code;
+    document.getElementById('maj-quota').value = m.quota;
+    document.getElementById('maj-icon').value = m.icon;
+    document.getElementById('maj-desc').value = m.desc;
+    document.getElementById('maj-facilities').value = m.facilities;
+    document.getElementById('maj-careers').value = m.careers;
+  } else {
+    document.getElementById('major-modal-title').textContent = 'Tambah Kompetensi Keahlian Baru';
+    document.getElementById('maj-id').value = '';
+    document.getElementById('maj-name').value = '';
+    document.getElementById('maj-code').value = '';
+    document.getElementById('maj-quota').value = 36;
+    document.getElementById('maj-icon').value = 'fa-briefcase';
+    document.getElementById('maj-desc').value = '';
+    document.getElementById('maj-facilities').value = '';
+    document.getElementById('maj-careers').value = '';
+  }
+  openModal('major-modal');
+}
+
+async function saveMajorForm(e) {
+  e.preventDefault();
+  const auth = getAdminSessionAuth();
+  const id = document.getElementById('maj-id').value;
+  const payload = {
+    id: id || `maj-${Date.now()}`,
+    name: document.getElementById('maj-name').value.trim(),
+    code: document.getElementById('maj-code').value.trim().toUpperCase(),
+    quota: parseInt(document.getElementById('maj-quota').value, 10) || 36,
+    serverTerisi: 0,
+    icon: document.getElementById('maj-icon').value,
+    desc: document.getElementById('maj-desc').value.trim(),
+    facilities: document.getElementById('maj-facilities').value.trim(),
+    careers: document.getElementById('maj-careers').value.trim()
+  };
+
+  if (id) {
+    const idx = appState.majors.findIndex(x => x.id === id);
+    if (idx !== -1) {
+      const oldName = appState.majors[idx].name;
+      payload.serverTerisi = appState.majors[idx].serverTerisi || 0;
+      appState.majors[idx] = payload;
+      appState.applicants.forEach(a => {
+        if (a.jurusan1 === oldName) a.jurusan1 = payload.name;
+        if (a.jurusan2 === oldName) a.jurusan2 = payload.name;
+      });
+    }
+  } else {
+    appState.majors.push(payload);
+  }
+
+  saveStateToStorage();
+  closeModal('major-modal');
+  renderAdminMajorsList();
+  renderAllPublicViews();
+
+  if (auth) {
+    try {
+      const kuotaList = appState.majors.map(m => ({ kode: m.code, kuota: m.quota }));
+      const res = await apiPost({
+        action: 'admin_save_settings',
+        username: auth.username,
+        password: auth.password,
+        settings: {},
+        kuotaList: kuotaList
+      });
+      if (res && res.success) {
+        showToast('Data kompetensi keahlian & kuota berhasil disinkronkan ke Google Sheets.', 'success');
+        return;
+      }
+    } catch (err) {
+      console.warn('Gagal menyinkronkan kuota ke server:', err);
+    }
+  }
+
+  showToast('Data kompetensi keahlian berhasil disimpan.', 'success');
+}
+
+function deleteMajor(majorId) {
+  if (appState.majors.length <= 2) {
+    showToast('Minimal harus terdapat 2 kompetensi keahlian aktif.', 'error');
+    return;
+  }
+  const m = appState.majors.find(x => x.id === majorId);
+  if (!m) return;
+
+  showConfirm('Hapus Kompetensi Keahlian', `Hapus jurusan "${m.name}" dari daftar SPMB?`, () => {
+    appState.majors = appState.majors.filter(x => x.id !== majorId);
+    saveStateToStorage();
+    renderAdminMajorsList();
+    renderAllPublicViews();
+    showToast(`Jurusan ${m.name} berhasil dihapus.`, 'info');
+  });
+}
+
+// ---------------------------------------------------------
+// 10. ADMIN TAB 5: KEAMANAN AKUN, BACKUP & RESTORE
+// ---------------------------------------------------------
+async function updateAdminCredentials(e) {
+  e.preventDefault();
+  const auth = getAdminSessionAuth();
+  const newUser = document.getElementById('cred-new-user').value.trim();
+  const newPass = document.getElementById('cred-new-pass').value;
+  const confirmPass = document.getElementById('cred-confirm-pass').value;
+
+  if (newPass !== confirmPass) {
+    showToast('Konfirmasi password baru tidak cocok.', 'error');
+    return;
+  }
+
+  if (auth) {
+    try {
+      const res = await apiPost({
+        action: 'admin_save_settings',
+        username: auth.username,
+        password: auth.password,
+        settings: {
+          Admin_User: newUser,
+          Admin_Pass: newPass
+        }
+      });
+      if (res && res.success) {
+        sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, JSON.stringify({
+          username: auth.username,
+          password: newPass
+        }));
+      }
+    } catch (err) {
+      console.warn('Gagal menyimpan password baru ke server:', err);
+    }
+  }
+
+  localStorage.setItem(STORAGE_KEYS.ADMIN_CRED, JSON.stringify({
+    username: newUser,
+    password: newPass
+  }));
+
+  document.getElementById('admin-logged-username').textContent = newUser;
+  document.getElementById('cred-new-pass').value = '';
+  document.getElementById('cred-confirm-pass').value = '';
+  showToast('Password Administrator berhasil diperbarui di Google Sheets.', 'success');
+}
+
+function exportFullBackupJSON() {
+  const backupPayload = {
+    app: 'SPMB SMK Sahid Jakarta',
+    exportedAt: new Date().toISOString(),
+    settings: appState.settings,
+    majors: appState.majors,
+    applicants: appState.applicants
+  };
+
+  const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Backup_SPMB_SMK_Sahid_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Backup database (.JSON) berhasil diunduh.', 'success');
+}
+
+function importBackupJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    try {
+      const parsed = JSON.parse(evt.target.result);
+      if (!parsed.settings || !Array.isArray(parsed.majors) || !Array.isArray(parsed.applicants)) {
+        throw new Error('Format file backup tidak valid.');
+      }
+      appState.settings = parsed.settings;
+      appState.majors = parsed.majors;
+      appState.applicants = parsed.applicants;
+      saveStateToStorage();
+      renderAllPublicViews();
+      renderAdminDashboard();
+      showToast('Database berhasil dipulihkan dari file backup!', 'success');
+    } catch (err) {
+      showToast('Gagal memulihkan backup: ' + err.message, 'error');
+    } finally {
+      e.target.value = '';
+    }
+  };
+  reader.readAsText(file);
+}
+
+function confirmResetSystem() {
+  showConfirm(
+    'Reset Cache Lokal',
+    'Membersihkan cache sementara pada browser ini dan memuat ulang data terbaru langsung dari server Google Sheets. Lanjutkan?',
+    async () => {
+      localStorage.removeItem(STORAGE_KEYS.DRAFT);
+      localStorage.removeItem(STORAGE_KEYS.SETTINGS);
+      localStorage.removeItem(STORAGE_KEYS.MAJORS);
+      localStorage.removeItem(STORAGE_KEYS.APPLICANTS);
+      loadAppState();
+      await syncWithGoogleSheets(true);
+      await refreshAdminFromServer(false);
+      renderAllPublicViews();
+      renderAdminDashboard();
+      showToast('Cache lokal dibersihkan & data terbaru dimuat dari Google Sheets.', 'info');
+    }
+  );
+}
+
+// ---------------------------------------------------------
+// 11. INITIALIZATION
+// ---------------------------------------------------------
+window.addEventListener('DOMContentLoaded', () => {
+  loadAppState();
+  renderAllPublicViews();
+  loadDraft();
+  updateStepperUI(1);
+  updateAdminNavButton();
+  navigateTo('beranda');
+  syncWithGoogleSheets(true);
+});
