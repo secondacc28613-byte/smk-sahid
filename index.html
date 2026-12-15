@@ -14,6 +14,9 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <!-- SheetJS (Excel .xlsx export) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- jsPDF & AutoTable (PDF export) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -956,6 +959,14 @@
                 <button type="button" onclick="exportApplicantsExcel()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-2">
                   <i class="fa-solid fa-file-excel"></i>
                   <span>Export Excel (.XLSX)</span>
+                </button>
+                <button type="button" onclick="exportApplicantsPDF()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-2">
+                  <i class="fa-solid fa-file-pdf"></i>
+                  <span>Export PDF (.PDF)</span>
+                </button>
+                <button type="button" onclick="printApplicantsReport()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-sahid-dark text-xs sm:text-sm font-bold transition flex items-center gap-2">
+                  <i class="fa-solid fa-print"></i>
+                  <span>Cetak Laporan</span>
                 </button>
                 <button type="button" onclick="exportApplicantsCSV()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition flex items-center gap-2">
                   <i class="fa-solid fa-file-csv"></i>
