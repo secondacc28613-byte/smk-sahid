@@ -2248,6 +2248,7 @@ function printApplicantsReport() {
 
   const filterLabel = getActiveAdminFilterLabel();
   const printDate = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
+  const logoUrl = new URL('assets/logo-smk-sahid.jpg', window.location.href).href;
   const total = appState.applicants.length;
   const accepted = appState.applicants.filter(a => a.status === 'Diterima').length;
   const pending = appState.applicants.filter(a => a.status === 'Menunggu Verifikasi').length;
@@ -2324,10 +2325,13 @@ function printApplicantsReport() {
   </div>
 
   <div class="kop">
-    <div>
-      <h1>SMK SAHID JAKARTA — PANITIA SPMB ONLINE</h1>
-      <p>Laporan Data Calon Murid Baru Tahun Pelajaran ${escapeHtml(appState.settings.tahunPelajaran || '-')}</p>
-      <p>Filter Aktif: <strong>${escapeHtml(filterLabel)}</strong></p>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <img src="${escapeHtml(logoUrl)}" alt="Logo SMK Sahid Jakarta" style="width:52px;height:52px;object-fit:contain;border-radius:8px;border:1px solid #cbd5e1;padding:2px;background:#fff;" />
+      <div>
+        <h1>SMK SAHID JAKARTA — PANITIA SPMB ONLINE</h1>
+        <p>Laporan Data Calon Murid Baru Tahun Pelajaran ${escapeHtml(appState.settings.tahunPelajaran || '-')}</p>
+        <p>Filter Aktif: <strong>${escapeHtml(filterLabel)}</strong></p>
+      </div>
     </div>
     <div class="meta">
       <div>Dicetak: ${escapeHtml(printDate)}</div>
