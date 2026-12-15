@@ -884,7 +884,7 @@
             <div>
               <span class="text-xs font-bold uppercase tracking-wider text-sahid-gold">Dashboard Panitia SPMB</span>
               <h1 class="text-xl sm:text-2xl font-extrabold">Panel Administrator SMK Sahid Jakarta</h1>
-              <p class="text-xs text-blue-200">Login sebagai: <strong id="admin-logged-username" class="text-white">admin_sahid</strong></p>
+              <p class="text-xs text-blue-200">Login sebagai: <strong id="admin-logged-username" class="text-white">-</strong> <span class="text-blue-300/80">• Sesi otomatis berakhir saat refresh / 15 menit idle</span></p>
             </div>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -1235,25 +1235,32 @@
         </button>
       </div>
 
-      <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
+      <form onsubmit="handleAdminLogin(event)" autocomplete="off" class="p-6 space-y-4">
         <div class="bg-sahid-panel border border-sahid-border rounded-xl p-3.5 text-xs text-slate-700 space-y-1">
           <div class="font-bold text-sahid-navy flex items-center gap-1.5">
-            <i class="fa-solid fa-circle-info"></i>
-            <span>Panduan Akses Awal Panitia:</span>
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Akses Terbatas Panitia SPMB</span>
           </div>
-          <div>Username awal: <code class="bg-white px-1.5 py-0.5 rounded border border-sahid-border font-bold text-sahid-dark">admin_sahid</code></div>
-          <div>Password awal: <code class="bg-white px-1.5 py-0.5 rounded border border-sahid-border font-bold text-sahid-dark">SahidJkt#2027</code></div>
-          <div class="text-[11px] text-slate-500 pt-0.5">Kredensial dapat langsung diubah secara permanen pada menu Keamanan Akun di dalam dashboard.</div>
+          <div class="text-[11px] text-slate-600 leading-relaxed">
+            Masukkan kredensial administrator resmi. Demi keamanan, sesi admin otomatis berakhir ketika halaman di-refresh atau jika tidak ada aktivitas selama 15 menit.
+          </div>
         </div>
+
+        <div id="login-lockout-banner" class="hidden bg-rose-50 border border-rose-200 text-rose-700 rounded-xl p-3 text-xs font-semibold"></div>
 
         <div>
           <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Username Administrator</label>
-          <input type="text" id="login-username" required placeholder="Masukkan username" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy outline-none" />
+          <input type="text" id="login-username" required autocomplete="off" placeholder="Masukkan username" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy outline-none" />
         </div>
 
         <div>
           <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Password</label>
-          <input type="password" id="login-password" required placeholder="Masukkan password" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy outline-none" />
+          <div class="relative">
+            <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan password" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 pr-11 text-sm focus:border-sahid-navy outline-none" />
+            <button type="button" onclick="toggleLoginPassword()" aria-label="Tampilkan atau sembunyikan password" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-sahid-navy p-1">
+              <i id="login-password-eye" class="fa-solid fa-eye"></i>
+            </button>
+          </div>
         </div>
 
         <button type="submit" class="w-full py-3 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white font-bold text-sm transition shadow">

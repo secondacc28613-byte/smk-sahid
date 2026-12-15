@@ -11,16 +11,18 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxjTIPO3J0_uk1h5ZgMWpcC
 const STORAGE_KEYS = {
   SETTINGS: 'spmb_sahid_2027_settings',
   MAJORS: 'spmb_sahid_2027_majors',
-  APPLICANTS: 'spmb_sahid_2027_applicants',
   DRAFT: 'spmb_sahid_2027_draft',
-  ADMIN_CRED: 'spmb_sahid_2027_admin_cred',
-  ADMIN_SESSION: 'spmb_sahid_2027_admin_session'
+  LOGIN_GUARD: 'spmb_sahid_2027_login_guard'
 };
 
-const DEFAULT_ADMIN_CRED = {
-  username: 'admin_sahid',
-  password: 'SahidJkt#2027'
-};
+const ADMIN_IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 menit idle auto-logout
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOCKOUT_DURATION_MS = 5 * 60 * 1000; // Kunci 5 menit setelah 5x gagal
+
+// Sesi admin disimpan HANYA di memori (hilang otomatis saat halaman di-refresh)
+let adminSessionAuth = null;
+let adminIdleTimer = null;
+let lastActivityTouch = 0;
 
 const DEFAULT_SETTINGS = {
   tahunPelajaran: '2027/2028',
@@ -283,18 +285,18 @@ function normalizeServerRecord(r) {
 
 function loadAppState() {
   try {
+    // Bersihkan sisa kredensial/sesi/cache sensitif dari versi lama
+    localStorage.removeItem('spmb_sahid_2027_admin_cred');
+    localStorage.removeItem('spmb_sahid_2027_applicants');
+    sessionStorage.removeItem('spmb_sahid_2027_admin_session');
+
     const rawSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
     appState.settings = rawSettings ? JSON.parse(rawSettings) : JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
 
     const rawMajors = localStorage.getItem(STORAGE_KEYS.MAJORS);
     appState.majors = rawMajors ? JSON.parse(rawMajors) : JSON.parse(JSON.stringify(DEFAULT_MAJORS));
 
-    const rawApplicants = localStorage.getItem(STORAGE_KEYS.APPLICANTS);
-    appState.applicants = rawApplicants ? JSON.parse(rawApplicants) : [];
-
-    if (!localStorage.getItem(STORAGE_KEYS.ADMIN_CRED)) {
-      localStorage.setItem(STORAGE_KEYS.ADMIN_CRED, JSON.stringify(DEFAULT_ADMIN_CRED));
-    }
+    appState.applicants = [];
   } catch (err) {
     console.error('Gagal memuat cache lokal:', err);
     appState.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
@@ -307,7 +309,6 @@ function saveStateToStorage() {
   try {
     localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings));
     localStorage.setItem(STORAGE_KEYS.MAJORS, JSON.stringify(appState.majors));
-    localStorage.setItem(STORAGE_KEYS.APPLICANTS, JSON.stringify(appState.applicants));
   } catch (e) {
     console.warn('Gagal menyimpan cache lokal:', e);
   }
@@ -1351,18 +1352,100 @@ function downloadApplicantTxt() {
 // 7. ADMINISTRATOR AUTHENTICATION & DASHBOARD (GOOGLE SHEETS)
 // ---------------------------------------------------------
 function getAdminSessionAuth() {
-  try {
-    const raw = sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION);
-    if (!raw) return null;
-    return JSON.parse(raw);
-  } catch (e) {
+  if (!adminSessionAuth || !adminSessionAuth.username || !adminSessionAuth.password) {
     return null;
   }
+  if (Date.now() - adminSessionAuth.lastActivityAt > ADMIN_IDLE_TIMEOUT_MS) {
+    adminLogout('Sesi admin berakhir otomatis karena tidak ada aktivitas selama 15 menit.');
+    return null;
+  }
+  return adminSessionAuth;
 }
 
 function isAdminLoggedIn() {
-  const auth = getAdminSessionAuth();
-  return Boolean(auth && auth.username && auth.password);
+  return Boolean(getAdminSessionAuth());
+}
+
+function resetAdminIdleTimer() {
+  if (adminIdleTimer) {
+    clearTimeout(adminIdleTimer);
+    adminIdleTimer = null;
+  }
+  if (!adminSessionAuth) return;
+  adminIdleTimer = setTimeout(() => {
+    if (adminSessionAuth) {
+      adminLogout('Sesi admin berakhir otomatis karena tidak ada aktivitas selama 15 menit.');
+    }
+  }, ADMIN_IDLE_TIMEOUT_MS);
+}
+
+function touchAdminActivity() {
+  if (!adminSessionAuth) return;
+  const now = Date.now();
+  if (now - lastActivityTouch < 15000) return; // throttle 15 detik
+  lastActivityTouch = now;
+  adminSessionAuth.lastActivityAt = now;
+  resetAdminIdleTimer();
+}
+
+function getLoginGuardState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.LOGIN_GUARD);
+    if (!raw) return { attempts: 0, lockedUntil: 0 };
+    const parsed = JSON.parse(raw);
+    return {
+      attempts: Number(parsed.attempts || 0),
+      lockedUntil: Number(parsed.lockedUntil || 0)
+    };
+  } catch (e) {
+    return { attempts: 0, lockedUntil: 0 };
+  }
+}
+
+function updateLoginLockoutBanner() {
+  const banner = document.getElementById('login-lockout-banner');
+  if (!banner) return;
+  const guard = getLoginGuardState();
+  const remainingMs = guard.lockedUntil - Date.now();
+
+  if (remainingMs > 0) {
+    const totalSec = Math.ceil(remainingMs / 1000);
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    banner.textContent = `Akses login dikunci sementara karena terlalu banyak percobaan gagal. Coba lagi dalam ${mins} menit ${secs} detik.`;
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+    banner.textContent = '';
+  }
+}
+
+function recordFailedLoginAttempt() {
+  const guard = getLoginGuardState();
+  const now = Date.now();
+  const attempts = (guard.lockedUntil > 0 && now > guard.lockedUntil) ? 1 : (guard.attempts + 1);
+  const lockedUntil = attempts >= MAX_LOGIN_ATTEMPTS ? (now + LOCKOUT_DURATION_MS) : 0;
+  localStorage.setItem(STORAGE_KEYS.LOGIN_GUARD, JSON.stringify({ attempts, lockedUntil }));
+  updateLoginLockoutBanner();
+  return { attempts, lockedUntil };
+}
+
+function clearLoginGuard() {
+  localStorage.removeItem(STORAGE_KEYS.LOGIN_GUARD);
+  updateLoginLockoutBanner();
+}
+
+function toggleLoginPassword() {
+  const input = document.getElementById('login-password');
+  const icon = document.getElementById('login-password-eye');
+  if (!input || !icon) return;
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.className = 'fa-solid fa-eye-slash';
+  } else {
+    input.type = 'password';
+    icon.className = 'fa-solid fa-eye';
+  }
 }
 
 function updateAdminNavButton() {
@@ -1378,14 +1461,28 @@ function handleAdminNavClick() {
   if (isAdminLoggedIn()) {
     navigateTo('admin');
   } else {
+    updateLoginLockoutBanner();
     openModal('admin-login-modal');
   }
 }
 
 async function handleAdminLogin(e) {
   e.preventDefault();
+
+  const guard = getLoginGuardState();
+  if (guard.lockedUntil > Date.now()) {
+    updateLoginLockoutBanner();
+    showToast('Terlalu banyak percobaan login gagal. Silakan tunggu hingga masa kunci berakhir.', 'error');
+    return;
+  }
+
   const userInput = document.getElementById('login-username').value.trim();
   const passInput = document.getElementById('login-password').value;
+  if (!userInput || !passInput) {
+    showToast('Username dan Password wajib diisi.', 'error');
+    return;
+  }
+
   const btn = e.target.querySelector('button[type="submit"]');
   const origHtml = btn ? btn.innerHTML : '';
 
@@ -1402,14 +1499,26 @@ async function handleAdminLogin(e) {
     });
 
     if (!res || !res.success) {
-      showToast(res?.message || 'Username atau Password Administrator tidak sesuai.', 'error');
+      const state = recordFailedLoginAttempt();
+      const sisa = Math.max(0, MAX_LOGIN_ATTEMPTS - state.attempts);
+      if (state.lockedUntil > Date.now()) {
+        showToast('Login dikunci selama 5 menit karena 5x percobaan gagal.', 'error');
+      } else {
+        showToast(`${res?.message || 'Username atau Password salah.'} (Sisa percobaan: ${sisa})`, 'error');
+      }
       return;
     }
 
-    sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, JSON.stringify({
+    clearLoginGuard();
+    const now = Date.now();
+    adminSessionAuth = {
       username: userInput,
-      password: passInput
-    }));
+      password: passInput,
+      loginAt: now,
+      lastActivityAt: now
+    };
+    lastActivityTouch = now;
+    resetAdminIdleTimer();
 
     appState.applicants = Array.isArray(res.pendaftar)
       ? res.pendaftar.map(normalizeServerRecord)
@@ -1422,9 +1531,10 @@ async function handleAdminLogin(e) {
     renderAllPublicViews();
 
     closeModal('admin-login-modal');
+    document.getElementById('login-username').value = '';
     document.getElementById('login-password').value = '';
     updateAdminNavButton();
-    showToast(`Selamat datang, ${userInput}! Data tersinkronisasi dengan Google Sheets.`, 'success');
+    showToast(`Selamat datang, ${userInput}! Sesi aktif (auto-logout saat refresh / 15 menit idle).`, 'success');
     navigateTo('admin');
   } catch (err) {
     console.error('Admin login error:', err);
@@ -1469,15 +1579,26 @@ async function refreshAdminFromServer(showNotify = false) {
   }
 }
 
-function adminLogout() {
-  sessionStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+function adminLogout(reasonMessage = 'Anda telah keluar dari Panel Administrator.') {
+  adminSessionAuth = null;
+  if (adminIdleTimer) {
+    clearTimeout(adminIdleTimer);
+    adminIdleTimer = null;
+  }
+  appState.applicants = [];
   appState.adminLoadedFromServer = false;
+  document.getElementById('admin-logged-username').textContent = '-';
   updateAdminNavButton();
-  showToast('Anda telah keluar dari Panel Administrator.', 'info');
+  showToast(reasonMessage, 'info');
   navigateTo('beranda');
 }
 
 function switchAdminTab(tabName) {
+  if (!isAdminLoggedIn()) {
+    openModal('admin-login-modal');
+    return;
+  }
+
   document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.add('hidden'));
   document.getElementById(`admin-panel-${tabName}`).classList.remove('hidden');
 
@@ -1495,15 +1616,18 @@ function switchAdminTab(tabName) {
   if (tabName === 'jurusan-admin') renderAdminMajorsList();
   if (tabName === 'keamanan') {
     const auth = getAdminSessionAuth();
-    const cred = JSON.parse(localStorage.getItem(STORAGE_KEYS.ADMIN_CRED) || JSON.stringify(DEFAULT_ADMIN_CRED));
-    document.getElementById('cred-new-user').value = auth?.username || cred.username;
+    document.getElementById('cred-new-user').value = auth?.username || '';
   }
 }
 
 function renderAdminDashboard() {
   const auth = getAdminSessionAuth();
-  const cred = JSON.parse(localStorage.getItem(STORAGE_KEYS.ADMIN_CRED) || JSON.stringify(DEFAULT_ADMIN_CRED));
-  document.getElementById('admin-logged-username').textContent = auth?.username || cred.username;
+  if (!auth) {
+    navigateTo('beranda');
+    openModal('admin-login-modal');
+    return;
+  }
+  document.getElementById('admin-logged-username').textContent = auth.username;
 
   const filterMaj = document.getElementById('admin-filter-major');
   filterMaj.innerHTML = `<option value="">Semua Jurusan (Pilihan 1)</option>` +
@@ -2698,49 +2822,66 @@ function deleteMajor(majorId) {
 async function updateAdminCredentials(e) {
   e.preventDefault();
   const auth = getAdminSessionAuth();
+  if (!auth) {
+    showToast('Sesi admin berakhir. Silakan login kembali.', 'error');
+    return;
+  }
+
   const newUser = document.getElementById('cred-new-user').value.trim();
   const newPass = document.getElementById('cred-new-pass').value;
   const confirmPass = document.getElementById('cred-confirm-pass').value;
 
+  if (!newUser || newUser.length < 4) {
+    showToast('Username minimal 4 karakter.', 'error');
+    return;
+  }
+  if (newPass.length < 8) {
+    showToast('Password baru minimal 8 karakter.', 'error');
+    return;
+  }
   if (newPass !== confirmPass) {
     showToast('Konfirmasi password baru tidak cocok.', 'error');
     return;
   }
 
-  if (auth) {
-    try {
-      const res = await apiPost({
-        action: 'admin_save_settings',
-        username: auth.username,
-        password: auth.password,
-        settings: {
-          Admin_User: newUser,
-          Admin_Pass: newPass
-        }
-      });
-      if (res && res.success) {
-        sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, JSON.stringify({
-          username: auth.username,
-          password: newPass
-        }));
+  try {
+    const res = await apiPost({
+      action: 'admin_save_settings',
+      username: auth.username,
+      password: auth.password,
+      settings: {
+        Admin_User: newUser,
+        Admin_Pass: newPass
       }
-    } catch (err) {
-      console.warn('Gagal menyimpan password baru ke server:', err);
+    });
+    if (!res || !res.success) {
+      showToast(res?.message || 'Gagal memperbarui kredensial di server.', 'error');
+      return;
     }
+
+    adminSessionAuth = {
+      username: newUser,
+      password: newPass,
+      loginAt: auth.loginAt,
+      lastActivityAt: Date.now()
+    };
+    resetAdminIdleTimer();
+
+    document.getElementById('admin-logged-username').textContent = newUser;
+    document.getElementById('cred-new-pass').value = '';
+    document.getElementById('cred-confirm-pass').value = '';
+    showToast('Username & Password Administrator berhasil diperbarui di Google Sheets.', 'success');
+  } catch (err) {
+    console.warn('Gagal menyimpan password baru ke server:', err);
+    showToast('Gagal terhubung ke server Google Sheets.', 'error');
   }
-
-  localStorage.setItem(STORAGE_KEYS.ADMIN_CRED, JSON.stringify({
-    username: newUser,
-    password: newPass
-  }));
-
-  document.getElementById('admin-logged-username').textContent = newUser;
-  document.getElementById('cred-new-pass').value = '';
-  document.getElementById('cred-confirm-pass').value = '';
-  showToast('Password Administrator berhasil diperbarui di Google Sheets.', 'success');
 }
 
 function exportFullBackupJSON() {
+  if (!isAdminLoggedIn()) {
+    showToast('Akses ditolak. Fitur backup hanya untuk Admin.', 'error');
+    return;
+  }
   const backupPayload = {
     app: 'SPMB SMK Sahid Jakarta',
     exportedAt: new Date().toISOString(),
@@ -2760,6 +2901,11 @@ function exportFullBackupJSON() {
 }
 
 function importBackupJSON(e) {
+  if (!isAdminLoggedIn()) {
+    showToast('Akses ditolak. Fitur restore hanya untuk Admin.', 'error');
+    e.target.value = '';
+    return;
+  }
   const file = e.target.files[0];
   if (!file) return;
 
@@ -2816,4 +2962,8 @@ window.addEventListener('DOMContentLoaded', () => {
   updateAdminNavButton();
   navigateTo('beranda');
   syncWithGoogleSheets(true);
+
+  ['click', 'keydown', 'mousemove', 'scroll'].forEach(evt => {
+    document.addEventListener(evt, touchAdminActivity, { passive: true });
+  });
 });
