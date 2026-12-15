@@ -1578,12 +1578,12 @@ function renderAdminSummary() {
   }).join('');
 }
 
-function renderAdminApplicantsTable() {
-  const q = (document.getElementById('admin-search-input').value || '').trim().toLowerCase();
-  const fMaj = document.getElementById('admin-filter-major').value;
-  const fStat = document.getElementById('admin-filter-status').value;
+function getFilteredApplicants() {
+  const q = (document.getElementById('admin-search-input')?.value || '').trim().toLowerCase();
+  const fMaj = document.getElementById('admin-filter-major')?.value || '';
+  const fStat = document.getElementById('admin-filter-status')?.value || '';
 
-  const filtered = appState.applicants.filter(a => {
+  return appState.applicants.filter(a => {
     const matchQ = !q ||
       a.nama.toLowerCase().includes(q) ||
       a.noPendaftaran.toLowerCase().includes(q) ||
@@ -1593,6 +1593,10 @@ function renderAdminApplicantsTable() {
     const matchStat = !fStat || a.status === fStat;
     return matchQ && matchMaj && matchStat;
   });
+}
+
+function renderAdminApplicantsTable() {
+  const filtered = getFilteredApplicants();
 
   document.getElementById('admin-filtered-count').textContent = filtered.length;
   const tbody = document.getElementById('admin-applicants-tbody');
@@ -1870,6 +1874,148 @@ async function saveOfflineApplicant(e) {
       btn.innerHTML = origHtml;
     }
   }
+}
+
+/**
+ * Menghitung lebar kolom otomatis untuk sheet Excel berdasarkan panjang teks maksimum tiap kolom.
+ */
+function computeSheetColWidths(aoa, minWidth = 10, maxWidth = 42) {
+  if (!aoa || aoa.length === 0) return [];
+  const colCount = aoa[0].length;
+  const widths = new Array(colCount).fill(minWidth);
+  for (const row of aoa) {
+    for (let i = 0; i < colCount; i++) {
+      const cellLen = String(row[i] ?? '').length + 2;
+      if (cellLen > widths[i]) {
+        widths[i] = Math.min(maxWidth, cellLen);
+      }
+    }
+  }
+  return widths.map(wch => ({ wch }));
+}
+
+function exportApplicantsExcel() {
+  if (!isAdminLoggedIn()) {
+    showToast('Akses ditolak. Fitur export Excel hanya untuk Admin.', 'error');
+    return;
+  }
+
+  if (typeof XLSX === 'undefined') {
+    showToast('Library Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.', 'error');
+    return;
+  }
+
+  if (appState.applicants.length === 0) {
+    showToast('Belum ada data pendaftar untuk diekspor.', 'info');
+    return;
+  }
+
+  const filtered = getFilteredApplicants();
+  if (filtered.length === 0) {
+    showToast('Tidak ada data pendaftar yang sesuai filter saat ini.', 'info');
+    return;
+  }
+
+  const headers = [
+    'No', 'No. Pendaftaran', 'Tanggal Daftar', 'Nama Lengkap', 'NISN', 'NIK',
+    'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'Agama', 'Asal Sekolah',
+    'NPSN', 'Status Sekolah', 'Tahun Lulus', 'Nilai Rapor', 'Jalur Pendaftaran',
+    'Pilihan Jurusan 1', 'Pilihan Jurusan 2', 'Nama Ayah', 'Pekerjaan Ayah',
+    'Nama Ibu', 'Pekerjaan Ibu', 'WA Siswa', 'WA Ortu', 'Email', 'Alamat',
+    'Status Seleksi', 'Berkas Terverifikasi', 'Jadwal Wawancara', 'Catatan Panitia'
+  ];
+
+  const rows = filtered.map((a, idx) => {
+    const c = a.docsChecklist || {};
+    const docCount = [c.akta, c.kk, c.rapor, c.foto, c.skl].filter(Boolean).length;
+    return [
+      idx + 1,
+      String(a.noPendaftaran || ''),
+      String(a.tanggalDaftar || ''),
+      String(a.nama || ''),
+      String(a.nisn || ''),
+      String(a.nik || ''),
+      String(a.jenisKelamin || ''),
+      String(a.tempatLahir || ''),
+      String(a.tanggalLahir || ''),
+      String(a.agama || ''),
+      String(a.asalSekolah || ''),
+      String(a.npsn || ''),
+      String(a.statusSekolah || ''),
+      String(a.tahunLulus || ''),
+      String(a.nilaiRapor || ''),
+      String(a.jalur || ''),
+      String(a.jurusan1 || ''),
+      String(a.jurusan2 || ''),
+      String(a.namaAyah || ''),
+      String(a.pekerjaanAyah || ''),
+      String(a.namaIbu || ''),
+      String(a.pekerjaanIbu || ''),
+      String(a.waSiswa || ''),
+      String(a.waOrtu || ''),
+      String(a.email || ''),
+      String(a.alamat || ''),
+      String(a.status || ''),
+      `${docCount}/5 Berkas`,
+      String(a.jadwalWawancara || ''),
+      String(a.catatanPanitia || '')
+    ];
+  });
+
+  const dataAoa = [headers, ...rows];
+  const wsData = XLSX.utils.aoa_to_sheet(dataAoa);
+  wsData['!cols'] = computeSheetColWidths(dataAoa);
+
+  // Sheet 2: Ringkasan & Kuota
+  const total = appState.applicants.length;
+  const totalQuota = appState.majors.reduce((acc, m) => acc + Number(m.quota || 0), 0);
+  const accepted = appState.applicants.filter(a => a.status === 'Diterima').length;
+  const pending = appState.applicants.filter(a => a.status === 'Menunggu Verifikasi').length;
+
+  const summaryAoa = [
+    ['RINGKASAN SPMB ONLINE SMK SAHID JAKARTA', ''],
+    ['Tahun Pelajaran', String(appState.settings.tahunPelajaran || '')],
+    ['Tanggal Export', new Date().toLocaleString('id-ID')],
+    ['Total Pendaftar Masuk', total],
+    ['Menunggu Verifikasi', pending],
+    ['Status Diterima', accepted],
+    ['Total Kuota Kursi', totalQuota],
+    ['Sisa Kuota Keseluruhan', Math.max(0, totalQuota - total)],
+    [],
+    ['REKAPITULASI PER KOMPETENSI KEAHLIAN', '', '', '', '', ''],
+    ['Kode', 'Kompetensi Keahlian', 'Kuota', 'Pendaftar (Pilihan 1)', 'Diterima', 'Sisa Kursi'],
+    ...appState.majors.map(m => {
+      const count = getMajorCount(m.name);
+      const majorAccepted = appState.applicants.filter(a => a.jurusan1 === m.name && a.status === 'Diterima').length;
+      const quota = Number(m.quota || 0);
+      return [m.code, m.name, quota, count, majorAccepted, Math.max(0, quota - count)];
+    }),
+    [],
+    ['REKAPITULASI PER JALUR PENDAFTARAN', ''],
+    ['Jalur', 'Jumlah Pendaftar'],
+    ...['Reguler', 'Prestasi', 'Beasiswa Yayasan Sahid'].map(p => [
+      p,
+      appState.applicants.filter(a => a.jalur === p).length
+    ])
+  ];
+
+  const wsSummary = XLSX.utils.aoa_to_sheet(summaryAoa);
+  wsSummary['!cols'] = computeSheetColWidths(summaryAoa, 14, 40);
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, wsData, 'Data Pendaftar');
+  XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan & Kuota');
+
+  const fileName = `Data_SPMB_SMK_Sahid_Jakarta_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  XLSX.writeFile(wb, fileName);
+
+  const isFiltered = filtered.length < appState.applicants.length;
+  showToast(
+    isFiltered
+      ? `File Excel (.XLSX) berhasil diunduh (${filtered.length} data sesuai filter).`
+      : `File Excel (.XLSX) berhasil diunduh (${filtered.length} data pendaftar).`,
+    'success'
+  );
 }
 
 function exportApplicantsCSV() {
