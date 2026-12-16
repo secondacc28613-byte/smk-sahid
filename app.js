@@ -29,7 +29,7 @@ const DEFAULT_SETTINGS = {
   isOpen: true,
   waPanitia: '6281234567890',
   heroTitle: 'Wujudkan Karier Profesional di Industri Pariwisata, Kuliner & Ekonomi Kreatif',
-  heroSubtitle: 'Bergabunglah bersama SMK Sahid Jakarta. Sekolah menengah kejuruan unggulan di bawah naungan Yayasan Sahid Jaya dengan kurikulum berbasis industri perhotelan, boga, wisata, dan desain kreatif.',
+  heroSubtitle: 'Bergabunglah bersama SMK Sahid Jakarta, sekolah menengah kejuruan unggulan dengan kurikulum berbasis industri perhotelan, boga, wisata, dan desain kreatif.',
   waves: [
     {
       name: 'Gelombang 1 (Early Bird)',
