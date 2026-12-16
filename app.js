@@ -489,6 +489,13 @@ function navigateTo(viewName) {
   const target = document.getElementById(`view-${viewName}`);
   if (target) target.classList.remove('hidden');
 
+  const isAdminView = viewName === 'admin';
+  const pubHeader = document.getElementById('public-header');
+  const pubFooter = document.getElementById('public-footer');
+  if (pubHeader) pubHeader.classList.toggle('hidden', isAdminView);
+  if (pubFooter) pubFooter.classList.toggle('hidden', isAdminView);
+  if (isAdminView) toggleMobileMenu(false);
+
   document.querySelectorAll('.nav-link').forEach(btn => {
     if (btn.dataset.nav === viewName) {
       btn.classList.add('bg-white/15', 'text-sahid-goldLight', 'font-bold');
