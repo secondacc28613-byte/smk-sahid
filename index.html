@@ -341,33 +341,58 @@
           </div>
         </div>
 
-        <!-- Jalur Pendaftaran -->
-        <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-sahid-dark mb-5 flex items-center gap-2.5">
-            <i class="fa-solid fa-route text-sahid-navy"></i>
-            <span>Pilihan Jalur Pendaftaran</span>
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-              <div class="w-11 h-11 rounded-xl bg-sahid-panel text-sahid-navy flex items-center justify-center font-bold text-lg mb-4">
-                <i class="fa-solid fa-user-check"></i>
+<!-- Metode & Jalur Pendaftaran -->
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-sahid-dark mb-4 flex items-center gap-2.5">
+              <i class="fa-solid fa-laptop-file text-sahid-navy"></i>
+              <span>Metode Pendaftaran (Online & Offline)</span>
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="bg-sahid-panel rounded-2xl p-5 border border-sahid-border">
+                <div class="flex items-center gap-3 mb-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-sahid-navy text-white text-xs font-extrabold uppercase">Online</span>
+                  <h3 class="text-base font-extrabold text-sahid-dark">Pendaftaran Daring via Portal</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Calon murid mengisi formulir mandiri melalui menu <strong>Daftar Online</strong> sekaligus <strong>mengunggah pas foto resmi</strong> saat pengisian biodata, lalu mencetak Kartu Bukti Pendaftaran ber-QR Code.</p>
               </div>
-              <h3 class="text-lg font-extrabold text-sahid-dark mb-2">1. Jalur Reguler</h3>
-              <p class="text-sm text-slate-600 leading-relaxed">Terbuka bagi seluruh lulusan SMP/MTs sederajat dari sekolah negeri maupun swasta melalui seleksi administrasi, pemetaan minat bakat, dan wawancara.</p>
+              <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <div class="flex items-center gap-3 mb-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-sahid-gold text-sahid-dark text-xs font-extrabold uppercase">Offline</span>
+                  <h3 class="text-base font-extrabold text-sahid-dark">Pendaftaran Langsung di Sekretariat</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Calon murid datang langsung ke Sekretariat SPMB SMK Sahid Jakarta membawa berkas fisik. Panitia akan menginput data ke sistem terpusat dan menerbitkan Kartu Bukti resmi.</p>
+              </div>
             </div>
-            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-              <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-lg mb-4">
-                <i class="fa-solid fa-trophy"></i>
+          </div>
+
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-sahid-dark mb-4 flex items-center gap-2.5">
+              <i class="fa-solid fa-route text-sahid-navy"></i>
+              <span>Pilihan Jalur Pendaftaran</span>
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                <div class="w-11 h-11 rounded-xl bg-sahid-panel text-sahid-navy flex items-center justify-center font-bold text-lg mb-4">
+                  <i class="fa-solid fa-user-check"></i>
+                </div>
+                <h3 class="text-lg font-extrabold text-sahid-dark mb-2">1. Jalur Reguler</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Terbuka bagi seluruh lulusan SMP/MTs sederajat dari sekolah negeri maupun swasta melalui seleksi administrasi, pemetaan minat bakat, dan wawancara.</p>
               </div>
-              <h3 class="text-lg font-extrabold text-sahid-dark mb-2">2. Jalur Prestasi</h3>
-              <p class="text-sm text-slate-600 leading-relaxed">Diperuntukkan bagi calon murid berprestasi akademik (peringkat 1–5 kelas) atau non-akademik (juara lomba olahraga, seni, kuliner, desain minimal tingkat kota/kabupaten).</p>
-            </div>
-            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-              <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg mb-4">
-                <i class="fa-solid fa-hand-holding-heart"></i>
+              <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-lg mb-4">
+                  <i class="fa-solid fa-handshake"></i>
+                </div>
+                <h3 class="text-lg font-extrabold text-sahid-dark mb-2">2. Jalur SPMB Bersama</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Jalur penerimaan terpadu melalui program SPMB Bersama bagi calon murid lulusan SMP/MTs sederajat sesuai ketentuan dan jadwal koordinasi resmi.</p>
               </div>
-              <h3 class="text-lg font-extrabold text-sahid-dark mb-2">3. Beasiswa Yayasan Sahid</h3>
-              <p class="text-sm text-slate-600 leading-relaxed">Program keringanan biaya pendidikan khusus dari Yayasan Sahid Jaya bagi calon siswa berprestasi yang membutuhkan dukungan finansial (melampirkan KIP/SKTM).</p>
+              <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg mb-4">
+                  <i class="fa-solid fa-right-left"></i>
+                </div>
+                <h3 class="text-lg font-extrabold text-sahid-dark mb-2">3. Jalur Pindahan/Mutasi</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Diperuntukkan bagi peserta didik pindahan/mutasi dari satuan pendidikan SMK/SMA/MA sederajat yang memenuhi syarat administrasi dan ketersediaan kuota.</p>
+              </div>
             </div>
           </div>
         </div>
@@ -539,9 +564,9 @@
               <div>
                 <label class="block text-sm font-bold text-slate-700 mb-1.5">Jalur Pendaftaran <span class="text-rose-600">*</span></label>
                 <select id="f-jalur" name="jalur" onchange="saveDraft()" required class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none bg-white">
-                  <option value="Reguler">Jalur Reguler</option>
-                  <option value="Prestasi">Jalur Prestasi (Akademik / Non-Akademik)</option>
-                  <option value="Beasiswa Yayasan Sahid">Jalur Beasiswa Yayasan Sahid</option>
+                  <option value="Jalur Reguler">Jalur Reguler</option>
+                  <option value="Jalur SPMB Bersama">Jalur SPMB Bersama</option>
+                  <option value="Jalur Pindahan/Mutasi">Jalur Pindahan/Mutasi</option>
                 </select>
               </div>
 
@@ -636,6 +661,35 @@
                 <div>
                   <label class="block text-sm font-bold text-slate-700 mb-1.5">Alamat Email Aktif <span class="text-rose-600">*</span></label>
                   <input type="email" id="f-email" name="email" oninput="saveDraft()" placeholder="Contoh: alya.putri@email.com" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
+                </div>
+
+                <!-- Upload Pas Foto (Wajib untuk Pendaftaran Online) -->
+                <div class="sm:col-span-2 bg-sahid-panel/70 border border-sahid-border rounded-2xl p-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                    <div id="f-foto-preview-box" class="w-24 h-32 rounded-xl bg-white border-2 border-dashed border-sahid-border flex flex-col items-center justify-center text-slate-400 overflow-hidden shrink-0 mx-auto sm:mx-0">
+                      <i class="fa-solid fa-user text-2xl mb-1"></i>
+                      <span class="text-[10px] font-semibold">Pas Foto</span>
+                    </div>
+                    <div class="flex-1 space-y-2">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <label for="f-foto" class="block text-sm font-bold text-slate-700">
+                          Upload Pas Foto Calon Murid (3x4 / Formal) <span class="text-rose-600">*</span>
+                        </label>
+                        <span class="px-2 py-0.5 rounded-full bg-sahid-navy text-white text-[10px] font-bold">Metode Online</span>
+                      </div>
+                      <p class="text-xs text-slate-500">Format JPG, PNG, atau WEBP. Foto akan otomatis dikompresi agar ringan dan tampil pada Kartu Bukti Pendaftaran.</p>
+                      <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <label for="f-foto" class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white text-xs font-bold transition">
+                          <i class="fa-solid fa-camera"></i>
+                          <span>Pilih / Ambil Foto</span>
+                        </label>
+                        <button type="button" id="btn-clear-foto" onclick="clearUploadedPhoto()" class="hidden px-3 py-2 rounded-xl border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 text-xs font-bold transition">
+                          Hapus Foto
+                        </button>
+                      </div>
+                      <input type="file" id="f-foto" accept="image/jpeg,image/png,image/webp" onchange="handlePhotoUpload(event)" class="hidden" />
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -1315,7 +1369,7 @@
             </label>
             <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-sahid-panel cursor-pointer sm:col-span-2">
               <input type="checkbox" id="doc-skl" class="w-4 h-4 rounded text-sahid-navy" />
-              <span class="font-medium">5. SKL / Ijazah SMP atau Surat Keterangan Jalur Prestasi/Beasiswa</span>
+              <span class="font-medium">5. SKL / Ijazah SMP atau Surat Pindah/Mutasi (jika jalur mutasi)</span>
             </label>
           </div>
         </div>
@@ -1400,9 +1454,9 @@
           <div>
             <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Jalur Pendaftaran *</label>
             <select id="off-jalur" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white">
-              <option value="Reguler">Reguler</option>
-              <option value="Prestasi">Prestasi</option>
-              <option value="Beasiswa Yayasan Sahid">Beasiswa Yayasan Sahid</option>
+              <option value="Jalur Reguler">Jalur Reguler</option>
+              <option value="Jalur SPMB Bersama">Jalur SPMB Bersama</option>
+              <option value="Jalur Pindahan/Mutasi">Jalur Pindahan/Mutasi</option>
             </select>
           </div>
           <div>

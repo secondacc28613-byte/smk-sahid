@@ -56,7 +56,7 @@ const DEFAULT_SETTINGS = {
     'Fotokopi Kartu Keluarga / KK (2 lembar)',
     'Fotokopi Rapor SMP/MTs Semester 1–5 yang dilegalisir (1 rangkap)',
     'Pas foto berwarna ukuran 3x4 latar belakang merah (3 lembar)',
-    'Surat Keterangan Lulus (SKL) / Ijazah SMP & Sertifikat Prestasi/KIP (jika jalur khusus)'
+    'Surat Keterangan Lulus (SKL) / Ijazah SMP atau Surat Pindah/Mutasi (jika jalur mutasi)'
   ],
   faqs: [
     {
@@ -133,6 +133,7 @@ let appState = {
   majors: [],
   applicants: [],
   currentStep: 1,
+  uploadedPhotoDataUrl: '',
   activeApplicantForPrint: null,
   serverConnected: false,
   adminLoadedFromServer: false
@@ -267,7 +268,9 @@ function normalizeServerRecord(r) {
     statusSekolah,
     tahunLulus,
     nilaiRapor,
-    jalur: String(r.jalur || 'Reguler').trim(),
+    jalur: String(r.jalur || 'Jalur Reguler').trim(),
+    metode: String(r.metode || '').trim(),
+    foto: String(r.foto || '').trim(),
     jurusan1: String(r.jurusan1 || '').trim(),
     jurusan2: String(r.jurusan2 || '').trim(),
     namaAyah,
@@ -832,6 +835,10 @@ function validateStep(step) {
       showToast('NIK harus terdiri dari tepat 16 digit angka.', 'error');
       return false;
     }
+    if (!appState.uploadedPhotoDataUrl) {
+      showToast('Mohon upload Pas Foto calon murid (wajib untuk pendaftaran online).', 'error');
+      return false;
+    }
     return true;
   }
 
@@ -908,8 +915,90 @@ function getFormValues() {
     namaIbu: document.getElementById('f-namaIbu').value.trim(),
     pekerjaanIbu: document.getElementById('f-pekerjaanIbu').value.trim(),
     waOrtu: document.getElementById('f-waOrtu').value.trim(),
-    alamat: document.getElementById('f-alamat').value.trim()
+    alamat: document.getElementById('f-alamat').value.trim(),
+    foto: appState.uploadedPhotoDataUrl || ''
   };
+}
+
+function renderPhotoPreview(dataUrl) {
+  const box = document.getElementById('f-foto-preview-box');
+  const clearBtn = document.getElementById('btn-clear-foto');
+  if (!box) return;
+
+  if (dataUrl) {
+    box.innerHTML = `<img src="${dataUrl}" alt="Pas Foto Calon Murid" class="w-full h-full object-cover" />`;
+    if (clearBtn) clearBtn.classList.remove('hidden');
+  } else {
+    box.innerHTML = `
+      <i class="fa-solid fa-user text-2xl mb-1"></i>
+      <span class="text-[10px] font-semibold">Pas Foto</span>
+    `;
+    if (clearBtn) clearBtn.classList.add('hidden');
+  }
+}
+
+function clearUploadedPhoto() {
+  appState.uploadedPhotoDataUrl = '';
+  const input = document.getElementById('f-foto');
+  if (input) input.value = '';
+  renderPhotoPreview('');
+  saveDraft();
+}
+
+function compressImageToDataUrl(file, maxWidth = 240, maxHeight = 320, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      const img = new Image();
+      img.onload = () => {
+        let width = img.width;
+        let height = img.height;
+        const ratio = Math.min(maxWidth / width, maxHeight / height, 1);
+        width = Math.round(width * ratio);
+        height = Math.round(height * ratio);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => reject(new Error('File gambar tidak valid atau rusak.'));
+      img.src = evt.target.result;
+    };
+    reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handlePhotoUpload(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')) {
+    showToast('Mohon pilih file gambar berformat JPG, PNG, atau WEBP.', 'error');
+    e.target.value = '';
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    showToast('Ukuran file foto maksimal 5 MB.', 'error');
+    e.target.value = '';
+    return;
+  }
+
+  try {
+    const compressed = await compressImageToDataUrl(file);
+    appState.uploadedPhotoDataUrl = compressed;
+    renderPhotoPreview(compressed);
+    saveDraft();
+    showToast('Pas foto berhasil diunggah.', 'success');
+  } catch (err) {
+    showToast(err.message || 'Gagal memproses pas foto.', 'error');
+    e.target.value = '';
+  }
 }
 
 function saveDraft() {
@@ -952,6 +1041,10 @@ function loadDraft() {
     if (d.pekerjaanIbu) document.getElementById('f-pekerjaanIbu').value = d.pekerjaanIbu;
     if (d.waOrtu) document.getElementById('f-waOrtu').value = d.waOrtu;
     if (d.alamat) document.getElementById('f-alamat').value = d.alamat;
+    if (d.foto) {
+      appState.uploadedPhotoDataUrl = d.foto;
+      renderPhotoPreview(d.foto);
+    }
     updateMajorPreview();
   } catch (e) {
     console.warn('Draf tidak dapat dipulihkan:', e);
@@ -962,6 +1055,8 @@ function resetDraftForm() {
   showConfirm('Reset Draf Formulir', 'Seluruh isian sementara pada formulir pendaftaran akan dikosongkan. Lanjutkan?', () => {
     localStorage.removeItem(STORAGE_KEYS.DRAFT);
     document.getElementById('spmb-form').reset();
+    appState.uploadedPhotoDataUrl = '';
+    renderPhotoPreview('');
     updateMajorPreview();
     updateStepperUI(1);
     showToast('Draf formulir berhasil dibersihkan.', 'info');
@@ -974,8 +1069,9 @@ function renderConfirmationSummary() {
   box.innerHTML = `
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div class="bg-white p-3.5 rounded-xl border border-sahid-border">
-        <div class="text-xs font-extrabold uppercase text-sahid-navy mb-2">Pilihan Kompetensi</div>
+        <div class="text-xs font-extrabold uppercase text-sahid-navy mb-2">Pilihan Kompetensi & Metode</div>
         <div class="space-y-1 text-xs">
+          <div><span class="text-slate-500">Metode:</span> <strong>Online (Upload Foto)</strong></div>
           <div><span class="text-slate-500">Jalur:</span> <strong>${escapeHtml(v.jalur)}</strong></div>
           <div><span class="text-slate-500">Pilihan 1:</span> <strong>${escapeHtml(v.jurusan1)}</strong></div>
           <div><span class="text-slate-500">Pilihan 2:</span> <strong>${escapeHtml(v.jurusan2)}</strong></div>
@@ -990,12 +1086,15 @@ function renderConfirmationSummary() {
         </div>
       </div>
       <div class="bg-white p-3.5 rounded-xl border border-sahid-border">
-        <div class="text-xs font-extrabold uppercase text-sahid-navy mb-2">Biodata Calon Murid</div>
-        <div class="space-y-1 text-xs">
-          <div><span class="text-slate-500">Nama:</span> <strong>${escapeHtml(v.nama)}</strong></div>
-          <div><span class="text-slate-500">NISN / NIK:</span> <strong>${escapeHtml(v.nisn)}</strong> / ${escapeHtml(v.nik)}</div>
-          <div><span class="text-slate-500">TTL:</span> ${escapeHtml(v.tempatLahir)}, ${escapeHtml(v.tanggalLahir)} (${escapeHtml(v.jenisKelamin)})</div>
-          <div><span class="text-slate-500">WA / Email:</span> ${escapeHtml(v.waSiswa)} / ${escapeHtml(v.email)}</div>
+        <div class="text-xs font-extrabold uppercase text-sahid-navy mb-2">Biodata & Pas Foto Calon Murid</div>
+        <div class="flex items-start gap-3">
+          ${v.foto ? `<img src="${v.foto}" alt="Pas Foto" class="w-16 h-20 object-cover rounded-lg border border-slate-200 shrink-0" />` : ''}
+          <div class="space-y-1 text-xs">
+            <div><span class="text-slate-500">Nama:</span> <strong>${escapeHtml(v.nama)}</strong></div>
+            <div><span class="text-slate-500">NISN / NIK:</span> <strong>${escapeHtml(v.nisn)}</strong> / ${escapeHtml(v.nik)}</div>
+            <div><span class="text-slate-500">TTL:</span> ${escapeHtml(v.tempatLahir)}, ${escapeHtml(v.tanggalLahir)} (${escapeHtml(v.jenisKelamin)})</div>
+            <div><span class="text-slate-500">WA / Email:</span> ${escapeHtml(v.waSiswa)} / ${escapeHtml(v.email)}</div>
+          </div>
         </div>
       </div>
       <div class="bg-white p-3.5 rounded-xl border border-sahid-border">
@@ -1053,7 +1152,9 @@ async function submitRegistration(e) {
         jurusan2: v.jurusan2,
         namaOrtu: formattedOrtu,
         noWa: v.waSiswa,
-        alamat: formattedAlamat
+        alamat: formattedAlamat,
+        metode: 'Online',
+        foto: v.foto
       }
     });
 
@@ -1063,10 +1164,14 @@ async function submitRegistration(e) {
     }
 
     const normalized = normalizeServerRecord(res.record);
+    if (!normalized.foto && v.foto) normalized.foto = v.foto;
+    if (!normalized.metode) normalized.metode = 'Online';
     appState.applicants.push(normalized);
     saveStateToStorage();
     localStorage.removeItem(STORAGE_KEYS.DRAFT);
     document.getElementById('spmb-form').reset();
+    appState.uploadedPhotoDataUrl = '';
+    renderPhotoPreview('');
     updateStepperUI(1);
 
     await syncWithGoogleSheets(true);
@@ -1217,9 +1322,12 @@ function displayApplicantCard(app) {
           </span>
         </div>
       </div>
-      <div class="flex flex-col items-center">
-        ${qrSvg}
-        <span class="text-[10px] font-mono text-slate-500 mt-1">VERIFIKASI: ${escapeHtml(app.noPendaftaran)}</span>
+      <div class="flex items-center gap-3">
+        ${app.foto ? `<img src="${escapeHtml(app.foto)}" alt="Pas Foto ${escapeHtml(app.nama)}" class="w-20 h-24 object-cover rounded-xl border border-slate-300 bg-white shrink-0" />` : ''}
+        <div class="flex flex-col items-center">
+          ${qrSvg}
+          <span class="text-[10px] font-mono text-slate-500 mt-1">VERIFIKASI: ${escapeHtml(app.noPendaftaran)}</span>
+        </div>
       </div>
     </div>
 
@@ -1639,6 +1747,14 @@ function renderAdminDashboard() {
   }
 }
 
+function matchesPathway(jalurVal, pathwayName) {
+  const j = String(jalurVal || '').trim().toLowerCase();
+  const p = String(pathwayName || '').trim().toLowerCase();
+  if (j === p) return true;
+  if (p === 'jalur reguler' && j === 'reguler') return true;
+  return false;
+}
+
 function renderAdminSummary() {
   const total = appState.applicants.length;
   const totalQuota = appState.majors.reduce((acc, m) => acc + Number(m.quota || 0), 0);
@@ -1684,9 +1800,9 @@ function renderAdminSummary() {
     `;
   }).join('');
 
-  const pathways = ['Reguler', 'Prestasi', 'Beasiswa Yayasan Sahid'];
+  const pathways = ['Jalur Reguler', 'Jalur SPMB Bersama', 'Jalur Pindahan/Mutasi'];
   document.getElementById('admin-pathway-stats').innerHTML = pathways.map(p => {
-    const cnt = appState.applicants.filter(a => a.jalur === p).length;
+    const cnt = appState.applicants.filter(a => matchesPathway(a.jalur, p)).length;
     const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
     return `
       <div>
@@ -1782,6 +1898,7 @@ function openVerifyModal(noReg) {
   document.getElementById('verify-modal-title').textContent = `${app.noPendaftaran} — ${app.nama}`;
 
   document.getElementById('verify-biodata-summary').innerHTML = `
+    ${app.foto ? `<div class="sm:col-span-2 flex items-center gap-3 pb-1"><img src="${escapeHtml(app.foto)}" alt="Pas Foto" class="w-16 h-20 object-cover rounded-lg border border-sahid-border bg-white" /><div class="text-[11px] text-slate-500">Pas Foto unggahan pendaftar online</div></div>` : ''}
     <div><span class="text-slate-500">NISN / NIK:</span> <strong>${escapeHtml(app.nisn)}</strong> / ${escapeHtml(app.nik)}</div>
     <div><span class="text-slate-500">Asal Sekolah:</span> <strong>${escapeHtml(app.asalSekolah)}</strong> (Rapor: ${escapeHtml(app.nilaiRapor)})</div>
     <div><span class="text-slate-500">Pilihan 1 & 2:</span> <strong>${escapeHtml(app.jurusan1)}</strong> / ${escapeHtml(app.jurusan2)}</div>
@@ -2117,9 +2234,9 @@ function exportApplicantsExcel() {
     [],
     ['REKAPITULASI PER JALUR PENDAFTARAN', ''],
     ['Jalur', 'Jumlah Pendaftar'],
-    ...['Reguler', 'Prestasi', 'Beasiswa Yayasan Sahid'].map(p => [
+    ...['Jalur Reguler', 'Jalur SPMB Bersama', 'Jalur Pindahan/Mutasi'].map(p => [
       p,
-      appState.applicants.filter(a => a.jalur === p).length
+      appState.applicants.filter(a => matchesPathway(a.jalur, p)).length
     ])
   ];
 
