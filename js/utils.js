@@ -3,11 +3,12 @@
 // ---------------------------------------------------------
 function showToast(message, type = 'success') {
   const container = document.getElementById('toast-container');
+  if (!container) return;
   const toast = document.createElement('div');
   const styles = {
-    success: 'bg-emerald-600 text-white border-emerald-500',
-    error: 'bg-rose-600 text-white border-rose-500',
-    info: 'bg-sahid-navy text-white border-sahid-gold'
+    success: 'bg-emerald-600/95 text-white border-emerald-300/70',
+    error: 'bg-rose-600/95 text-white border-rose-300/70',
+    info: 'bg-sahid-navy/95 text-white border-sahid-gold/70'
   };
   const icons = {
     success: 'fa-circle-check',
@@ -15,17 +16,18 @@ function showToast(message, type = 'success') {
     info: 'fa-circle-info'
   };
 
-  toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border text-xs sm:text-sm font-semibold transition-all duration-300 transform -translate-y-3 opacity-0 ${styles[type] || styles.info}`;
-  toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span>${escapeHtml(message)}</span>`;
+  toast.className = `toast-item pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl border px-4 py-3.5 text-xs sm:text-sm font-semibold backdrop-blur-md ${styles[type] || styles.info}`;
+  toast.innerHTML = `<span class="toast-item__icon"><i class="fa-solid ${icons[type] || icons.info} text-base"></i></span><span>${escapeHtml(message)}</span>`;
   container.appendChild(toast);
 
   requestAnimationFrame(() => {
-    toast.classList.remove('-translate-y-3', 'opacity-0');
+    toast.classList.add('is-visible');
   });
 
   setTimeout(() => {
-    toast.classList.add('opacity-0', '-translate-y-3');
-    setTimeout(() => toast.remove(), 300);
+    toast.classList.remove('is-visible');
+    toast.classList.add('is-leaving');
+    setTimeout(() => toast.remove(), 320);
   }, 3800);
 }
 

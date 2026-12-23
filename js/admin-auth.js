@@ -3,6 +3,31 @@
 // ---------------------------------------------------------
 let adminPollTimer = null;
 let adminPollBusy = false;
+let adminWelcomeToastTimer = null;
+let adminPollUnsupportedNotified = false;
+let adminLiveSyncReady = false;
+
+function initAdminLiveSync() {
+  if (adminLiveSyncReady) return;
+  adminLiveSyncReady = true;
+
+  // Sinyal instan dari tab pendaftaran di browser/origin yang sama.
+  window.addEventListener('storage', function(event) {
+    if (!event || event.key !== STORAGE_KEYS.ADMIN_SYNC) return;
+    if (!adminSessionAuth || document.hidden) return;
+    const adminView = document.getElementById('view-admin');
+    if (!adminView || adminView.classList.contains('hidden')) return;
+    pollAdminData();
+  });
+
+  // Saat jendela admin kembali aktif, cek perubahan terbaru tanpa menunggu interval.
+  window.addEventListener('focus', function() {
+    if (!adminSessionAuth || document.hidden) return;
+    const adminView = document.getElementById('view-admin');
+    if (!adminView || adminView.classList.contains('hidden')) return;
+    pollAdminData();
+  });
+}
 
 function startAdminPolling() {
   stopAdminPolling();
@@ -43,6 +68,15 @@ async function pollAdminData() {
       const refreshed = await refreshAdminFromServer(false);
       if (refreshed) {
         showToast('Data pendaftar terbaru berhasil dimuat otomatis dari Google Sheets.', 'info');
+      }
+    } else if (res && (
+      (res.success && !res.fingerprint) ||
+      (!res.success && /tidak dikenal/i.test(String(res.message || '')))
+    )) {
+      // Server masih memakai kode lama yang belum memiliki endpoint admin_poll.
+      if (!adminPollUnsupportedNotified) {
+        adminPollUnsupportedNotified = true;
+        showToast('Pembaruan otomatis belum aktif di server. Deploy ulang Apps Script versi terbaru.', 'error');
       }
     }
   } catch (err) {
@@ -241,8 +275,9 @@ async function handleAdminLogin(e) {
     document.getElementById('login-password').value = '';
     updateAdminNavButton();
     startAdminPolling();
-    showToast(`Selamat datang, ${userInput}! Sesi aktif (auto-logout saat refresh / 15 menit idle). Data akan diperbarui otomatis.`, 'success');
     navigateTo('admin');
+    clearTimeout(adminWelcomeToastTimer);
+    adminWelcomeToastTimer = showToastAfterPageTransition(`Selamat datang, ${userInput}! Sesi aktif (auto-logout saat refresh / 15 menit idle). Data akan diperbarui otomatis.`, 'success');
   } catch (err) {
     console.error('Admin login error:', err);
     showToast('Gagal terhubung ke server autentikasi Google Sheets.', 'error');
@@ -291,6 +326,10 @@ async function refreshAdminFromServer(showNotify = false) {
 
 function adminLogout(reasonMessage = 'Anda telah keluar dari Panel Administrator.') {
   stopAdminPolling();
+  clearTimeout(adminWelcomeToastTimer);
+  adminWelcomeToastTimer = null;
+  const toastContainer = document.getElementById('toast-container');
+  if (toastContainer) toastContainer.innerHTML = '';
   adminSessionAuth = null;
   if (adminIdleTimer) {
     clearTimeout(adminIdleTimer);

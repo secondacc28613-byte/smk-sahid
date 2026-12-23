@@ -1,15 +1,27 @@
 // ---------------------------------------------------------
 // 4. NAVIGATION & RENDER PUBLIC VIEWS
 // ---------------------------------------------------------
-function navigateTo(viewName) {
+function navigateTo(viewName, options = {}) {
   if (viewName === 'admin' && !isAdminLoggedIn()) {
     openModal('admin-login-modal');
     return;
   }
 
-  document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+  const currentView = typeof getCurrentViewName === 'function' ? getCurrentViewName() : '';
   const target = document.getElementById(`view-${viewName}`);
-  if (target) target.classList.remove('hidden');
+  if (!target) return;
+
+  // Page transition: semua perpindahan halaman, kecuali keluar dari halaman admin.
+  const leavingAdmin = currentView === 'admin' && viewName !== 'admin';
+  const shouldAnimate = options.animate !== false && currentView && currentView !== viewName && !leavingAdmin;
+  if (shouldAnimate && typeof playPageTransition === 'function') {
+    playPageTransition(viewName);
+  } else if (currentView !== viewName && typeof cancelPageTransition === 'function') {
+    cancelPageTransition();
+  }
+
+  document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+  target.classList.remove('hidden');
 
   const isAdminView = viewName === 'admin';
   const pubHeader = document.getElementById('public-header');

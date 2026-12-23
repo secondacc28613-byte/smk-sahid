@@ -299,6 +299,7 @@ function checkRegistrationOpenState() {
 }
 
 function updateStepperUI(step) {
+  const previousStep = appState.currentStep;
   appState.currentStep = step;
   document.querySelectorAll('.form-step').forEach((el, idx) => {
     el.classList.toggle('hidden', idx + 1 !== step);
@@ -330,6 +331,13 @@ function updateStepperUI(step) {
 
   if (step === 6) {
     renderConfirmationSummary();
+  }
+
+  if (previousStep !== step) {
+    const targetStep = document.getElementById(`form-step-${step}`);
+    if (targetStep && !targetStep.classList.contains('hidden') && typeof animateSurface === 'function') {
+      animateSurface(targetStep);
+    }
   }
 }
 
@@ -742,6 +750,9 @@ async function submitRegistration(e) {
       return;
     }
 
+    // Sinyal instan untuk tab admin di browser yang sama (tanpa perlu refresh).
+    notifyAdminDataChanged();
+
     const normalized = normalizeServerRecord(res.record);
     if (!normalized.foto && v.foto) normalized.foto = v.foto;
     if (!normalized.metode) normalized.metode = 'Online';
@@ -756,12 +767,11 @@ async function submitRegistration(e) {
 
     await syncWithGoogleSheets(true);
 
-    showToast(`Pendaftaran berhasil! Nomor Anda: ${normalized.noPendaftaran}`, 'success');
-
     navigateTo('cek-status');
     document.getElementById('check-no-reg').value = normalized.noPendaftaran;
     document.getElementById('check-nisn').value = normalized.nisn;
     displayApplicantCard(normalized);
+    showToastAfterPageTransition(`Pendaftaran berhasil! Nomor Anda: ${normalized.noPendaftaran}`, 'success');
   } catch (err) {
     console.error('Error saat mendaftar:', err);
     showToast('Gagal terhubung ke server Google Sheets. Periksa koneksi internet Anda lalu coba lagi.', 'error');

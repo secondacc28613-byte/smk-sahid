@@ -214,6 +214,19 @@ function saveStateToStorage() {
   }
 }
 
+/**
+ * Memberi sinyal ke tab admin lain di browser/origin yang sama bahwa data berubah.
+ * Listener tab admin akan segera melakukan pengecekan, jadi tidak perlu menunggu
+ * interval polling berikutnya. Untuk perangkat/browser berbeda, polling tetap bekerja.
+ */
+function notifyAdminDataChanged() {
+  try {
+    localStorage.setItem(STORAGE_KEYS.ADMIN_SYNC, String(Date.now()));
+  } catch (e) {
+    // localStorage tidak tersedia: polling otomatis tetap menjadi cadangan.
+  }
+}
+
 function applyServerSettingsAndMajors(serverSettings, serverJurusan) {
   if (serverSettings && typeof serverSettings === 'object') {
     const s = appState.settings;

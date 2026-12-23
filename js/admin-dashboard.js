@@ -102,8 +102,12 @@ function switchAdminTab(tabName) {
     return;
   }
 
+  const panel = document.getElementById(`admin-panel-${tabName}`);
+  if (!panel) return;
+  const wasActive = !panel.classList.contains('hidden');
   document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.add('hidden'));
-  document.getElementById(`admin-panel-${tabName}`).classList.remove('hidden');
+  panel.classList.remove('hidden');
+  if (!wasActive && typeof animateSurface === 'function') animateSurface(panel);
 
   document.querySelectorAll('.admin-tab-btn').forEach(btn => {
     if (btn.dataset.admintab === tabName) {
@@ -530,6 +534,7 @@ async function saveOfflineApplicant(e) {
     closeModal('offline-modal');
     e.target.reset();
     await refreshAdminFromServer(false);
+    notifyAdminDataChanged();
     showToast(`Pendaftar offline berhasil ditambahkan (${noReg}) ke Google Sheets.`, 'success');
   } catch (err) {
     showToast('Gagal terhubung ke server Google Sheets.', 'error');

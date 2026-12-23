@@ -48,8 +48,23 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sahid-gold selection:text-sahid-dark">
 
-  <!-- TOAST NOTIFICATION CONTAINER (Pengganti alert/confirm) -->
-  <div id="toast-container" aria-live="polite" class="fixed top-4 sm:top-5 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <!-- PAGE TRANSITION: BRANDED CENTER REVEAL SAAT BERPINDAH HALAMAN -->
+  <div id="page-transition" class="page-transition" aria-hidden="true">
+    <div class="page-transition__content">
+      <div class="page-transition__logo-shell">
+        <span class="page-transition__orbit page-transition__orbit--1"></span>
+        <span class="page-transition__orbit page-transition__orbit--2"></span>
+        <img src="assets/logo_smk_sahid.png" alt="" class="page-transition__logo" />
+      </div>
+      <div id="page-transition-year" class="page-transition__eyebrow">SPMB 2027/2028</div>
+      <div class="page-transition__brand">SMK Sahid Jakarta</div>
+      <div id="page-transition-label" class="page-transition__label">Beranda</div>
+      <div class="page-transition__bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER (CENTER STAGE) -->
+  <div id="toast-container" aria-live="polite" class="fixed inset-0 z-[120] flex flex-col items-center justify-center gap-3 w-full px-4 pointer-events-none"></div>
 
   <!-- CONFIRMATION MODAL (Pengganti window.confirm) -->
   <div id="confirm-modal" class="fixed inset-0 z-[95] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
@@ -1055,7 +1070,7 @@
               </div>
             </div>
             <div class="flex items-center gap-2.5">
-              <span class="hidden xl:inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold" title="Data admin diperbarui otomatis setiap 20 detik">
+              <span class="hidden xl:inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold" title="Data admin diperbarui otomatis setiap ±5 detik">
                 <span class="relative flex h-2 w-2">
                   <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -1725,6 +1740,7 @@
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/utils.js"></script>
+  <script src="js/transitions.js"></script>
   <script src="js/public-views.js"></script>
   <script src="js/registration.js"></script>
   <script src="js/status-card.js"></script>

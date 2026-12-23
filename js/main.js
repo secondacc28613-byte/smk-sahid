@@ -8,7 +8,8 @@ window.addEventListener('DOMContentLoaded', () => {
   updateStepperUI(1);
   updateAdminNavButton();
   initAdminSidebar();
-  navigateTo('beranda');
+  initAdminLiveSync();
+  navigateTo('beranda', { animate: false });
   syncWithGoogleSheets(true);
 
   // Deep link dari QR Kartu Bukti: ?cek=SPMB27-XXXX langsung membuka Cek Status.
@@ -18,7 +19,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (cekParam) {
       const noRegInput = document.getElementById('check-no-reg');
       if (noRegInput) noRegInput.value = cekParam;
-      navigateTo('cek-status');
+      navigateTo('cek-status', { animate: false });
       const nisnInput = document.getElementById('check-nisn');
       if (nisnInput) nisnInput.focus();
     }

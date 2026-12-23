@@ -4,15 +4,16 @@ Sistem Penerimaan Murid Baru (SPMB) Online SMK Sahid Jakarta berbasis web statis
 
 ## Struktur Berkas
 - `index.html` — Antarmuka lengkap portal SPMB (Beranda, Informasi & Jadwal, Konsentrasi Keahlian, Formulir Pendaftaran 6 Tahap termasuk upload berkas, Cek Status & Kartu Bukti QR, serta Panel Administrator berbasis Sidebar).
-- `css/styles.css` — Gaya kustom, sidebar admin terkunci (fixed) & dapat disembunyikan, serta aturan cetak (`@media print`) untuk Kartu Bukti Pendaftaran.
+- `css/styles.css` — Gaya kustom, sidebar admin terkunci (fixed) & dapat disembunyikan, animasi page transition & center toast, serta aturan cetak (`@media print`) untuk Kartu Bukti Pendaftaran.
 - `js/` — Modul JavaScript terstruktur:
   - `config.js` — Konfigurasi `API_URL`, storage keys, batas ukuran berkas, dan data fallback awal.
   - `api.js` — Klien API Google Apps Script (`GET` & `POST`), normalisasi data (termasuk metadata berkas Drive), dan sinkronisasi state.
-  - `utils.js` — Utilitas UI (toast di atas layar, modal konfirmasi, format ukuran file, sanitasi HTML).
+  - `utils.js` — Utilitas UI (toast di tengah layar, modal konfirmasi, format ukuran file, sanitasi HTML).
+  - `transitions.js` — Page transition berlogo, animasi permukaan untuk tab/langkah, dan penjadwalan toast setelah transisi.
   - `public-views.js` — Navigasi halaman dan render tampilan publik.
   - `registration.js` — Wizard formulir 6 langkah, unggah 4 dokumen + pas foto, kompresi gambar, validasi ukuran, auto-save isian/pas foto, dan submit pendaftaran.
   - `status-card.js` — Pencarian status pendaftar, generator QR (`qrcode-generator`), dan unduh ringkasan `.TXT`.
-  - `admin-auth.js` — Autentikasi admin in-memory, auto-logout saat refresh / 15 menit idle, proteksi brute-force, dan polling data (auto-refresh ±20 detik).
+  - `admin-auth.js` — Autentikasi admin in-memory, auto-logout saat refresh / 15 menit idle, proteksi brute-force, dan polling data (auto-refresh ±5 detik + sinyal instan antar-tab browser yang sama).
   - `admin-berkas.js` — Penghitung kelengkapan berkas online dan viewer berkas admin (gambar/PDF) dengan akses terautentikasi.
   - `admin-dashboard.js` — Sidebar navigasi admin, statistik, verifikasi berkas, penambahan pendaftar offline, pengaturan, jurusan, dan keamanan/backup.
   - `admin-export.js` — Ekspor data pendaftar ke Excel (`.XLSX`), PDF (`.PDF`), Cetak Laporan, dan `.CSV`.
@@ -25,9 +26,10 @@ Sistem Penerimaan Murid Baru (SPMB) Online SMK Sahid Jakarta berbasis web statis
 1. **Sinkronisasi Real-Time Google Sheets:** Kuota kursi per jurusan, status buka/tutup pendaftaran, jadwal gelombang, informasi biaya, serta konten FAQ/dokumen ditarik langsung dari Google Sheets saat halaman dimuat.
 2. **Formulir Pendaftaran Online 6 Tahap:** Validasi NISN (10 digit) & NIK (16 digit), penyimpanan draf isian & pas foto otomatis di browser, unggah berkas Akta Kelahiran, Kartu Keluarga, Rapor Sem. 1–5, SKL/Ijazah, dan Pas Foto 3x4, lalu penerbitan Nomor Pendaftaran resmi (`SPMB27-XXXX`) dari server.
 3. **Admin Melihat Berkas Lengkap:** Admin dapat membuka detail pendaftar dan menekan **Lihat** pada setiap berkas. Gambar tampil langsung dan PDF dapat dipratinjau, dibuka di tab baru, atau diunduh. Berkas tidak dapat diakses lewat URL publik Drive.
-4. **Auto-Refresh Admin:** Panel admin mengecek perubahan data setiap ±20 detik saat sedang terbuka dan sesi admin aktif. Perubahan (pendaftar baru, status, pengaturan) otomatis dimuat. Tombol **Sync Server** tetap tersedia untuk memaksa pembaruan.
-5. **Cek Status & Cetak Kartu Bukti QR:** Calon murid dapat memantau status verifikasi 5 berkas fisik, jadwal wawancara, catatan panitia, serta mencetak atau menyimpan Kartu Bukti Pendaftaran sebagai PDF. QR pada kartu berisi tautan `?cek=SPMB27-XXXX` yang membuka halaman Cek Status (NISN tetap wajib dimasukkan).
-6. **Panel Administrator 5 Tab:** Ringkasan statistik keterisian kuota, verifikasi 5 berkas fisik, input pendaftar offline sekretariat, pengaturan konten/jadwal/FAQ/dokumen, manajemen jurusan (tambah/edit/hapus) & kuota, ekspor Excel/PDF/CSV, serta salinan data lokal JSON.
+4. **Auto-Refresh Admin:** Panel admin mengecek perubahan data setiap ±5 detik saat sedang terbuka dan sesi admin aktif. Perubahan (pendaftar baru, status, pengaturan) otomatis dimuat. Jika pendaftaran dikirim dari tab lain di browser yang sama, sinyal lokal membuat panel langsung memeriksa data tanpa menunggu interval. Tombol **Sync Server** tetap tersedia untuk memaksa pembaruan.
+5. **Motion UI / Page Transition:** Saat berpindah halaman (kecuali keluar dari halaman admin), muncul *branded page transition* dengan logo di tengah layar. Notifikasi perubahan data/tindakan admin tampil sebagai *center toast* dengan animasi pop-scale-blur. Perpindahan tab admin dan langkah formulir memakai transisi permukaan yang lebih halus.
+6. **Cek Status & Cetak Kartu Bukti QR:** Calon murid dapat memantau status verifikasi 5 berkas fisik, jadwal wawancara, catatan panitia, serta mencetak atau menyimpan Kartu Bukti Pendaftaran sebagai PDF. QR pada kartu berisi tautan `?cek=SPMB27-XXXX` yang membuka halaman Cek Status (NISN tetap wajib dimasukkan).
+7. **Panel Administrator 5 Tab:** Ringkasan statistik keterisian kuota, verifikasi 5 berkas fisik, input pendaftar offline sekretariat, pengaturan konten/jadwal/FAQ/dokumen, manajemen jurusan (tambah/edit/hapus) & kuota, ekspor Excel/PDF/CSV, serta salinan data lokal JSON.
 
 ## Keamanan & Privasi — WAJIB DIBACA
 - **Spreadsheet dan folder Drive harus privat.** Jangan pernah membagikan spreadsheet berisi data pendaftar dengan mode *Anyone with the link*. Spreadsheet berisi NIK, NISN, alamat, nomor WA, foto, metadata berkas, dan kredensial admin (sheet `Pengaturan`).
@@ -62,5 +64,5 @@ Sistem Penerimaan Murid Baru (SPMB) Online SMK Sahid Jakarta berbasis web statis
 - **Backup JSON di Panel Admin bersifat lokal** (snapshot data yang sedang dimuat di browser) dan tidak menimpa/menulis ulang Google Sheets. Google Sheets tetap sumber data utama; gunakan Versi Riwayat Google Sheets atau ekspor spreadsheet untuk cadangan resmi. Berkas Drive tidak ikut tercadangkan oleh menu JSON ini.
 - **Reset Cache Browser** hanya menghapus localStorage browser, bukan data server.
 - Berkas online tidak disimpan di dalam draf browser. Jika halaman di-refresh sebelum pendaftaran dikirim, calon murid perlu memilih ulang berkas dokumen (isian formulir & pas foto tetap dipulihkan).
-- Auto-refresh admin bukan WebSocket; perubahan terlihat maksimal sekitar 20 detik setelah data berubah.
+- Auto-refresh admin bukan WebSocket; perubahan dari perangkat/browser berbeda terlihat maksimal sekitar 5 detik setelah data berubah. Untuk pendaftaran dari tab lain di browser yang sama, sinyal instan membuat panel langsung mengecek perubahan. Pastikan backend `Code.gs` versi terbaru sudah dideploy agar endpoint `admin_poll` tersedia; jika belum, panel menampilkan peringatan agar deployment diperbarui.
 - Prioritas pengembangan berikutnya: pemulihan database penuh dari file JSON ke Google Sheets (dengan konfirmasi ganda), migrasi kredensial admin ke Script Properties/hash bila diperlukan, serta opsi unggah ulang berkas dari halaman Cek Status.
