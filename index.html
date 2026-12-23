@@ -18,6 +18,8 @@
   <!-- jsPDF & AutoTable (PDF export) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <!-- qrcode-generator (QR Code asli pada Kartu Bukti) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -1216,7 +1218,7 @@
               </div>
               <div>
                 <h3 class="text-base font-extrabold text-sahid-dark">Ubah Akun Login Administrator</h3>
-                <p class="text-xs text-slate-500">Kredensial baru akan disimpan permanen di browser ini.</p>
+                <p class="text-xs text-slate-500">Kredensial admin disimpan di Google Sheets (sheet Pengaturan).</p>
               </div>
             </div>
 
@@ -1225,12 +1227,12 @@
               <input type="text" id="cred-new-user" required minlength="4" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Password Baru (Minimal 6 Karakter)</label>
-              <input type="password" id="cred-new-pass" required minlength="6" placeholder="Masukkan password baru" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Password Baru (Minimal 8 Karakter)</label>
+              <input type="password" id="cred-new-pass" required minlength="8" placeholder="Masukkan password baru" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Konfirmasi Password Baru</label>
-              <input type="password" id="cred-confirm-pass" required minlength="6" placeholder="Ulangi password baru" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+              <input type="password" id="cred-confirm-pass" required minlength="8" placeholder="Ulangi password baru" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
             </div>
 
             <button type="submit" class="w-full py-3 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white font-bold text-sm transition shadow">
@@ -1245,28 +1247,29 @@
                 <i class="fa-solid fa-database"></i>
               </div>
               <div>
-                <h3 class="text-base font-extrabold text-sahid-dark">Backup, Restore & Pemeliharaan Database</h3>
-                <p class="text-xs text-slate-500">Cadangkan seluruh data pendaftar, jurusan, dan pengaturan dalam format JSON.</p>
+                <h3 class="text-base font-extrabold text-sahid-dark">Backup &amp; Impor Data Lokal (JSON)</h3>
+                <p class="text-xs text-slate-500">Mengunduh salinan data yang sedang dimuat di browser ini. File ini <strong>bukan</strong> cadangan resmi server; Google Sheets tetap menjadi sumber data utama.</p>
               </div>
             </div>
 
             <div class="space-y-3">
               <button type="button" onclick="exportFullBackupJSON()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-download"></i>
-                <span>Export Backup Database Lengkap (.JSON)</span>
+                <span>Export Salinan Data Lokal (.JSON)</span>
               </button>
 
               <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                <label class="block text-xs font-bold uppercase text-slate-700">Restore / Import File Backup (.JSON)</label>
+                <label class="block text-xs font-bold uppercase text-slate-700">Impor File Backup Lokal (.JSON)</label>
                 <input type="file" id="restore-json-file" accept=".json" onchange="importBackupJSON(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sahid-navy file:text-white hover:file:bg-sahid-dark cursor-pointer" />
+                <p class="text-[11px] text-amber-700">Impor hanya memuat data ke tampilan browser ini dan tidak mengubah data di Google Sheets.</p>
               </div>
             </div>
 
             <div class="pt-4 border-t border-slate-100">
-              <h4 class="text-xs font-extrabold uppercase text-rose-600 mb-2">Zona Reset Sistem</h4>
-              <p class="text-xs text-slate-500 mb-3">Menghapus seluruh data pendaftar dan mengembalikan konfigurasi ke pengaturan awal tahun ajaran.</p>
+              <h4 class="text-xs font-extrabold uppercase text-rose-600 mb-2">Reset Cache Browser</h4>
+              <p class="text-xs text-slate-500 mb-3">Membersihkan cache lokal pada browser ini lalu memuat ulang data terbaru dari Google Sheets. Data di server tidak dihapus.</p>
               <button type="button" onclick="confirmResetSystem()" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs sm:text-sm transition">
-                <i class="fa-solid fa-rotate-left mr-1.5"></i>Reset Sistem ke Pengaturan Awal
+                <i class="fa-solid fa-rotate-left mr-1.5"></i>Reset Cache Browser
               </button>
             </div>
           </div>
@@ -1494,6 +1497,14 @@
               <option value="Laki-laki">Laki-laki</option>
               <option value="Perempuan">Perempuan</option>
             </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tempat Lahir *</label>
+            <input type="text" id="off-tempatLahir" required placeholder="Contoh: Jakarta" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tanggal Lahir *</label>
+            <input type="date" id="off-tanggalLahir" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Asal Sekolah (SMP/MTs) *</label>

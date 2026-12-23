@@ -4,16 +4,43 @@ Sistem Penerimaan Murid Baru (SPMB) Online SMK Sahid Jakarta berbasis web statis
 
 ## Struktur Berkas
 - `index.html` — Antarmuka lengkap portal SPMB (Beranda dengan kuota kursi real-time, Informasi & Jadwal, 4 Program Keahlian, Formulir Pendaftaran 5 Tahap dengan auto-save draf, Cek Status & Cetak Kartu Bukti ber-QR Code, serta Panel Administrator 5 Tab).
-- `app.js` — Mesin aplikasi JavaScript yang mengelola validasi 5 tahap, auto-save draf, generator QR SVG deterministik, serta komunikasi API (`GET` & `POST` anti-CORS) dengan Google Apps Script.
-- `README.md` — Dokumentasi repositori dan panduan deployment GitHub Pages.
+- `app.js` — Mesin aplikasi JavaScript yang mengelola validasi 5 tahap, auto-save draf, generator QR asli (library `qrcode-generator`), serta komunikasi API (`GET` & `POST` anti-CORS) dengan Google Apps Script.
+- `apps-script/Code.gs` — Backend Google Apps Script (sumber kebenaran untuk validasi server, autentikasi admin, dan penulisan ke Google Sheets). **Salin file ini ke editor Apps Script yang terhubung ke spreadsheet.**
+- `apps-script/test/code.test.js` — Uji logika backend memakai spreadsheet tiruan (tanpa akun Google). Jalankan dengan `node apps-script/test/code.test.js`.
+- `assets/` — Logo dan poster resmi.
 
 ## Fitur Utama
-1. **Sinkronisasi Real-Time Google Sheets:** Kuota kursi per jurusan, status buka/tutup pendaftaran, jadwal gelombang, dan informasi biaya ditarik langsung dari Google Sheets saat halaman dimuat.
-2. **Formulir Pendaftaran Online 5 Tahap:** Dilengkapi validasi NISN (10 digit) & NIK (16 digit), penyimpanan draf otomatis di browser, dan penerbitan Nomor Pendaftaran resmi (`SPMB27-XXXX`) dari server.
-3. **Cek Status & Cetak Kartu Bukti QR:** Calon murid dapat memantau status verifikasi 5 berkas fisik, jadwal wawancara, catatan panitia, serta mencetak atau menyimpan Kartu Bukti Pendaftaran sebagai PDF.
-4. **Panel Administrator 5 Tab:** Ringkasan statistik keterisian kuota, verifikasi 5 berkas fisik, input pendaftar offline sekretariat, pengaturan jadwal/gelombang, manajemen kuota jurusan, ekspor Excel (`.CSV`), dan backup/restore `.JSON`.
+1. **Sinkronisasi Real-Time Google Sheets:** Kuota kursi per jurusan, status buka/tutup pendaftaran, jadwal gelombang, informasi biaya, serta konten FAQ/dokumen ditarik langsung dari Google Sheets saat halaman dimuat.
+2. **Formulir Pendaftaran Online 5 Tahap:** Dilengkapi validasi NISN (10 digit) & NIK (16 digit), penyimpanan draf otomatis di browser, upload pas foto terkompresi, dan penerbitan Nomor Pendaftaran resmi (`SPMB27-XXXX`) dari server.
+3. **Cek Status & Cetak Kartu Bukti QR:** Calon murid dapat memantau status verifikasi 5 berkas fisik, jadwal wawancara, catatan panitia, serta mencetak atau menyimpan Kartu Bukti Pendaftaran sebagai PDF. QR pada kartu berisi tautan `?cek=SPMB27-XXXX` yang membuka halaman Cek Status (NISN tetap wajib dimasukkan).
+4. **Panel Administrator 5 Tab:** Ringkasan statistik keterisian kuota, verifikasi 5 berkas fisik, input pendaftar offline sekretariat, pengaturan konten/jadwal/FAQ/dokumen, manajemen jurusan (tambah/edit/hapus) & kuota, ekspor Excel/PDF/CSV, serta salinan data lokal JSON.
 
-## Cara Deploy ke GitHub & GitHub Pages
-1. Pastikan `API_URL` pada baris ke-6 file `app.js` sudah mengarah ke URL Web App (`/exec`) Google Apps Script yang aktif.
-2. Unggah/push `index.html`, `app.js`, dan `README.md` ke branch `main` repositori GitHub.
-3. Buka **Settings → Pages** pada repositori GitHub, pilih **Source: Deploy from a branch**, pilih branch `main` dan folder `/ (root)`, lalu klik **Save**.
+## Keamanan & Privasi — WAJIB DIBACA
+- **Spreadsheet harus privat.** Jangan pernah membagikan spreadsheet berisi data pendaftar dengan mode *Anyone with the link*. Spreadsheet berisi NIK, NISN, alamat, nomor WA, foto, dan kredensial admin (sheet `Pengaturan`).
+- Jika spreadsheet pernah terbuka untuk publik, **segera ubah Share → Restricted dan ganti password admin** melalui Panel Administrator. Kredensial admin yang sudah pernah terekspos harus dianggap bocor.
+- `cek_status` di backend mewajibkan **Nomor Pendaftaran + NISN yang cocok**; NISN tidak lagi hanya divalidasi di browser.
+- Login admin dibatasi di server (5 percobaan gagal / 5 menit per username) selain pembatasan di browser.
+- Semua input pendaftar divalidasi di server dan dilindungi dari formula injection sebelum ditulis ke Google Sheets.
+- Foto pas foto disimpan sebagai data URL JPEG terkompresi di kolom `Foto` (maksimal ±45.000 karakter agar aman di bawah batas sel Google Sheets 50.000 karakter). Foto tidak dikembalikan oleh endpoint publik `doGet`.
+
+## Setup & Deploy Google Apps Script
+1. Buka spreadsheet → **Extensions → Apps Script**.
+2. Ganti seluruh isi `Code.gs` dengan isi `apps-script/Code.gs`.
+3. Pastikan ada 3 sheet: `Pengaturan`, `Pendaftar`, `Jurusan`.
+   - Sheet `Pendaftar` menggunakan 18 kolom lama; kolom ke-19 (`Foto`) dan header-nya ditambahkan otomatis saat pendaftaran online pertama.
+   - Sheet `Jurusan` 5 kolom (Kode, Nama, Kuota, Deskripsi, Prospek); kolom ke-6 (`Fasilitas`) dan header-nya ditambahkan otomatis saat admin menyimpan jurusan.
+   - Sheet `Pengaturan` berisi baris `Key | Value`. Baris `Hero_Title`, `Dokumen_JSON`, dan `FAQ_JSON` dibuat otomatis saat admin pertama kali menyimpan pengaturan. `Admin_User` dan `Admin_Pass` harus tersedia (atau dibuat lewat simpan kredensial).
+4. **Deploy → Manage deployments → Edit (ikon pensil) → Version: New version → Deploy** agar URL `/exec` yang sudah dipakai `app.js` tidak berubah.
+5. Pastikan opsi deployment: **Execute as: Me** dan **Who has access: Anyone**.
+6. URL Web App (`https://script.google.com/macros/s/.../exec`) ada di baris ke-6 `app.js` (`API_URL`). Jangan dibagikan sebagai data sensitif, tetapi memang bersifat publik sebagai endpoint situs.
+
+## Urutan Deploy
+1. Deploy backend (`apps-script/Code.gs`) menjadi versi baru.
+2. Push `index.html`, `app.js`, `README.md` ke branch `main`.
+3. Aktifkan GitHub Pages: **Settings → Pages → Source: Deploy from a branch → main / (root)**.
+4. Lakukan *hard refresh* pada browser pengguna agar `app.js` versi baru termuat. Frontend lama yang masih tersimpan di cache akan gagal di Cek Status sampai di-refresh karena backend baru mewajibkan NISN.
+
+## Catatan Maintenance
+- **Backup JSON di Panel Admin bersifat lokal** (snapshot data yang sedang dimuat di browser) dan tidak menimpa/menulis ulang Google Sheets. Google Sheets tetap sumber data utama; gunakan Versi Riwayat Google Sheets atau ekspor spreadsheet untuk cadangan resmi.
+- **Reset Cache Browser** hanya menghapus localStorage browser, bukan data server.
+- Prioritas pengembangan berikutnya: pemulihan database penuh dari file JSON ke Google Sheets (dengan konfirmasi ganda), serta migrasi kredensial admin ke Script Properties/hash bila diperlukan.

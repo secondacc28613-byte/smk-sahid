@@ -326,6 +326,32 @@ function applyServerSettingsAndMajors(serverSettings, serverJurusan) {
     }
     if (serverSettings.WA_Panitia) s.waPanitia = serverSettings.WA_Panitia;
     if (serverSettings.Pengumuman) s.heroSubtitle = serverSettings.Pengumuman;
+    if (serverSettings.Hero_Title) s.heroTitle = serverSettings.Hero_Title;
+
+    if (serverSettings.Dokumen_JSON) {
+      try {
+        const docs = JSON.parse(serverSettings.Dokumen_JSON);
+        if (Array.isArray(docs)) {
+          s.documents = docs.map(d => String(d || '').trim()).filter(Boolean);
+        }
+      } catch (e) {
+        console.warn('Dokumen_JSON tidak valid:', e);
+      }
+    }
+
+    if (serverSettings.FAQ_JSON) {
+      try {
+        const faqs = JSON.parse(serverSettings.FAQ_JSON);
+        if (Array.isArray(faqs)) {
+          s.faqs = faqs
+            .filter(f => f && typeof f === 'object')
+            .map(f => ({ q: String(f.q || '').trim(), a: String(f.a || '').trim() }))
+            .filter(f => f.q && f.a);
+        }
+      } catch (e) {
+        console.warn('FAQ_JSON tidak valid:', e);
+      }
+    }
 
     if (serverSettings.Gelombang_Aktif || serverSettings.Info_Biaya) {
       const activeIdx = s.waves.findIndex(w => w.active);
@@ -368,7 +394,7 @@ function applyServerSettingsAndMajors(serverSettings, serverJurusan) {
         serverTerisi: Number(j.terisi) || 0,
         icon: prev.icon || guessMajorIcon(code, name),
         desc: j.deskripsi || prev.desc || 'Program keahlian unggulan SMK Sahid Jakarta berbasis industri.',
-        facilities: prev.facilities || guessMajorFacilities(code, name),
+        facilities: j.fasilitas || prev.facilities || guessMajorFacilities(code, name),
         careers: j.prospek || prev.careers || 'Profesional Industri Pariwisata, Kuliner, dan Ekonomi Kreatif.'
       };
     });
@@ -997,7 +1023,14 @@ async function handlePhotoUpload(e) {
   }
 
   try {
-    const compressed = await compressImageToDataUrl(file);
+    // Batas aman sel Google Sheets adalah 50.000 karakter, jadi foto dikompres
+    // bertahap hingga data URL berada di bawah 45.000 karakter.
+    let compressed = await compressImageToDataUrl(file, 240, 320, 0.72);
+    if (compressed.length > 45000) compressed = await compressImageToDataUrl(file, 180, 240, 0.62);
+    if (compressed.length > 45000) compressed = await compressImageToDataUrl(file, 120, 160, 0.55);
+    if (compressed.length > 45000) {
+      throw new Error('Ukuran foto terlalu besar setelah dikompresi. Silakan gunakan foto lain.');
+    }
     appState.uploadedPhotoDataUrl = compressed;
     renderPhotoPreview(compressed);
     saveDraft();
@@ -1216,10 +1249,19 @@ async function handleCheckStatus(e) {
   }
 
   try {
-    const res = await apiPost({ action: 'cek_status', keyword: noReg });
+    const res = await apiPost({
+      action: 'cek_status',
+      noPendaftaran: noReg,
+      nisn: nisn,
+      keyword: noReg
+    });
     if (!res || !res.success || !res.found || !res.record) {
       document.getElementById('status-result-wrapper').classList.add('hidden');
-      showToast('Data tidak ditemukan di database. Pastikan Nomor Pendaftaran sudah benar.', 'error');
+      if (res && res.success === false && res.message) {
+        showToast(res.message, 'error');
+      } else {
+        showToast('Data tidak ditemukan. Pastikan Nomor Pendaftaran dan NISN sudah benar.', 'error');
+      }
       return;
     }
 
@@ -1252,38 +1294,49 @@ async function handleCheckStatus(e) {
   }
 }
 
-function generateDeterministicQrSvg(seedText) {
-  let hash = 2166136261;
-  for (let i = 0; i < seedText.length; i++) {
-    hash ^= seedText.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
+function buildVerificationUrl(noPendaftaran) {
+  try {
+    if (window.location && window.location.protocol.startsWith('http')) {
+      const url = new URL(window.location.href);
+      url.search = '';
+      url.hash = '';
+      url.searchParams.set('cek', noPendaftaran);
+      return url.toString();
+    }
+  } catch (e) {
+    console.warn('Gagal membuat URL verifikasi:', e);
+  }
+  return String(noPendaftaran || '');
+}
+
+/**
+ * Menghasilkan QR Code asli (dapat dipindai) memakai library qrcode-generator.
+ * Isi QR adalah URL halaman Cek Status dengan parameter ?cek=NomorPendaftaran.
+ */
+function generateVerificationQrSvg(text) {
+  if (typeof qrcode !== 'function') {
+    console.error('Library qrcode-generator belum termuat; QR tidak dapat dibuat.');
+    return `<div class="w-24 h-24 sm:w-28 sm:h-28 border border-slate-200 p-1.5 rounded-xl bg-white flex items-center justify-center text-[10px] text-center text-slate-500">QR tidak tersedia</div>`;
   }
 
-  const size = 21;
+  const qr = qrcode(0, 'M');
+  qr.addData(text);
+  qr.make();
+
+  const count = qr.getModuleCount();
+  const quiet = 2;
+  const total = count + quiet * 2;
   let rects = '';
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      const inTopLeft = r < 7 && c < 7;
-      const inTopRight = r < 7 && c >= size - 7;
-      const inBottomLeft = r >= size - 7 && c < 7;
 
-      let fill = false;
-      if (inTopLeft || inTopRight || inBottomLeft) {
-        const lr = inBottomLeft ? r - (size - 7) : r;
-        const lc = inTopRight ? c - (size - 7) : c;
-        fill = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
-      } else {
-        const val = Math.abs(Math.sin((r * 31 + c * 17) ^ hash));
-        fill = val > 0.48;
-      }
-
-      if (fill) {
-        rects += `<rect x="${c * 4}" y="${r * 4}" width="4" height="4" fill="#061d45" />`;
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (qr.isDark(r, c)) {
+        rects += `<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1" />`;
       }
     }
   }
 
-  return `<svg viewBox="0 0 ${size * 4} ${size * 4}" class="w-24 h-24 sm:w-28 sm:h-28 border border-slate-200 p-1.5 rounded-xl bg-white" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+  return `<svg viewBox="0 0 ${total} ${total}" class="w-24 h-24 sm:w-28 sm:h-28 border border-slate-200 p-1.5 rounded-xl bg-white" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#ffffff" /><g fill="#061d45">${rects}</g></svg>`;
 }
 
 function getStatusBadgeClass(status) {
@@ -1305,7 +1358,7 @@ function displayApplicantCard(app) {
   appState.activeApplicantForPrint = app;
   const wrapper = document.getElementById('status-result-wrapper');
   const body = document.getElementById('applicant-card-body');
-  const qrSvg = generateDeterministicQrSvg(`${app.noPendaftaran}|${app.nisn}`);
+  const qrSvg = generateVerificationQrSvg(buildVerificationUrl(app.noPendaftaran));
   const c = app.docsChecklist || {};
 
   const docItems = [
@@ -2049,12 +2102,21 @@ function openOfflineModal() {
 async function saveOfflineApplicant(e) {
   e.preventDefault();
   const auth = getAdminSessionAuth();
+  if (!auth) {
+    showToast('Sesi admin berakhir. Silakan login kembali.', 'error');
+    return;
+  }
   const nisn = document.getElementById('off-nisn').value.trim();
+  const nik = document.getElementById('off-nik').value.trim();
   const j1 = document.getElementById('off-jurusan1').value;
   const j2 = document.getElementById('off-jurusan2').value;
 
   if (!/^\d{10}$/.test(nisn)) {
     showToast('NISN harus 10 digit angka.', 'error');
+    return;
+  }
+  if (!/^\d{16}$/.test(nik)) {
+    showToast('NIK harus 16 digit angka.', 'error');
     return;
   }
   if (j1 === j2) {
@@ -2078,10 +2140,10 @@ async function saveOfflineApplicant(e) {
       data: {
         nama: document.getElementById('off-nama').value.trim(),
         nisn: nisn,
-        nik: document.getElementById('off-nik').value.trim(),
+        nik: nik,
         jk: document.getElementById('off-jk').value,
-        tempatLahir: 'Jakarta',
-        tanggalLahir: '2012-01-01',
+        tempatLahir: document.getElementById('off-tempatLahir').value.trim(),
+        tanggalLahir: document.getElementById('off-tanggalLahir').value,
         asalSekolah: document.getElementById('off-sekolah').value.trim(),
         jalur: document.getElementById('off-jalur').value,
         jurusan1: j1,
@@ -2098,7 +2160,7 @@ async function saveOfflineApplicant(e) {
     }
 
     const noReg = res.record.noPendaftaran;
-    if (auth && (statusAwal !== 'Menunggu Verifikasi' || isComplete)) {
+    if (statusAwal !== 'Menunggu Verifikasi' || isComplete) {
       await apiPost({
         action: 'admin_update_pendaftar',
         username: auth.username,
@@ -2735,6 +2797,11 @@ function addFaqField() {
 async function saveAdminSettings(e) {
   e.preventDefault();
   const auth = getAdminSessionAuth();
+  if (!auth) {
+    showToast('Sesi admin berakhir. Silakan login kembali.', 'error');
+    return;
+  }
+
   const activeWaveIdx = parseInt(document.querySelector('input[name="active-wave-radio"]:checked')?.value || '0', 10);
 
   const updatedWaves = appState.settings.waves.map((_, idx) => ({
@@ -2762,7 +2829,7 @@ async function saveAdminSettings(e) {
   const heroTitle = document.getElementById('set-hero-title').value.trim();
   const heroSubtitle = document.getElementById('set-hero-subtitle').value.trim();
 
-  appState.settings = {
+  const updatedSettings = {
     tahunPelajaran: tahun,
     isOpen: isOpen,
     waPanitia: wa,
@@ -2773,35 +2840,50 @@ async function saveAdminSettings(e) {
     faqs: faqItems
   };
 
-  saveStateToStorage();
-  renderAllPublicViews();
-
-  if (auth) {
-    const activeWave = updatedWaves[activeWaveIdx] || updatedWaves[0];
-    try {
-      const res = await apiPost({
-        action: 'admin_save_settings',
-        username: auth.username,
-        password: auth.password,
-        settings: {
-          Tahun_Pelajaran: tahun,
-          Status_SPMB: isOpen ? 'DIBUKA' : 'DITUTUP',
-          Gelombang_Aktif: activeWave ? `${activeWave.name} (${activeWave.period})` : '',
-          Info_Biaya: activeWave ? activeWave.promo : '',
-          WA_Panitia: wa,
-          Pengumuman: heroSubtitle
-        }
-      });
-      if (res && res.success) {
-        showToast('Pengaturan konten & jadwal berhasil disimpan ke Google Sheets.', 'success');
-        return;
-      }
-    } catch (err) {
-      console.warn('Gagal menyinkronkan pengaturan ke server:', err);
-    }
+  const btn = e.target.querySelector('button[type="submit"]');
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Menyimpan...';
   }
 
-  showToast('Pengaturan konten & jadwal berhasil disimpan.', 'success');
+  try {
+    const activeWave = updatedWaves[activeWaveIdx] || updatedWaves[0];
+    const res = await apiPost({
+      action: 'admin_save_settings',
+      username: auth.username,
+      password: auth.password,
+      settings: {
+        Tahun_Pelajaran: tahun,
+        Status_SPMB: isOpen ? 'DIBUKA' : 'DITUTUP',
+        Gelombang_Aktif: activeWave ? `${activeWave.name} (${activeWave.period})` : '',
+        Info_Biaya: activeWave ? activeWave.promo : '',
+        WA_Panitia: wa,
+        Pengumuman: heroSubtitle,
+        Hero_Title: heroTitle,
+        Dokumen_JSON: JSON.stringify(docsLines),
+        FAQ_JSON: JSON.stringify(faqItems)
+      }
+    });
+
+    if (!res || !res.success) {
+      showToast(res?.message || 'Gagal menyimpan pengaturan ke Google Sheets.', 'error');
+      return;
+    }
+
+    appState.settings = updatedSettings;
+    saveStateToStorage();
+    renderAllPublicViews();
+    showToast('Pengaturan konten & jadwal berhasil disimpan ke Google Sheets.', 'success');
+  } catch (err) {
+    console.error('Gagal menyimpan pengaturan ke server:', err);
+    showToast('Gagal terhubung ke server Google Sheets. Pengaturan belum disimpan.', 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
 }
 
 // ---------------------------------------------------------
@@ -2868,59 +2950,85 @@ function openMajorModal(majorId = '') {
 async function saveMajorForm(e) {
   e.preventDefault();
   const auth = getAdminSessionAuth();
+  if (!auth) {
+    showToast('Sesi admin berakhir. Silakan login kembali.', 'error');
+    return;
+  }
+
   const id = document.getElementById('maj-id').value;
+  const existing = id ? appState.majors.find(x => x.id === id) : null;
   const payload = {
     id: id || `maj-${Date.now()}`,
     name: document.getElementById('maj-name').value.trim(),
     code: document.getElementById('maj-code').value.trim().toUpperCase(),
     quota: parseInt(document.getElementById('maj-quota').value, 10) || 36,
-    serverTerisi: 0,
     icon: document.getElementById('maj-icon').value,
     desc: document.getElementById('maj-desc').value.trim(),
     facilities: document.getElementById('maj-facilities').value.trim(),
     careers: document.getElementById('maj-careers').value.trim()
   };
 
-  if (id) {
-    const idx = appState.majors.findIndex(x => x.id === id);
-    if (idx !== -1) {
-      const oldName = appState.majors[idx].name;
-      payload.serverTerisi = appState.majors[idx].serverTerisi || 0;
-      appState.majors[idx] = payload;
-      appState.applicants.forEach(a => {
-        if (a.jurusan1 === oldName) a.jurusan1 = payload.name;
-        if (a.jurusan2 === oldName) a.jurusan2 = payload.name;
-      });
-    }
-  } else {
-    appState.majors.push(payload);
+  const btn = e.target.querySelector('button[type="submit"]');
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Menyimpan...';
   }
 
-  saveStateToStorage();
-  closeModal('major-modal');
-  renderAdminMajorsList();
-  renderAllPublicViews();
+  try {
+    const res = await apiPost({
+      action: 'admin_save_jurusan',
+      username: auth.username,
+      password: auth.password,
+      oldKode: existing ? existing.code : '',
+      kode: payload.code,
+      nama: payload.name,
+      kuota: payload.quota,
+      deskripsi: payload.desc,
+      prospek: payload.careers,
+      fasilitas: payload.facilities
+    });
 
-  if (auth) {
-    try {
-      const kuotaList = appState.majors.map(m => ({ kode: m.code, kuota: m.quota }));
-      const res = await apiPost({
-        action: 'admin_save_settings',
-        username: auth.username,
-        password: auth.password,
-        settings: {},
-        kuotaList: kuotaList
-      });
-      if (res && res.success) {
-        showToast('Data kompetensi keahlian & kuota berhasil disinkronkan ke Google Sheets.', 'success');
-        return;
+    if (!res || !res.success) {
+      showToast(res?.message || 'Gagal menyimpan jurusan ke Google Sheets.', 'error');
+      return;
+    }
+
+    if (existing) {
+      const idx = appState.majors.findIndex(x => x.id === id);
+      if (idx !== -1) {
+        const oldName = appState.majors[idx].name;
+        appState.majors[idx] = {
+          ...payload,
+          serverTerisi: appState.majors[idx].serverTerisi || 0
+        };
+        appState.applicants.forEach(a => {
+          if (a.jurusan1 === oldName) a.jurusan1 = payload.name;
+          if (a.jurusan2 === oldName) a.jurusan2 = payload.name;
+        });
       }
-    } catch (err) {
-      console.warn('Gagal menyinkronkan kuota ke server:', err);
+    } else {
+      appState.majors.push({ ...payload, serverTerisi: 0 });
+    }
+
+    saveStateToStorage();
+    closeModal('major-modal');
+    renderAdminMajorsList();
+    renderAllPublicViews();
+    if (appState.adminLoadedFromServer) {
+      renderAdminSummary();
+      renderAdminApplicantsTable();
+    }
+    showToast('Data kompetensi keahlian & kuota berhasil disimpan ke Google Sheets.', 'success');
+  } catch (err) {
+    console.error('Gagal menyimpan jurusan ke server:', err);
+    showToast('Gagal terhubung ke server Google Sheets. Data jurusan belum disimpan.', 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
     }
   }
-
-  showToast('Data kompetensi keahlian berhasil disimpan.', 'success');
 }
 
 function deleteMajor(majorId) {
@@ -2931,12 +3039,41 @@ function deleteMajor(majorId) {
   const m = appState.majors.find(x => x.id === majorId);
   if (!m) return;
 
-  showConfirm('Hapus Kompetensi Keahlian', `Hapus jurusan "${m.name}" dari daftar SPMB?`, () => {
-    appState.majors = appState.majors.filter(x => x.id !== majorId);
-    saveStateToStorage();
-    renderAdminMajorsList();
-    renderAllPublicViews();
-    showToast(`Jurusan ${m.name} berhasil dihapus.`, 'info');
+  if (appState.applicants.some(a => a.jurusan1 === m.name || a.jurusan2 === m.name)) {
+    showToast(`Jurusan ${m.name} masih dipilih oleh pendaftar sehingga tidak dapat dihapus.`, 'error');
+    return;
+  }
+
+  showConfirm('Hapus Kompetensi Keahlian', `Hapus jurusan "${m.name}" dari daftar SPMB?`, async () => {
+    const auth = getAdminSessionAuth();
+    if (!auth) {
+      showToast('Sesi admin berakhir. Silakan login kembali.', 'error');
+      return;
+    }
+    try {
+      const res = await apiPost({
+        action: 'admin_delete_jurusan',
+        username: auth.username,
+        password: auth.password,
+        kode: m.code
+      });
+      if (!res || !res.success) {
+        showToast(res?.message || 'Gagal menghapus jurusan dari Google Sheets.', 'error');
+        return;
+      }
+      appState.majors = appState.majors.filter(x => x.id !== majorId);
+      saveStateToStorage();
+      renderAdminMajorsList();
+      renderAllPublicViews();
+      if (appState.adminLoadedFromServer) {
+        renderAdminSummary();
+        renderAdminApplicantsTable();
+      }
+      showToast(`Jurusan ${m.name} berhasil dihapus dari Google Sheets.`, 'success');
+    } catch (err) {
+      console.error('Gagal menghapus jurusan:', err);
+      showToast('Gagal terhubung ke server Google Sheets. Jurusan belum dihapus.', 'error');
+    }
   });
 }
 
@@ -3021,7 +3158,7 @@ function exportFullBackupJSON() {
   a.download = `Backup_SPMB_SMK_Sahid_${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
-  showToast('Backup database (.JSON) berhasil diunduh.', 'success');
+  showToast('Salinan data lokal (.JSON) berhasil diunduh. Ini bukan cadangan resmi server.', 'success');
 }
 
 function importBackupJSON(e) {
@@ -3046,7 +3183,7 @@ function importBackupJSON(e) {
       saveStateToStorage();
       renderAllPublicViews();
       renderAdminDashboard();
-      showToast('Database berhasil dipulihkan dari file backup!', 'success');
+      showToast('Data backup dimuat ke tampilan browser ini saja. Google Sheets tidak berubah.', 'info');
     } catch (err) {
       showToast('Gagal memulihkan backup: ' + err.message, 'error');
     } finally {
@@ -3064,7 +3201,6 @@ function confirmResetSystem() {
       localStorage.removeItem(STORAGE_KEYS.DRAFT);
       localStorage.removeItem(STORAGE_KEYS.SETTINGS);
       localStorage.removeItem(STORAGE_KEYS.MAJORS);
-      localStorage.removeItem(STORAGE_KEYS.APPLICANTS);
       loadAppState();
       await syncWithGoogleSheets(true);
       await refreshAdminFromServer(false);
@@ -3086,6 +3222,21 @@ window.addEventListener('DOMContentLoaded', () => {
   updateAdminNavButton();
   navigateTo('beranda');
   syncWithGoogleSheets(true);
+
+  // Deep link dari QR Kartu Bukti: ?cek=SPMB27-XXXX langsung membuka Cek Status.
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const cekParam = (params.get('cek') || '').trim().toUpperCase();
+    if (cekParam) {
+      const noRegInput = document.getElementById('check-no-reg');
+      if (noRegInput) noRegInput.value = cekParam;
+      navigateTo('cek-status');
+      const nisnInput = document.getElementById('check-nisn');
+      if (nisnInput) nisnInput.focus();
+    }
+  } catch (e) {
+    console.warn('Gagal memproses parameter URL:', e);
+  }
 
   ['click', 'keydown', 'mousemove', 'scroll'].forEach(evt => {
     document.addEventListener(evt, touchAdminActivity, { passive: true });
