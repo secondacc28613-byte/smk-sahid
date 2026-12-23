@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
+const crypto = require('crypto');
 
 class FakeRange {
   constructor(sheet, row, col, numRows, numCols) {
@@ -83,6 +84,55 @@ class FakeSheet {
   }
 }
 
+class FakeDriveFile {
+  constructor(name, blob) {
+    this.id = 'file-' + (driveState.nextFileId++);
+    this.name = name;
+    this.blob = blob;
+    this.trashed = false;
+    driveState.files.push(this);
+  }
+  getId() { return this.id; }
+  getName() { return this.name; }
+  getMimeType() { return this.blob.getContentType(); }
+  isTrashed() { return this.trashed; }
+  setTrashed(value) { this.trashed = !!value; }
+  getBlob() { return this.blob; }
+}
+
+class FakeDriveFolder {
+  constructor(name) {
+    this.id = 'folder-' + (driveState.nextFileId++);
+    this.name = name;
+    this.folders = [];
+    this.files = [];
+  }
+  getName() { return this.name; }
+  createFolder(name) {
+    const folder = new FakeDriveFolder(name);
+    this.folders.push(folder);
+    return folder;
+  }
+  getFoldersByName(name) {
+    return makeIterator(this.folders.filter(f => f.name === name));
+  }
+  createFile(blob) {
+    const file = new FakeDriveFile(blob.getName(), blob);
+    this.files.push(file);
+    return file;
+  }
+}
+
+const driveState = { folders: [], files: [], nextFileId: 1 };
+
+function makeIterator(items) {
+  let index = 0;
+  return {
+    hasNext: () => index < items.length,
+    next: () => items[index++]
+  };
+}
+
 const pendaftarHeader = [
   'No_Pendaftaran', 'Waktu_Daftar', 'Nama_Lengkap', 'NISN', 'NIK', 'Jenis_Kelamin',
   'Tempat_Lahir', 'Tanggal_Lahir', 'Asal_Sekolah', 'Jalur_Pendaftaran', 'Pilihan_Jurusan_1',
@@ -127,6 +177,7 @@ const ctx = {
   console,
   assert,
   ss,
+  driveState,
   SpreadsheetApp: { getActiveSpreadsheet: () => ss, openById: () => ss },
   ContentService: {
     createTextOutput: text => ({ content: text, setMimeType() { return this; } }),
@@ -134,7 +185,35 @@ const ctx = {
   },
   LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
   CacheService: { getScriptCache: () => cache },
-  Utilities: { formatDate: () => '23/12/2026 09:00' }
+  DriveApp: {
+    getFoldersByName: name => makeIterator(driveState.folders.filter(f => f.name === name && !f.parent)),
+    createFolder: name => {
+      const folder = new FakeDriveFolder(name);
+      folder.parent = null;
+      driveState.folders.push(folder);
+      return folder;
+    },
+    getFileById: id => {
+      const file = driveState.files.find(f => f.id === id);
+      if (!file) throw new Error('File not found: ' + id);
+      return file;
+    }
+  },
+  Utilities: {
+    formatDate: () => '23/12/2026 09:00',
+    base64Decode: value => Array.from(Buffer.from(String(value || ''), 'base64')),
+    base64Encode: bytes => Buffer.from(bytes || []).toString('base64'),
+    newBlob: (bytes, mimeType, name) => ({
+      bytes: Array.from(bytes || []),
+      mimeType: mimeType,
+      name: name,
+      getName() { return this.name; },
+      getBytes() { return this.bytes; },
+      getContentType() { return this.mimeType; }
+    }),
+    computeDigest: (algorithm, value) => Array.from(crypto.createHash('sha256').update(String(value || '')).digest()),
+    DigestAlgorithm: { SHA_256: 'sha256' }
+  }
 };
 
 vm.createContext(ctx);
@@ -325,6 +404,99 @@ const tests = `
   __check('admin actions reject wrong credentials', () => {
     r = __post({ action: 'admin_delete_pendaftar', username: 'admin', password: 'wrong-password', noPendaftaran: 'SPMB27-0001' });
     assert.strictEqual(r.success, false);
+  });
+
+  const DOC_PDF = 'QUtUQQ==';
+  const DOC_JPG = 'QUtUQQ==';
+  const ONLINE = Object.assign({}, BASE, {
+    nisn: '0098765435',
+    jurusan1: 'Perhotelan Baru',
+    metode: 'Online',
+    berkas: {
+      akta: { name: 'akta.pdf', mimeType: 'application/pdf', data: DOC_PDF },
+      kk: { name: 'kk.jpg', mimeType: 'image/jpeg', data: DOC_JPG },
+      rapor: { name: 'rapor.pdf', mimeType: 'application/pdf', data: DOC_PDF },
+      skl: { name: 'skl.pdf', mimeType: 'application/pdf', data: DOC_PDF }
+    }
+  });
+
+  __check('daftar online refuses missing dokumen', () => {
+    r = __post({ action: 'daftar', data: Object.assign({}, ONLINE, { nisn: '0098765436', berkas: {} }) });
+    assert.strictEqual(r.success, false);
+    assert.ok(r.message.toLowerCase().includes('berkas'), 'message=' + r.message);
+  });
+
+  __check('daftar online refuses unsupported berkas format', () => {
+    r = __post({ action: 'daftar', data: Object.assign({}, ONLINE, {
+      nisn: '0098765437',
+      berkas: Object.assign({}, ONLINE.berkas, { akta: { name: 'akta.html', mimeType: 'text/html', data: DOC_PDF } })
+    }) });
+    assert.strictEqual(r.success, false);
+    assert.ok(r.message.toLowerCase().includes('format berkas'), 'message=' + r.message);
+  });
+
+  __check('daftar online requires pas foto', () => {
+    r = __post({ action: 'daftar', data: Object.assign({}, ONLINE, { nisn: '0098765438', foto: '' }) });
+    assert.strictEqual(r.success, false);
+    assert.ok(r.message.toLowerCase().includes('pas foto'), 'message=' + r.message);
+  });
+
+  let onlineNoReg;
+  __check('daftar online stores 4 files in Drive and metadata in Sheets', () => {
+    const before = driveState.files.length;
+    r = __post({ action: 'daftar', data: ONLINE });
+    assert.strictEqual(r.success, true);
+    onlineNoReg = r.record.noPendaftaran;
+    assert.strictEqual(driveState.files.length, before + 4);
+    assert.ok(r.record.berkasOnline.akta.id);
+    const sheet = ss.getSheetByName('Pendaftar');
+    assert.strictEqual(sheet.data[0][19], 'Berkas_Online');
+    const row = sheet.data.find(x => x[0] === onlineNoReg);
+    assert.ok(row && row[19].includes('"akta"'));
+  });
+
+  __check('cek_status publik does not expose Drive metadata', () => {
+    r = __post({ action: 'cek_status', noPendaftaran: onlineNoReg, nisn: ONLINE.nisn });
+    assert.strictEqual(r.found, true);
+    assert.strictEqual(r.record.berkasOnline, undefined);
+    assert.strictEqual(r.record.foto, ONLINE.foto);
+  });
+
+  __check('admin_get_berkas requires admin auth and returns the file', () => {
+    r = __post({ action: 'admin_get_berkas', noPendaftaran: onlineNoReg, jenis: 'akta', username: 'admin', password: 'salah' });
+    assert.strictEqual(r.success, false);
+    r = __post({ action: 'admin_get_berkas', username: AUTH.username, password: AUTH.password, noPendaftaran: onlineNoReg, jenis: 'akta' });
+    assert.strictEqual(r.success, true);
+    assert.strictEqual(r.mimeType, 'application/pdf');
+    assert.strictEqual(r.data, DOC_PDF);
+    assert.strictEqual(r.name, 'akta.pdf');
+  });
+
+  __check('admin_login returns fingerprint and admin_poll detects changes', () => {
+    r = __post({ action: 'admin_login', username: AUTH.username, password: AUTH.password });
+    assert.strictEqual(r.success, true);
+    assert.ok(typeof r.fingerprint === 'string' && r.fingerprint.length > 10);
+    const before = r.fingerprint;
+    r = __post({ action: 'admin_poll', username: AUTH.username, password: AUTH.password });
+    assert.strictEqual(r.success, true);
+    assert.strictEqual(r.fingerprint, before);
+    r = __post({ action: 'admin_update_pendaftar', username: AUTH.username, password: AUTH.password, noPendaftaran: onlineNoReg, status: 'Berkas Lengkap', berkas: '', catatan: '' });
+    assert.strictEqual(r.success, true);
+    r = __post({ action: 'admin_poll', username: AUTH.username, password: AUTH.password });
+    assert.notStrictEqual(r.fingerprint, before);
+  });
+
+  __check('admin_delete_pendaftar also trashes Drive files', () => {
+    const row = ss.getSheetByName('Pendaftar').data.find(x => x && x[0] === onlineNoReg);
+    const meta = JSON.parse(row[19]);
+    const ids = Object.keys(meta).map(k => meta[k].id);
+    assert.strictEqual(ids.length, 4);
+    r = __post({ action: 'admin_delete_pendaftar', username: AUTH.username, password: AUTH.password, noPendaftaran: onlineNoReg });
+    assert.strictEqual(r.success, true);
+    ids.forEach(id => {
+      const file = driveState.files.find(f => f.id === id);
+      assert.ok(file && file.isTrashed(), 'file should be trashed: ' + id);
+    });
   });
 
   console.log(__results.join('\\n'));

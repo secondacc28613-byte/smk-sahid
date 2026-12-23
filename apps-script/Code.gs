@@ -1,6 +1,6 @@
 // ============================================================================
 // SPMB SMK SAHID JAKARTA — BACKEND GOOGLE APPS SCRIPT
-// Versi: 2 (hardening keamanan + sinkronisasi pengaturan/jurusan/foto)
+// Versi: 3 (hardening keamanan + berkas online di Google Drive + auto-refresh admin)
 //
 // CARA DEPLOY:
 // 1. Buka Spreadsheet → Extensions → Apps Script, tempel file ini ke Code.gs.
@@ -9,6 +9,8 @@
 // 3. Pastikan Deployment: Execute as "Me", Who has access "Anyone".
 // 4. Spreadsheet WAJIB privat (jangan "Anyone with the link"), karena berisi
 //    data pribadi pendaftar dan kredensial admin.
+// 5. Setelah kode ini diganti, jalankan fungsi apa pun (mis. doGet) dari editor
+//    untuk memberi izin Google Drive. Folder berkas dibuat otomatis.
 // ============================================================================
 
 const SPREADSHEET_ID = '1ElqTz61VRrUFmOFYBW5ilMMB-wAZyA2tTC5H5Ynw6G0';
@@ -18,10 +20,22 @@ const SHEET_PENGATURAN = 'Pengaturan';
 const SHEET_JURUSAN = 'Jurusan';
 
 const MAX_FOTO_LENGTH = 45000;          // Batas aman sel Google Sheets (50.000 karakter)
-const MAX_PAYLOAD_LENGTH = 60000;
+const MAX_PAYLOAD_LENGTH = 14 * 1024 * 1024; // Maks. payload JSON (termasuk 4 berkas base64)
+const MAX_BERKAS_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_BERKAS_TOTAL_BYTES = 10 * 1024 * 1024;
 const LOGIN_MAX_FAILS = 5;
 const LOGIN_LOCK_MS = 5 * 60 * 1000;
 const LOGIN_CACHE_SECONDS = 900;
+
+const DRIVE_FOLDER_NAME = 'SPMB SMK Sahid Jakarta 2027-2028 - Berkas Pendaftar';
+const BERKAS_FIELDS = ['akta', 'kk', 'rapor', 'skl'];
+const BERKAS_LABELS = {
+  akta: 'Akta_Kelahiran',
+  kk: 'Kartu_Keluarga',
+  rapor: 'Rapor_Sem_1-5',
+  skl: 'SKL_Ijazah'
+};
+const BERKAS_ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 
 const PUBLIC_SETTING_KEYS = [
   'Tahun_Pelajaran',
@@ -145,7 +159,7 @@ function clearLoginGuard(username) {
 function getAllPendaftar(ss) {
   const sheet = ss.getSheetByName(SHEET_PENDAFTAR);
   if (!sheet || sheet.getLastRow() <= 1) return [];
-  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 19).getValues();
+  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 20).getValues();
   return rows.map(r => ({
     noPendaftaran: cleanStr(r[0]),
     waktuDaftar: cleanStr(r[1]),
@@ -165,8 +179,20 @@ function getAllPendaftar(ss) {
     status: cleanStr(r[15]) || 'Menunggu Verifikasi',
     berkas: cleanStr(r[16]),
     catatan: cleanStr(r[17]),
-    foto: cleanStr(r[18])
+    foto: cleanStr(r[18]),
+    berkasOnline: parseBerkasOnline(r[19])
   }));
+}
+
+function parseBerkasOnline(raw) {
+  const text = cleanStr(raw);
+  if (!text) return {};
+  try {
+    const parsed = JSON.parse(text);
+    return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+  } catch (err) {
+    return {};
+  }
 }
 
 /** Hitung pendaftar per jurusan tanpa membaca kolom foto (hemat waktu). */
@@ -222,6 +248,9 @@ function ensurePendaftarFotoHeader(sheet) {
   if (cleanStr(sheet.getRange(1, 19).getValue()) === '') {
     sheet.getRange(1, 19).setValue('Foto');
   }
+  if (cleanStr(sheet.getRange(1, 20).getValue()) === '') {
+    sheet.getRange(1, 20).setValue('Berkas_Online');
+  }
 }
 
 function ensureJurusanFasilitasHeader(sheet) {
@@ -229,6 +258,103 @@ function ensureJurusanFasilitasHeader(sheet) {
   if (cleanStr(sheet.getRange(1, 6).getValue()) === '') {
     sheet.getRange(1, 6).setValue('Fasilitas');
   }
+}
+
+/** Fingerprint ringan untuk mendeteksi perubahan data oleh polling admin. */
+function getAdminFingerprint(ss) {
+  const parts = [];
+  const sheet = ss.getSheetByName(SHEET_PENDAFTAR);
+  if (sheet && sheet.getLastRow() > 1) {
+    const count = sheet.getLastRow() - 1;
+    const rows = sheet.getRange(2, 1, count, 18).getValues();
+    const berkas = sheet.getRange(2, 20, count, 1).getValues();
+    rows.forEach((r, i) => {
+      parts.push(r.map(cleanStr).join('\u001f') + '\u001f' + cleanStr(berkas[i][0]));
+    });
+  }
+  parts.push(JSON.stringify(getPublicSettings(ss)));
+  parts.push(JSON.stringify(getJurusanWithCounts(ss)));
+  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, parts.join('\u001e'));
+  return digest.map(function(b) {
+    const v = b < 0 ? b + 256 : b;
+    return ('0' + v.toString(16)).slice(-2);
+  }).join('');
+}
+
+// ---------------------------------------------------------
+// PENYIMPANAN BERKAS KE GOOGLE DRIVE
+// ---------------------------------------------------------
+
+function normalizeBase64Input(val) {
+  return String(val || '').replace(/^data:[^,]+,/, '');
+}
+
+function sanitizeDriveName(name) {
+  const cleaned = String(name || '')
+    .replace(/[\\/:*?"<>|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80);
+  return cleaned || 'Pendaftar';
+}
+
+function getOrCreateBerkasRootFolder() {
+  const folders = DriveApp.getFoldersByName(DRIVE_FOLDER_NAME);
+  if (folders.hasNext()) return folders.next();
+  return DriveApp.createFolder(DRIVE_FOLDER_NAME);
+}
+
+function extFromMime(mime) {
+  if (mime === 'application/pdf') return 'pdf';
+  if (mime === 'image/png') return 'png';
+  if (mime === 'image/webp') return 'webp';
+  return 'jpg';
+}
+
+function simpanBerkasPendaftar(noPendaftaran, nama, berkas) {
+  const root = getOrCreateBerkasRootFolder();
+  const folderName = noPendaftaran + ' - ' + sanitizeDriveName(nama);
+  const existing = root.getFoldersByName(folderName);
+  const folder = existing.hasNext() ? existing.next() : root.createFolder(folderName);
+  const meta = {};
+
+  try {
+    BERKAS_FIELDS.forEach(function(jenis) {
+      const item = berkas[jenis] || {};
+      const mime = cleanStr(item.mimeType).toLowerCase();
+      const bytes = Utilities.base64Decode(normalizeBase64Input(item.data).trim());
+      const fileName = noPendaftaran + '_' + BERKAS_LABELS[jenis] + '.' + extFromMime(mime);
+      const file = folder.createFile(Utilities.newBlob(bytes, mime, fileName));
+      meta[jenis] = {
+        id: file.getId(),
+        name: file.getName(),
+        originalName: cleanStr(item.name).slice(0, 150),
+        mimeType: mime,
+        size: bytes.length,
+        uploadedAt: Utilities.formatDate(new Date(), 'Asia/Jakarta', 'dd/MM/yyyy HH:mm')
+      };
+    });
+  } catch (err) {
+    // Jangan tinggalkan file setengah jadi jika salah satu upload gagal.
+    trashBerkasOnline(meta);
+    throw err;
+  }
+
+  return meta;
+}
+
+function trashBerkasOnline(berkasOnline) {
+  if (!berkasOnline || typeof berkasOnline !== 'object') return;
+  Object.keys(berkasOnline).forEach(function(jenis) {
+    const id = berkasOnline[jenis] && berkasOnline[jenis].id;
+    if (!id) return;
+    try {
+      const file = DriveApp.getFileById(id);
+      if (!file.isTrashed()) file.setTrashed(true);
+    } catch (err) {
+      // abaikan berkas yang sudah tidak ada
+    }
+  });
 }
 
 // ---------------------------------------------------------
@@ -252,6 +378,7 @@ function validatePendaftaran(ss, data) {
   const noWa = cleanStr(data.noWa);
   const alamat = cleanStr(data.alamat);
   const foto = cleanStr(data.foto);
+  const isOnline = cleanStr(data.metode).toLowerCase() === 'online';
 
   if (!nama || !nisn || !nik || !jk || !tempatLahir || !tanggalLahir ||
       !asalSekolah || !jalur || !jurusan1 || !jurusan2 || !namaOrtu || !noWa || !alamat) {
@@ -288,6 +415,43 @@ function validatePendaftaran(ss, data) {
     }
     if (foto.length > MAX_FOTO_LENGTH) {
       return 'Ukuran pas foto terlalu besar setelah dikompresi. Gunakan foto lain.';
+    }
+  }
+
+  // Pendaftaran ONLINE wajib melampirkan 4 berkas (pas foto sudah dicek di atas).
+  if (isOnline) {
+    if (!foto) return 'Pas Foto 3x4 wajib diunggah untuk pendaftaran online.';
+    const berkas = data.berkas;
+    if (!berkas || typeof berkas !== 'object' || Array.isArray(berkas)) {
+      return 'Berkas pendaftaran belum lengkap. Unggah Akta Kelahiran, Kartu Keluarga, Rapor, dan SKL/Ijazah.';
+    }
+
+    let totalBytes = 0;
+    for (const jenis of BERKAS_FIELDS) {
+      const item = berkas[jenis];
+      if (!item || typeof item !== 'object') {
+        return 'Berkas ' + BERKAS_LABELS[jenis].replace(/_/g, ' ') + ' belum diunggah.';
+      }
+      const mime = cleanStr(item.mimeType).toLowerCase();
+      if (BERKAS_ALLOWED_MIME.indexOf(mime) === -1) {
+        return 'Format berkas ' + BERKAS_LABELS[jenis].replace(/_/g, ' ') + ' tidak didukung. Gunakan JPG, PNG, WEBP, atau PDF.';
+      }
+      const raw = normalizeBase64Input(item.data).trim();
+      if (!raw || raw.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(raw)) {
+        return 'Data berkas ' + BERKAS_LABELS[jenis].replace(/_/g, ' ') + ' tidak valid.';
+      }
+      const pad = raw.endsWith('==') ? 2 : (raw.endsWith('=') ? 1 : 0);
+      const bytes = Math.floor(raw.length * 3 / 4) - pad;
+      if (bytes <= 0) {
+        return 'Berkas ' + BERKAS_LABELS[jenis].replace(/_/g, ' ') + ' kosong.';
+      }
+      if (bytes > MAX_BERKAS_FILE_BYTES) {
+        return 'Ukuran berkas ' + BERKAS_LABELS[jenis].replace(/_/g, ' ') + ' melebihi 5 MB.';
+      }
+      totalBytes += bytes;
+    }
+    if (totalBytes > MAX_BERKAS_TOTAL_BYTES) {
+      return 'Total ukuran berkas melebihi 10 MB. Gunakan file yang lebih kecil.';
     }
   }
 
@@ -381,29 +545,41 @@ function doPost(e) {
       const waktuDaftar = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'dd/MM/yyyy HH:mm');
       const statusAwal = 'Menunggu Verifikasi';
       const catatanAwal = 'Silakan datang ke Sekretariat SPMB SMK Sahid Jakarta dengan membawa fotokopi Akta Kelahiran, KK, Rapor SMP Sem 1-5, dan Pas Foto 3x4.';
+      const isOnline = cleanStr(data.metode).toLowerCase() === 'online';
       ensurePendaftarFotoHeader(sheet);
 
-      sheet.appendRow([
-        noPendaftaran,
-        waktuDaftar,
-        sheetSafeText(data.nama, 120),
-        "'" + nisn,
-        "'" + cleanStr(data.nik),
-        sheetSafeText(data.jk, 20),
-        sheetSafeText(data.tempatLahir, 100),
-        sheetSafeText(data.tanggalLahir, 10),
-        sheetSafeText(data.asalSekolah, 300),
-        sheetSafeText(data.jalur, 60),
-        sheetSafeText(data.jurusan1, 120),
-        sheetSafeText(data.jurusan2, 120),
-        sheetSafeText(data.namaOrtu, 300),
-        "'" + cleanStr(data.noWa),
-        sheetSafeText(data.alamat, 700),
-        statusAwal,
-        '',
-        catatanAwal,
-        cleanStr(data.foto)
-      ]);
+      let berkasOnline = {};
+      try {
+        if (isOnline) {
+          berkasOnline = simpanBerkasPendaftar(noPendaftaran, data.nama, data.berkas);
+        }
+
+        sheet.appendRow([
+          noPendaftaran,
+          waktuDaftar,
+          sheetSafeText(data.nama, 120),
+          "'" + nisn,
+          "'" + cleanStr(data.nik),
+          sheetSafeText(data.jk, 20),
+          sheetSafeText(data.tempatLahir, 100),
+          sheetSafeText(data.tanggalLahir, 10),
+          sheetSafeText(data.asalSekolah, 300),
+          sheetSafeText(data.jalur, 60),
+          sheetSafeText(data.jurusan1, 120),
+          sheetSafeText(data.jurusan2, 120),
+          sheetSafeText(data.namaOrtu, 300),
+          "'" + cleanStr(data.noWa),
+          sheetSafeText(data.alamat, 700),
+          statusAwal,
+          '',
+          catatanAwal,
+          cleanStr(data.foto),
+          JSON.stringify(berkasOnline)
+        ]);
+      } catch (saveErr) {
+        trashBerkasOnline(berkasOnline);
+        throw saveErr;
+      }
 
       return jsonResponse({
         success: true,
@@ -426,7 +602,8 @@ function doPost(e) {
           status: statusAwal,
           berkas: '',
           catatan: catatanAwal,
-          foto: cleanStr(data.foto)
+          foto: cleanStr(data.foto),
+          berkasOnline: berkasOnline
         }
       });
     }
@@ -447,7 +624,10 @@ function doPost(e) {
       if (!found) {
         return jsonResponse({ success: true, found: false });
       }
-      return jsonResponse({ success: true, found: true, record: found });
+      // Metadata berkas Drive tidak perlu diekspos ke halaman publik.
+      const publicRecord = Object.assign({}, found);
+      delete publicRecord.berkasOnline;
+      return jsonResponse({ success: true, found: true, record: publicRecord });
     }
 
     // 3. LOGIN ADMIN & MUAT DASHBOARD
@@ -470,8 +650,62 @@ function doPost(e) {
         success: true,
         pendaftar: getAllPendaftar(ss),
         jurusan: getJurusanWithCounts(ss),
-        settings: getPublicSettings(ss)
+        settings: getPublicSettings(ss),
+        fingerprint: getAdminFingerprint(ss)
       });
+    }
+
+    // 3b. CEK PERUBAHAN DATA UNTUK AUTO-REFRESH ADMIN (ringan)
+    if (action === 'admin_poll') {
+      if (!verifyAdmin(ss, body.username, body.password)) {
+        return jsonResponse({ success: false, message: 'Sesi Admin tidak valid.' });
+      }
+      return jsonResponse({
+        success: true,
+        fingerprint: getAdminFingerprint(ss)
+      });
+    }
+
+    // 3c. ADMIN LIHAT BERKAS UNGGahan (dari Google Drive)
+    if (action === 'admin_get_berkas') {
+      if (!verifyAdmin(ss, body.username, body.password)) {
+        return jsonResponse({ success: false, message: 'Sesi Admin tidak valid.' });
+      }
+      const noReg = cleanStr(body.noPendaftaran);
+      const jenis = cleanStr(body.jenis).toLowerCase();
+      if (!noReg || BERKAS_FIELDS.indexOf(jenis) === -1) {
+        return jsonResponse({ success: false, message: 'Permintaan berkas tidak valid.' });
+      }
+
+      const pendaftar = getAllPendaftar(ss).find(p => p.noPendaftaran === noReg);
+      if (!pendaftar) {
+        return jsonResponse({ success: false, message: 'Data pendaftar tidak ditemukan.' });
+      }
+      const meta = pendaftar.berkasOnline && pendaftar.berkasOnline[jenis];
+      if (!meta || !meta.id) {
+        return jsonResponse({ success: false, message: 'Berkas ini belum diunggah oleh pendaftar.' });
+      }
+
+      try {
+        const file = DriveApp.getFileById(meta.id);
+        if (file.isTrashed()) {
+          return jsonResponse({ success: false, message: 'Berkas sudah dihapus dari penyimpanan.' });
+        }
+        const blob = file.getBlob();
+        const bytes = blob.getBytes();
+        return jsonResponse({
+          success: true,
+          jenis: jenis,
+          name: cleanStr(meta.originalName) || file.getName(),
+          fileName: file.getName(),
+          mimeType: blob.getContentType(),
+          size: bytes.length,
+          data: Utilities.base64Encode(bytes)
+        });
+      } catch (err) {
+        console.error('Gagal membaca berkas Drive:', err);
+        return jsonResponse({ success: false, message: 'Berkas tidak dapat dibuka. Mungkin sudah dihapus dari Google Drive.' });
+      }
     }
 
     // 4. ADMIN UPDATE STATUS & VERIFIKASI BERKAS
@@ -515,7 +749,15 @@ function doPost(e) {
         const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues().flat().map(cleanStr);
         const idx = ids.indexOf(noReg);
         if (idx !== -1) {
+          // Hapus juga file Drive terkait agar tidak menjadi sampah data pribadi.
+          let berkasOnline = {};
+          try {
+            berkasOnline = parseBerkasOnline(sheet.getRange(idx + 2, 20).getValue());
+          } catch (err) {
+            berkasOnline = {};
+          }
           sheet.deleteRow(idx + 2);
+          trashBerkasOnline(berkasOnline);
           return jsonResponse({ success: true });
         }
       }

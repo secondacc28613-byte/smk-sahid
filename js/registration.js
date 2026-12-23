@@ -1,6 +1,244 @@
 // ---------------------------------------------------------
-// 5. FORMULIR 5 LANGKAH + AUTO-SAVE DRAF + KIRIM KE GOOGLE SHEETS
+// 5. FORMULIR 6 LANGKAH + UNGGAH BERKAS + AUTO-SAVE DRAF + KIRIM KE GOOGLE SHEETS
 // ---------------------------------------------------------
+const BERKAS_UPLOAD_CONFIG = [
+  {
+    key: 'akta',
+    title: 'Fotokopi Akta Kelahiran',
+    hint: 'Unggah halaman utama akta kelahiran yang terbaca jelas.',
+    icon: 'fa-file-lines'
+  },
+  {
+    key: 'kk',
+    title: 'Fotokopi Kartu Keluarga (KK)',
+    hint: 'Pastikan data calon murid dan orang tua terlihat jelas.',
+    icon: 'fa-users'
+  },
+  {
+    key: 'rapor',
+    title: 'Fotokopi Rapor Sem. 1–5',
+    hint: 'Semester 1 sampai 5. Boleh digabung menjadi satu PDF.',
+    icon: 'fa-book-open'
+  },
+  {
+    key: 'skl',
+    title: 'SKL / Ijazah SMP atau Surat Pindah/Mutasi',
+    hint: 'SKL/ijazah SMP, atau surat pindah/mutasi bagi jalur mutasi.',
+    icon: 'fa-graduation-cap'
+  }
+];
+const BERKAS_ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+
+function base64ByteSize(base64) {
+  const clean = String(base64 || '')
+    .replace(/^data:[^,]+,/, '')
+    .replace(/\s+/g, '');
+  if (!clean) return 0;
+  const pad = clean.endsWith('==') ? 2 : (clean.endsWith('=') ? 1 : 0);
+  return Math.max(0, Math.floor(clean.length * 3 / 4) - pad);
+}
+
+function getBerkasTotalBytes() {
+  const docs = appState.uploadedDocuments || {};
+  return Object.keys(docs).reduce((total, key) => {
+    const doc = docs[key];
+    return total + (doc ? (doc.size || base64ByteSize(doc.base64)) : 0);
+  }, 0);
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Gagal membaca file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderBerkasUploadStep() {
+  const list = document.getElementById('berkas-upload-list');
+  if (!list) return;
+
+  const docs = appState.uploadedDocuments || {};
+  const cards = BERKAS_UPLOAD_CONFIG.map((cfg, idx) => {
+    const doc = docs[cfg.key];
+    const has = !!(doc && doc.base64);
+    let preview = '';
+
+    if (has) {
+      if (doc.mimeType === 'application/pdf') {
+        preview = `<div class="w-16 h-20 rounded-xl bg-rose-50 border border-rose-200 flex flex-col items-center justify-center text-rose-600 shrink-0 mx-auto sm:mx-0"><i class="fa-solid fa-file-pdf text-2xl"></i><span class="text-[9px] font-bold mt-1">PDF</span></div>`;
+      } else {
+        preview = `<img src="data:${escapeHtml(doc.mimeType)};base64,${escapeHtml(doc.base64)}" alt="${escapeHtml(cfg.title)}" class="w-16 h-20 object-cover rounded-xl border border-slate-200 bg-white shrink-0 mx-auto sm:mx-0" />`;
+      }
+    } else {
+      preview = `<div class="w-16 h-20 rounded-xl bg-[#f3f7ff] border-2 border-dashed border-[#aabbd3] flex flex-col items-center justify-center text-slate-400 shrink-0 mx-auto sm:mx-0"><i class="fa-solid ${cfg.icon} text-xl"></i><span class="text-[9px] font-semibold mt-1">Belum ada</span></div>`;
+    }
+
+    return `
+      <div class="bg-white border ${has ? 'border-emerald-200' : 'border-[#b5d5ff]'} rounded-2xl p-4 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+          ${preview}
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="text-sm font-extrabold text-[#102750]">${idx + 1}. ${escapeHtml(cfg.title)} <span class="text-rose-600">*</span></div>
+              ${has
+                ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">Terunggah</span>'
+                : '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">Belum</span>'}
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(cfg.hint)}</p>
+            ${has ? `<div class="text-[11px] text-slate-600 mt-1.5 truncate"><i class="fa-solid fa-paperclip mr-1"></i>${escapeHtml(doc.name || 'Berkas')} • ${formatFileSize(doc.size)}</div>` : ''}
+            <div class="flex flex-wrap items-center gap-2 mt-2.5">
+              <label for="f-berkas-${cfg.key}" class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#09356d] hover:bg-[#06244b] text-white text-[11px] font-bold transition">
+                <i class="fa-solid fa-upload"></i>
+                <span>${has ? 'Ganti File' : 'Pilih File'}</span>
+              </label>
+              ${has ? `<button type="button" onclick="clearBerkasUpload('${cfg.key}')" class="px-3 py-2 rounded-xl border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 text-[11px] font-bold transition">Hapus</button>` : ''}
+            </div>
+          </div>
+        </div>
+        <input type="file" id="f-berkas-${cfg.key}" accept="image/jpeg,image/png,image/webp,application/pdf" onchange="handleBerkasUpload(event, '${cfg.key}')" class="hidden" />
+      </div>
+    `;
+  }).join('');
+
+  const hasPhoto = !!appState.uploadedPhotoDataUrl;
+  const photoCard = `
+    <div class="bg-white border ${hasPhoto ? 'border-emerald-200' : 'border-rose-200'} rounded-2xl p-4 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+        ${hasPhoto
+          ? `<img src="${appState.uploadedPhotoDataUrl}" alt="Pas Foto 3x4" class="w-16 h-20 object-cover rounded-xl border border-slate-200 bg-white shrink-0 mx-auto sm:mx-0" />`
+          : `<div class="w-16 h-20 rounded-xl bg-rose-50 border-2 border-dashed border-rose-200 flex flex-col items-center justify-center text-rose-400 shrink-0 mx-auto sm:mx-0"><i class="fa-solid fa-user text-xl"></i><span class="text-[9px] font-semibold mt-1">Belum ada</span></div>`}
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="text-sm font-extrabold text-[#102750]">5. Pas Foto 3x4 (3 Lembar) <span class="text-rose-600">*</span></div>
+            ${hasPhoto
+              ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">Terunggah</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">Belum</span>'}
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Menggunakan pas foto yang sudah diunggah pada langkah Biodata. Foto ini juga tampil pada Kartu Bukti Pendaftaran.</p>
+          ${!hasPhoto
+            ? '<button type="button" onclick="goToStep(2)" class="mt-2.5 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white text-[11px] font-bold transition"><i class="fa-solid fa-arrow-left"></i> Kembali ke Langkah Biodata</button>'
+            : ''}
+        </div>
+      </div>
+    </div>
+  `;
+
+  const readyCount = BERKAS_UPLOAD_CONFIG.filter(cfg => docs[cfg.key]).length + (hasPhoto ? 1 : 0);
+  const totalBytes = getBerkasTotalBytes();
+
+  list.innerHTML = `
+    <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4 text-xs text-blue-900 flex items-start gap-3">
+      <i class="fa-solid fa-circle-info text-base mt-0.5"></i>
+      <div class="leading-relaxed">
+        Lengkapi <strong>5 berkas</strong> pendaftaran. Empat dokumen diunggah di bawah ini, sedangkan <strong>Pas Foto 3x4</strong> diambil otomatis dari langkah Biodata.
+        Gambar (JPG/PNG/WEBP) akan dikompresi otomatis. PDF maksimal 5 MB per file, total dokumen maksimal 10 MB.
+      </div>
+    </div>
+    ${cards}
+    ${photoCard}
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 px-1 text-xs text-slate-500">
+      <span>Total ukuran dokumen: <strong>${formatFileSize(totalBytes)}</strong> / 10 MB</span>
+      <span><strong>${readyCount}/5</strong> berkas siap dikirim</span>
+    </div>
+  `;
+}
+
+async function handleBerkasUpload(event, jenis) {
+  const file = event && event.target && event.target.files && event.target.files[0];
+  if (event && event.target) event.target.value = '';
+  if (!file) return;
+
+  const cfg = BERKAS_UPLOAD_CONFIG.find(c => c.key === jenis);
+  if (!cfg) return;
+
+  const mime = String(file.type || '').toLowerCase();
+  if (BERKAS_ALLOWED_MIME.indexOf(mime) === -1) {
+    showToast('Format berkas tidak didukung. Gunakan JPG, PNG, WEBP, atau PDF.', 'error');
+    return;
+  }
+
+  try {
+    let doc;
+
+    if (mime === 'application/pdf') {
+      if (file.size > MAX_BERKAS_FILE_BYTES) {
+        showToast('Ukuran PDF melebihi 5 MB. Gunakan file yang lebih kecil.', 'error');
+        return;
+      }
+      const dataUrl = await readFileAsDataUrl(file);
+      const base64 = String(dataUrl).split(',')[1] || '';
+      const size = base64ByteSize(base64);
+      if (!base64 || size <= 0) throw new Error('PDF kosong.');
+      doc = { name: file.name, mimeType: 'application/pdf', base64, size };
+    } else {
+      if (file.size > 15 * 1024 * 1024) {
+        showToast('Ukuran gambar terlalu besar. Pilih foto yang lebih kecil.', 'error');
+        return;
+      }
+
+      let dataUrl = await compressImageToDataUrl(file, 1600, 2200, 0.78);
+      let base64 = String(dataUrl).split(',')[1] || '';
+      if (base64ByteSize(base64) > MAX_BERKAS_FILE_BYTES) {
+        dataUrl = await compressImageToDataUrl(file, 1280, 1800, 0.66);
+        base64 = String(dataUrl).split(',')[1] || '';
+      }
+      if (base64ByteSize(base64) > MAX_BERKAS_FILE_BYTES) {
+        dataUrl = await compressImageToDataUrl(file, 1000, 1400, 0.58);
+        base64 = String(dataUrl).split(',')[1] || '';
+      }
+
+      const size = base64ByteSize(base64);
+      if (size > MAX_BERKAS_FILE_BYTES) {
+        showToast('Gambar masih terlalu besar setelah dikompresi. Gunakan foto lain.', 'error');
+        return;
+      }
+      doc = { name: file.name, mimeType: 'image/jpeg', base64, size };
+    }
+
+    const oldSize = appState.uploadedDocuments[jenis] ? appState.uploadedDocuments[jenis].size : 0;
+    if (getBerkasTotalBytes() - oldSize + doc.size > MAX_BERKAS_TOTAL_BYTES) {
+      showToast('Total ukuran dokumen melebihi 10 MB. Hapus atau kompres berkas lain terlebih dahulu.', 'error');
+      return;
+    }
+
+    appState.uploadedDocuments[jenis] = doc;
+    renderBerkasUploadStep();
+    showToast(`Berkas ${cfg.title} berhasil dipilih.`, 'success');
+  } catch (err) {
+    console.error('Gagal memproses berkas:', err);
+    showToast('Gagal membaca berkas. Coba pilih ulang file.', 'error');
+  }
+}
+
+function clearBerkasUpload(jenis) {
+  if (!appState.uploadedDocuments) return;
+  appState.uploadedDocuments[jenis] = null;
+  renderBerkasUploadStep();
+  showToast('Berkas dihapus dari pilihan. Silakan unggah ulang bila diperlukan.', 'info');
+}
+
+function getBerkasPayload() {
+  const payload = {};
+  ['akta', 'kk', 'rapor', 'skl'].forEach(key => {
+    const doc = appState.uploadedDocuments[key];
+    if (doc && doc.base64) {
+      payload[key] = {
+        name: doc.name,
+        mimeType: doc.mimeType,
+        data: doc.base64
+      };
+    }
+  });
+  return payload;
+}
+
+function resetUploadedDocuments() {
+  appState.uploadedDocuments = { akta: null, kk: null, rapor: null, skl: null };
+  renderBerkasUploadStep();
+}
+
 function populateFormMajorSelects() {
   const sel1 = document.getElementById('f-jurusan1');
   const sel2 = document.getElementById('f-jurusan2');
@@ -87,6 +325,10 @@ function updateStepperUI(step) {
   });
 
   if (step === 5) {
+    renderBerkasUploadStep();
+  }
+
+  if (step === 6) {
     renderConfirmationSummary();
   }
 }
@@ -159,6 +401,26 @@ function validateStep(step) {
 
     if (!ayah || !pekAyah || !ibu || !pekIbu || !waOrtu || !alamat) {
       showToast('Mohon lengkapi seluruh data orang tua/wali dan alamat domisili.', 'error');
+      return false;
+    }
+    return true;
+  }
+
+  if (step === 5) {
+    const missing = BERKAS_UPLOAD_CONFIG
+      .filter(cfg => !appState.uploadedDocuments[cfg.key])
+      .map(cfg => cfg.title);
+
+    if (!appState.uploadedPhotoDataUrl) {
+      missing.push('Pas Foto 3x4');
+    }
+    if (missing.length > 0) {
+      showToast('Berkas belum lengkap: ' + missing.join(', ') + '.', 'error');
+      return false;
+    }
+
+    if (getBerkasTotalBytes() > MAX_BERKAS_TOTAL_BYTES) {
+      showToast('Total ukuran dokumen melebihi 10 MB. Gunakan file yang lebih kecil.', 'error');
       return false;
     }
     return true;
@@ -357,6 +619,7 @@ function resetDraftForm() {
     document.getElementById('spmb-form').reset();
     appState.uploadedPhotoDataUrl = '';
     renderPhotoPreview('');
+    resetUploadedDocuments();
     updateMajorPreview();
     updateStepperUI(1);
     showToast('Draf formulir berhasil dibersihkan.', 'info');
@@ -371,7 +634,7 @@ function renderConfirmationSummary() {
       <div class="bg-white p-3.5 rounded-xl border border-sahid-border">
         <div class="text-xs font-extrabold uppercase text-sahid-navy mb-2">Pilihan Kompetensi & Metode</div>
         <div class="space-y-1 text-xs">
-          <div><span class="text-slate-500">Metode:</span> <strong>Online (Upload Foto)</strong></div>
+          <div><span class="text-slate-500">Metode:</span> <strong>Online (Upload Berkas)</strong></div>
           <div><span class="text-slate-500">Jalur:</span> <strong>${escapeHtml(v.jalur)}</strong></div>
           <div><span class="text-slate-500">Pilihan 1:</span> <strong>${escapeHtml(v.jurusan1)}</strong></div>
           <div><span class="text-slate-500">Pilihan 2:</span> <strong>${escapeHtml(v.jurusan2)}</strong></div>
@@ -406,13 +669,28 @@ function renderConfirmationSummary() {
           <div><span class="text-slate-500">Alamat:</span> ${escapeHtml(v.alamat)}</div>
         </div>
       </div>
+      <div class="sm:col-span-2 bg-white p-3.5 rounded-xl border border-sahid-border">
+        <div class="text-xs font-extrabold uppercase text-sahid-navy mb-2">Berkas Pendaftaran Online (5 Berkas)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          ${BERKAS_UPLOAD_CONFIG.map(cfg => `
+            <div class="flex items-center gap-2">
+              <i class="fa-solid ${appState.uploadedDocuments[cfg.key] ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-500'}"></i>
+              <span>${escapeHtml(cfg.title)}</span>
+            </div>
+          `).join('')}
+          <div class="flex items-center gap-2">
+            <i class="fa-solid ${v.foto ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-500'}"></i>
+            <span>Pas Foto 3x4 (3 Lembar)</span>
+          </div>
+        </div>
+      </div>
     </div>
   `;
 }
 
 async function submitRegistration(e) {
   e.preventDefault();
-  for (let s = 1; s <= 4; s++) {
+  for (let s = 1; s <= 5; s++) {
     if (!validateStep(s)) {
       updateStepperUI(s);
       return;
@@ -454,7 +732,8 @@ async function submitRegistration(e) {
         noWa: v.waSiswa,
         alamat: formattedAlamat,
         metode: 'Online',
-        foto: v.foto
+        foto: v.foto,
+        berkas: getBerkasPayload()
       }
     });
 
@@ -472,6 +751,7 @@ async function submitRegistration(e) {
     document.getElementById('spmb-form').reset();
     appState.uploadedPhotoDataUrl = '';
     renderPhotoPreview('');
+    resetUploadedDocuments();
     updateStepperUI(1);
 
     await syncWithGoogleSheets(true);

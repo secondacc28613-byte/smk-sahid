@@ -139,6 +139,7 @@ function renderAdminDashboard() {
     return;
   }
   document.getElementById('admin-logged-username').textContent = auth.username;
+  if (!adminPollTimer) startAdminPolling();
 
   const filterMaj = document.getElementById('admin-filter-major');
   filterMaj.innerHTML = `<option value="">Semua Jurusan (Pilihan 1)</option>` +
@@ -147,6 +148,9 @@ function renderAdminDashboard() {
   switchAdminTab('ringkasan');
   if (!appState.adminLoadedFromServer) {
     refreshAdminFromServer(false);
+  } else {
+    // Saat admin kembali ke halaman admin, cek perubahan terbaru segera.
+    pollAdminData();
   }
 }
 
@@ -258,6 +262,7 @@ function renderAdminApplicantsTable() {
   tbody.innerHTML = filtered.slice().reverse().map(a => {
     const c = a.docsChecklist || {};
     const docCount = [c.akta, c.kk, c.rapor, c.foto, c.skl].filter(Boolean).length;
+    const onlineCount = countApplicantOnlineDocs(a);
     return `
       <tr class="hover:bg-slate-50/80 transition">
         <td class="py-3.5 px-4">
@@ -274,9 +279,14 @@ function renderAdminApplicantsTable() {
           <div class="text-[11px] text-slate-500">${escapeHtml(a.jalur)}</div>
         </td>
         <td class="py-3.5 px-4">
-          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${docCount === 5 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'}">
-            ${docCount}/5 Berkas
-          </span>
+          <div class="flex flex-col items-start gap-1">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${onlineCount === 5 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-50 text-amber-800'}">
+              Online ${onlineCount}/5
+            </span>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${docCount === 5 ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-600'}">
+              Fisik ${docCount}/5
+            </span>
+          </div>
         </td>
         <td class="py-3.5 px-4">
           <span class="inline-block px-2.5 py-1 rounded-full text-xs font-extrabold border ${getStatusBadgeClass(a.status)}">
@@ -321,6 +331,7 @@ function openVerifyModal(noReg) {
   document.getElementById('verify-interview').value = app.jadwalWawancara || '';
   document.getElementById('verify-notes').value = app.catatanPanitia || '';
 
+  renderVerifyOnlineBerkas(app);
   openModal('verify-modal');
 }
 
@@ -493,7 +504,8 @@ async function saveOfflineApplicant(e) {
         jurusan2: j2,
         namaOrtu: document.getElementById('off-ortu').value.trim(),
         noWa: document.getElementById('off-wa').value.trim(),
-        alamat: document.getElementById('off-alamat').value.trim()
+        alamat: document.getElementById('off-alamat').value.trim(),
+        metode: 'Offline'
       }
     });
 

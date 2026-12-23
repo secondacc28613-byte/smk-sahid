@@ -7,6 +7,12 @@ let appState = {
   applicants: [],
   currentStep: 1,
   uploadedPhotoDataUrl: '',
+  uploadedDocuments: {
+    akta: null,
+    kk: null,
+    rapor: null,
+    skl: null
+  },
   activeApplicantForPrint: null,
   serverConnected: false,
   adminLoadedFromServer: false
@@ -46,6 +52,23 @@ function guessMajorFacilities(code, name) {
   if (key.includes('wisata') || key.includes('ulw')) return 'Lab Simulasi Travel Bureau, Sistem Reservasi Tiket Terkomputerisasi, Ruang Praktik MICE.';
   if (key.includes('desain') || key.includes('dkv')) return 'Lab Komputer Grafis Spesifikasi Tinggi, Studio Fotografi & Videografi, Perangkat Audio-Visual.';
   return 'Laboratorium Praktik Standar Industri & Ruang Simulasi Kerja.';
+}
+
+/**
+ * Menormalkan metadata berkas Drive yang dapat berupa objek atau string JSON.
+ */
+function normalizeBerkasOnline(val) {
+  if (!val) return {};
+  if (typeof val === 'object' && !Array.isArray(val)) return val;
+  if (typeof val === 'string') {
+    try {
+      const parsed = JSON.parse(val);
+      return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+    } catch (err) {
+      return {};
+    }
+  }
+  return {};
 }
 
 /**
@@ -144,6 +167,7 @@ function normalizeServerRecord(r) {
     jalur: String(r.jalur || 'Jalur Reguler').trim(),
     metode: String(r.metode || '').trim(),
     foto: String(r.foto || '').trim(),
+    berkasOnline: normalizeBerkasOnline(r.berkasOnline),
     jurusan1: String(r.jurusan1 || '').trim(),
     jurusan2: String(r.jurusan2 || '').trim(),
     namaAyah,

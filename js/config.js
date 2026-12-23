@@ -19,11 +19,15 @@ const STORAGE_KEYS = {
 const ADMIN_IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 menit idle auto-logout
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOCKOUT_DURATION_MS = 5 * 60 * 1000; // Kunci 5 menit setelah 5x gagal
+const ADMIN_POLL_INTERVAL_MS = 20 * 1000; // Auto-refresh data admin
+const MAX_BERKAS_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_BERKAS_TOTAL_BYTES = 10 * 1024 * 1024;
 
 // Sesi admin disimpan HANYA di memori (hilang otomatis saat halaman di-refresh)
 let adminSessionAuth = null;
 let adminIdleTimer = null;
 let lastActivityTouch = 0;
+let adminDataFingerprint = '';
 
 const DEFAULT_SETTINGS = {
   tahunPelajaran: '2027/2028',

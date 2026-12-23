@@ -1,6 +1,61 @@
 // ---------------------------------------------------------
 // 7. ADMINISTRATOR AUTHENTICATION & DASHBOARD (GOOGLE SHEETS)
 // ---------------------------------------------------------
+let adminPollTimer = null;
+let adminPollBusy = false;
+
+function startAdminPolling() {
+  stopAdminPolling();
+  if (!adminSessionAuth) return;
+  adminPollTimer = setInterval(pollAdminData, ADMIN_POLL_INTERVAL_MS);
+}
+
+function stopAdminPolling() {
+  if (adminPollTimer) {
+    clearInterval(adminPollTimer);
+    adminPollTimer = null;
+  }
+  adminPollBusy = false;
+}
+
+async function pollAdminData() {
+  if (adminPollBusy || !adminSessionAuth) return;
+  if (document.hidden) return;
+
+  const adminView = document.getElementById('view-admin');
+  if (!adminView || adminView.classList.contains('hidden')) return;
+
+  const auth = getAdminSessionAuth();
+  if (!auth) {
+    stopAdminPolling();
+    return;
+  }
+
+  adminPollBusy = true;
+  try {
+    const res = await apiPost({
+      action: 'admin_poll',
+      username: auth.username,
+      password: auth.password
+    });
+
+    if (res && res.success && res.fingerprint && res.fingerprint !== adminDataFingerprint) {
+      const refreshed = await refreshAdminFromServer(false);
+      if (refreshed) {
+        showToast('Data pendaftar terbaru berhasil dimuat otomatis dari Google Sheets.', 'info');
+      }
+    }
+  } catch (err) {
+    // Polling bersifat best-effort; kesalahan jaringan tidak boleh mengganggu admin.
+  } finally {
+    adminPollBusy = false;
+  }
+}
+
+document.addEventListener('visibilitychange', function() {
+  if (!document.hidden) pollAdminData();
+});
+
 function getAdminSessionAuth() {
   if (!adminSessionAuth || !adminSessionAuth.username || !adminSessionAuth.password) {
     return null;
@@ -175,6 +230,7 @@ async function handleAdminLogin(e) {
       : [];
     appState.adminLoadedFromServer = true;
     appState.serverConnected = true;
+    adminDataFingerprint = res.fingerprint || '';
 
     applyServerSettingsAndMajors(res.settings, res.jurusan);
     saveStateToStorage();
@@ -184,7 +240,8 @@ async function handleAdminLogin(e) {
     document.getElementById('login-username').value = '';
     document.getElementById('login-password').value = '';
     updateAdminNavButton();
-    showToast(`Selamat datang, ${userInput}! Sesi aktif (auto-logout saat refresh / 15 menit idle).`, 'success');
+    startAdminPolling();
+    showToast(`Selamat datang, ${userInput}! Sesi aktif (auto-logout saat refresh / 15 menit idle). Data akan diperbarui otomatis.`, 'success');
     navigateTo('admin');
   } catch (err) {
     console.error('Admin login error:', err);
@@ -199,7 +256,7 @@ async function handleAdminLogin(e) {
 
 async function refreshAdminFromServer(showNotify = false) {
   const auth = getAdminSessionAuth();
-  if (!auth) return;
+  if (!auth) return false;
 
   try {
     const res = await apiPost({
@@ -213,6 +270,7 @@ async function refreshAdminFromServer(showNotify = false) {
         ? res.pendaftar.map(normalizeServerRecord)
         : [];
       appState.adminLoadedFromServer = true;
+      adminDataFingerprint = res.fingerprint || adminDataFingerprint;
       applyServerSettingsAndMajors(res.settings, res.jurusan);
       saveStateToStorage();
       renderAllPublicViews();
@@ -221,25 +279,29 @@ async function refreshAdminFromServer(showNotify = false) {
       if (showNotify) {
         showToast('Data terbaru berhasil dimuat dari Google Sheets.', 'success');
       }
+      return true;
     }
   } catch (err) {
     if (showNotify) {
       showToast('Gagal menyegarkan data dari Google Sheets.', 'error');
     }
   }
+  return false;
 }
 
 function adminLogout(reasonMessage = 'Anda telah keluar dari Panel Administrator.') {
+  stopAdminPolling();
   adminSessionAuth = null;
   if (adminIdleTimer) {
     clearTimeout(adminIdleTimer);
     adminIdleTimer = null;
   }
+  adminDataFingerprint = '';
   appState.applicants = [];
   appState.adminLoadedFromServer = false;
   document.getElementById('admin-logged-username').textContent = '-';
   updateAdminNavButton();
-  showToast(reasonMessage, 'info');
+  // Notifikasi keluar sengaja tidak ditampilkan (animasi tidak perlu saat keluar halaman admin).
   navigateTo('beranda');
 }
 
