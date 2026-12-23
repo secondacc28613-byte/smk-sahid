@@ -451,10 +451,6 @@ async function saveOfflineApplicant(e) {
   }
 }
 
-/**
- * Menghitung lebar kolom otomatis untuk sheet Excel berdasarkan panjang teks maksimum tiap kolom.
- */
-function computeSheetColWidths(aoa, minWidth = 10, maxWidth = 42) {
 // ---------------------------------------------------------
 // 8. ADMIN TAB 3: PENGATURAN KONTEN & JADWAL
 // ---------------------------------------------------------

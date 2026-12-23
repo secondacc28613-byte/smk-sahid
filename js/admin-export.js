@@ -1,3 +1,7 @@
+/**
+ * Menghitung lebar kolom otomatis untuk sheet Excel berdasarkan panjang teks maksimum tiap kolom.
+ */
+function computeSheetColWidths(aoa, minWidth = 10, maxWidth = 42) {
   if (!aoa || aoa.length === 0) return [];
   const colCount = aoa[0].length;
   const widths = new Array(colCount).fill(minWidth);
