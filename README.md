@@ -3,8 +3,19 @@
 Sistem Penerimaan Murid Baru (SPMB) Online SMK Sahid Jakarta berbasis web statis (`index.html` + `app.js`) yang terhubung secara real-time ke **Google Sheets** melalui **Google Apps Script Web App**.
 
 ## Struktur Berkas
-- `index.html` — Antarmuka lengkap portal SPMB (Beranda dengan kuota kursi real-time, Informasi & Jadwal, 4 Program Keahlian, Formulir Pendaftaran 5 Tahap dengan auto-save draf, Cek Status & Cetak Kartu Bukti ber-QR Code, serta Panel Administrator 5 Tab).
-- `app.js` — Mesin aplikasi JavaScript yang mengelola validasi 5 tahap, auto-save draf, generator QR asli (library `qrcode-generator`), serta komunikasi API (`GET` & `POST` anti-CORS) dengan Google Apps Script.
+- `index.html` — Antarmuka lengkap portal SPMB (Beranda kuota real-time, Informasi & Jadwal, Konsentrasi Keahlian, Formulir Pendaftaran 5 Tahap responsif + upload pas foto, Cek Status & Kartu Bukti QR, serta Panel Administrator berbasis Sidebar).
+- `css/styles.css` — Gaya kustom, scrollbar, dan aturan cetak (`@media print`) untuk Kartu Bukti Pendaftaran.
+- `js/` — Modul JavaScript terstruktur:
+  - `config.js` — Konfigurasi `API_URL`, storage keys, dan data fallback awal.
+  - `api.js` — Klien API Google Apps Script (`GET` & `POST`), normalisasi data, dan sinkronisasi state.
+  - `utils.js` — Utilitas UI (toast, modal konfirmasi, sanitasi HTML).
+  - `public-views.js` — Navigasi halaman dan render tampilan publik.
+  - `registration.js` — Wizard formulir 5 tahap, kompresi/upload pas foto, auto-save draf, dan submit pendaftaran.
+  - `status-card.js` — Pencarian status pendaftar, generator QR (`qrcode-generator`), dan unduh ringkasan `.TXT`.
+  - `admin-auth.js` — Autentikasi admin in-memory, auto-logout saat refresh / 15 menit idle, dan proteksi brute-force.
+  - `admin-dashboard.js` — Sidebar navigasi admin, statistik, verifikasi berkas, pendaftar offline, pengaturan, jurusan, dan keamanan/backup.
+  - `admin-export.js` — Ekspor data pendaftar ke Excel (`.XLSX`), PDF (`.PDF`), Cetak Laporan, dan `.CSV`.
+  - `main.js` — Inisialisasi aplikasi saat `DOMContentLoaded`.
 - `apps-script/Code.gs` — Backend Google Apps Script (sumber kebenaran untuk validasi server, autentikasi admin, dan penulisan ke Google Sheets). **Salin file ini ke editor Apps Script yang terhubung ke spreadsheet.**
 - `apps-script/test/code.test.js` — Uji logika backend memakai spreadsheet tiruan (tanpa akun Google). Jalankan dengan `node apps-script/test/code.test.js`.
 - `assets/` — Logo dan poster resmi.

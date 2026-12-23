@@ -44,61 +44,7 @@
     };
   </script>
 
-  <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100vh;
-      overflow-x: hidden;
-      font-family: 'Inter', sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
-    }
-    h1, h2, h3, h4, .font-display {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-    }
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #f1f5f9;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #94a3b8;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #082b61;
-    }
-
-    /* Aturan Cetak (Print) Khusus Kartu Bukti Pendaftaran */
-    @media print {
-      body * {
-        visibility: hidden !important;
-      }
-      #printable-card, #printable-card * {
-        visibility: visible !important;
-      }
-      #printable-card {
-        position: fixed !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        margin: 0 !important;
-        padding: 16px !important;
-        box-shadow: none !important;
-        border: 2px solid #082b61 !important;
-        background: #ffffff !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sahid-gold selection:text-sahid-dark">
 
@@ -975,55 +921,122 @@
     </section>
 
     <!-- =========================================================
-         VIEW 6: PANEL ADMINISTRATOR PANITIA SPMB
+         VIEW 6: PANEL ADMINISTRATOR PANITIA SPMB (SIDEBAR LAYOUT)
     ========================================================= -->
-    <section id="view-admin" class="view-section hidden py-8 sm:py-10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <!-- Admin Top Bar -->
-        <div class="bg-sahid-dark text-white rounded-2xl p-5 sm:p-6 border-b-4 border-sahid-gold flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-xl bg-sahid-gold text-sahid-dark flex items-center justify-center text-xl font-extrabold shrink-0">
-              <i class="fa-solid fa-user-shield"></i>
-            </div>
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-sahid-gold">Dashboard Panitia SPMB</span>
-              <h1 class="text-xl sm:text-2xl font-extrabold">Panel Administrator SMK Sahid Jakarta</h1>
-              <p class="text-xs text-blue-200">Login sebagai: <strong id="admin-logged-username" class="text-white">-</strong> <span class="text-blue-300/80">• Sesi otomatis berakhir saat refresh / 15 menit idle</span></p>
-            </div>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="navigateTo('beranda')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition">
-              <i class="fa-solid fa-globe mr-1.5"></i>Lihat Website Publik
-            </button>
-            <button type="button" onclick="adminLogout()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition">
-              <i class="fa-solid fa-right-from-bracket mr-1.5"></i>Keluar Admin
-            </button>
-          </div>
-        </div>
+    <section id="view-admin" class="view-section hidden min-h-screen bg-slate-100">
+      <!-- Backdrop Mobile Drawer -->
+      <div id="admin-sidebar-backdrop" onclick="toggleAdminSidebar(false)" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm hidden lg:hidden"></div>
 
-        <!-- Admin 5 Tabs Navigation -->
-        <div class="bg-white rounded-2xl p-2 border border-slate-200 shadow-sm flex flex-wrap gap-1.5">
-          <button type="button" onclick="switchAdminTab('ringkasan')" data-admintab="ringkasan" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
-            <i class="fa-solid fa-chart-line"></i>
-            <span>1. Ringkasan & Statistik</span>
-          </button>
-          <button type="button" onclick="switchAdminTab('pendaftar')" data-admintab="pendaftar" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
-            <i class="fa-solid fa-users"></i>
-            <span>2. Data Pendaftar & Verifikasi</span>
-          </button>
-          <button type="button" onclick="switchAdminTab('pengaturan')" data-admintab="pengaturan" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
-            <i class="fa-solid fa-sliders"></i>
-            <span>3. Pengaturan Konten & Jadwal</span>
-          </button>
-          <button type="button" onclick="switchAdminTab('jurusan-admin')" data-admintab="jurusan-admin" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
-            <i class="fa-solid fa-layer-group"></i>
-            <span>4. Manajemen Jurusan & Kuota</span>
-          </button>
-          <button type="button" onclick="switchAdminTab('keamanan')" data-admintab="keamanan" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
-            <i class="fa-solid fa-shield-halved"></i>
-            <span>5. Keamanan Akun & Backup</span>
-          </button>
-        </div>
+      <div class="flex min-h-screen">
+        <!-- SIDEBAR KIRI -->
+        <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-sahid-dark text-white flex flex-col border-r border-white/10 shadow-2xl transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen transition-transform duration-200 ease-out">
+          <!-- Brand Header -->
+          <div class="p-5 border-b border-white/10 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="assets/logo_smk_sahid.png" alt="Logo SMK Sahid Jakarta" class="w-10 h-10 object-contain drop-shadow shrink-0" />
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold uppercase tracking-widest text-sahid-gold">Admin Panel</div>
+                <div class="font-display font-extrabold text-sm truncate">SMK SAHID JAKARTA</div>
+              </div>
+            </div>
+            <button type="button" onclick="toggleAdminSidebar(false)" aria-label="Tutup Sidebar" class="lg:hidden p-1.5 rounded-lg text-blue-200 hover:bg-white/10 hover:text-white">
+              <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+          </div>
+
+          <!-- Profil Admin Aktif -->
+          <div class="px-4 py-3.5 border-b border-white/10 bg-sahid-navy/50">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-sahid-gold text-sahid-dark flex items-center justify-center font-extrabold shrink-0">
+                <i class="fa-solid fa-user-shield"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate" id="admin-logged-username">-</div>
+                <div class="text-[10px] text-blue-200">Auto-logout saat refresh / 15m idle</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Navigasi 5 Menu Admin -->
+          <nav class="flex-1 p-3.5 space-y-1.5 overflow-y-auto">
+            <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-blue-300/70">Menu Utama</div>
+            <button type="button" onclick="switchAdminTab('ringkasan')" data-admintab="ringkasan" class="admin-tab-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-3 text-left">
+              <i class="fa-solid fa-chart-line w-4 text-center"></i>
+              <span>Ringkasan &amp; Statistik</span>
+            </button>
+            <button type="button" onclick="switchAdminTab('pendaftar')" data-admintab="pendaftar" class="admin-tab-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-3 text-left">
+              <i class="fa-solid fa-users w-4 text-center"></i>
+              <span>Data Pendaftar</span>
+            </button>
+            <button type="button" onclick="switchAdminTab('pengaturan')" data-admintab="pengaturan" class="admin-tab-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-3 text-left">
+              <i class="fa-solid fa-sliders w-4 text-center"></i>
+              <span>Pengaturan &amp; Jadwal</span>
+            </button>
+            <button type="button" onclick="switchAdminTab('jurusan-admin')" data-admintab="jurusan-admin" class="admin-tab-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-3 text-left">
+              <i class="fa-solid fa-layer-group w-4 text-center"></i>
+              <span>Jurusan &amp; Kuota</span>
+            </button>
+            <button type="button" onclick="switchAdminTab('keamanan')" data-admintab="keamanan" class="admin-tab-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-3 text-left">
+              <i class="fa-solid fa-shield-halved w-4 text-center"></i>
+              <span>Keamanan &amp; Backup</span>
+            </button>
+          </nav>
+
+          <!-- Aksi Bawah Sidebar -->
+          <div class="p-3.5 border-t border-white/10 space-y-2 bg-sahid-dark">
+            <button type="button" onclick="refreshAdminFromServer(true)" class="w-full px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-blue-100 text-xs font-semibold transition flex items-center gap-2.5">
+              <i class="fa-solid fa-rotate w-4 text-center text-sahid-gold"></i>
+              <span>Segarkan Data Server</span>
+            </button>
+            <button type="button" onclick="navigateTo('beranda')" class="w-full px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold transition flex items-center gap-2.5">
+              <i class="fa-solid fa-globe w-4 text-center text-sky-300"></i>
+              <span>Lihat Website Publik</span>
+            </button>
+            <button type="button" onclick="adminLogout()" class="w-full px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition flex items-center gap-2.5">
+              <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
+              <span>Keluar Admin</span>
+            </button>
+          </div>
+        </aside>
+
+        <!-- AREA KONTEN UTAMA -->
+        <div class="flex-1 flex flex-col min-w-0">
+          <!-- Mobile/Tablet Top Bar -->
+          <div class="lg:hidden sticky top-0 z-30 bg-sahid-dark text-white px-4 py-3 flex items-center justify-between border-b-2 border-sahid-gold shadow-md">
+            <div class="flex items-center gap-3 min-w-0">
+              <button type="button" onclick="toggleAdminSidebar(true)" aria-label="Buka Menu Admin" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+                <i class="fa-solid fa-bars text-base"></i>
+              </button>
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-sahid-gold">Panel Admin</div>
+                <div id="admin-mobile-tab-title" class="text-sm font-extrabold truncate">Ringkasan &amp; Statistik</div>
+              </div>
+            </div>
+            <button type="button" onclick="adminLogout()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+              Keluar
+            </button>
+          </div>
+
+          <!-- Desktop Header Bar -->
+          <div class="hidden lg:flex bg-white border-b border-slate-200 px-8 py-4 items-center justify-between sticky top-0 z-20">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-sahid-navy">Dashboard Panitia SPMB</div>
+              <h1 id="admin-current-tab-title" class="text-xl font-extrabold text-sahid-dark">Ringkasan &amp; Statistik</h1>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button type="button" onclick="refreshAdminFromServer(true)" class="px-3.5 py-2 rounded-xl bg-sahid-panel hover:bg-sahid-border/40 border border-sahid-border text-sahid-navy text-xs font-bold transition flex items-center gap-2">
+                <i class="fa-solid fa-rotate"></i>
+                <span>Sync Server</span>
+              </button>
+              <button type="button" onclick="navigateTo('beranda')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-2">
+                <i class="fa-solid fa-globe"></i>
+                <span>Website Publik</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Konten Panel Admin -->
+          <div class="p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
 
         <!-- ADMIN TAB 1: RINGKASAN & STATISTIK -->
         <div id="admin-panel-ringkasan" class="admin-tab-panel space-y-6">
@@ -1274,7 +1287,9 @@
             </div>
           </div>
         </div>
-      </div>
+          </div><!-- /Konten Panel Admin -->
+        </div><!-- /Area Konten Utama -->
+      </div><!-- /Flex Admin Layout -->
     </section>
 
   </main>
@@ -1623,8 +1638,17 @@
   </div>
 
   <!-- =========================================================
-       JAVASCRIPT APPLICATION ENGINE (TERHUBUNG KE GOOGLE SHEETS)
+       JAVASCRIPT APPLICATION MODULES (TERHUBUNG KE GOOGLE SHEETS)
   ========================================================= -->
-  <script src="app.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/public-views.js"></script>
+  <script src="js/registration.js"></script>
+  <script src="js/status-card.js"></script>
+  <script src="js/admin-auth.js"></script>
+  <script src="js/admin-dashboard.js"></script>
+  <script src="js/admin-export.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
