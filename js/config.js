@@ -12,7 +12,8 @@ const STORAGE_KEYS = {
   SETTINGS: 'spmb_sahid_2027_settings',
   MAJORS: 'spmb_sahid_2027_majors',
   DRAFT: 'spmb_sahid_2027_draft',
-  LOGIN_GUARD: 'spmb_sahid_2027_login_guard'
+  LOGIN_GUARD: 'spmb_sahid_2027_login_guard',
+  ADMIN_SIDEBAR: 'spmb_sahid_2027_admin_sidebar_collapsed'
 };
 
 const ADMIN_IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 menit idle auto-logout

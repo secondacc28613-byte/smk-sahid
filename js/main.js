@@ -7,6 +7,7 @@ window.addEventListener('DOMContentLoaded', () => {
   loadDraft();
   updateStepperUI(1);
   updateAdminNavButton();
+  initAdminSidebar();
   navigateTo('beranda');
   syncWithGoogleSheets(true);
 

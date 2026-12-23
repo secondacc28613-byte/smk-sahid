@@ -6,16 +6,94 @@ const ADMIN_TAB_TITLES = {
   keamanan: 'Keamanan Akun & Backup'
 };
 
-function toggleAdminSidebar(forceState) {
+function isDesktopAdminViewport() {
+  return window.matchMedia('(min-width: 1024px)').matches;
+}
+
+function applyAdminSidebarState(collapsed, persist = true) {
+  const shell = document.getElementById('admin-shell');
+  const icon = document.getElementById('admin-sidebar-toggle-icon');
+  const toggleBtn = document.getElementById('admin-sidebar-toggle-desktop');
+  if (!shell) return;
+
+  shell.classList.toggle('sidebar-collapsed', collapsed);
+
+  if (icon) {
+    icon.className = collapsed ? 'fa-solid fa-bars' : 'fa-solid fa-angles-left';
+  }
+  if (toggleBtn) {
+    const label = collapsed ? 'Tampilkan sidebar' : 'Sembunyikan sidebar';
+    toggleBtn.setAttribute('aria-label', label);
+    toggleBtn.setAttribute('title', label);
+  }
+
+  if (persist) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.ADMIN_SIDEBAR, collapsed ? '1' : '0');
+    } catch (e) {
+      // abaikan bila localStorage tidak tersedia
+    }
+  }
+}
+
+/**
+ * Tombol desktop: sembunyikan/tampilkan sidebar. Sidebar tetap fixed,
+ * sehingga tidak ikut bergerak saat konten di-scroll.
+ */
+function toggleAdminSidebarCollapse(forceCollapse) {
+  const shell = document.getElementById('admin-shell');
+  if (!shell) return;
+
+  const collapsed = typeof forceCollapse === 'boolean'
+    ? forceCollapse
+    : !shell.classList.contains('sidebar-collapsed');
+  applyAdminSidebarState(collapsed);
+}
+
+/** Buka drawer sidebar pada layar kecil/menengah. */
+function openAdminSidebar() {
   const sidebar = document.getElementById('admin-sidebar');
   const backdrop = document.getElementById('admin-sidebar-backdrop');
-  if (!sidebar || !backdrop) return;
+  if (!sidebar) return;
 
-  const isCurrentlyClosed = sidebar.classList.contains('-translate-x-full');
-  const shouldOpen = typeof forceState === 'boolean' ? forceState : isCurrentlyClosed;
+  if (isDesktopAdminViewport()) {
+    toggleAdminSidebarCollapse(false);
+    return;
+  }
 
-  sidebar.classList.toggle('-translate-x-full', !shouldOpen);
-  backdrop.classList.toggle('hidden', !shouldOpen);
+  sidebar.classList.add('mobile-open');
+  if (backdrop) backdrop.classList.remove('hidden');
+}
+
+/** Tutup drawer sidebar pada layar kecil/menengah. */
+function closeAdminSidebar() {
+  const sidebar = document.getElementById('admin-sidebar');
+  const backdrop = document.getElementById('admin-sidebar-backdrop');
+  if (sidebar) sidebar.classList.remove('mobile-open');
+  if (backdrop) backdrop.classList.add('hidden');
+}
+
+function initAdminSidebar() {
+  let collapsed = false;
+  try {
+    collapsed = localStorage.getItem(STORAGE_KEYS.ADMIN_SIDEBAR) === '1';
+  } catch (e) {
+    collapsed = false;
+  }
+  applyAdminSidebarState(collapsed, false);
+
+  window.addEventListener('resize', () => {
+    if (isDesktopAdminViewport()) {
+      const sidebar = document.getElementById('admin-sidebar');
+      const backdrop = document.getElementById('admin-sidebar-backdrop');
+      if (sidebar) sidebar.classList.remove('mobile-open');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeAdminSidebar();
+  });
 }
 
 function switchAdminTab(tabName) {
@@ -41,7 +119,7 @@ function switchAdminTab(tabName) {
   if (titleEl) titleEl.textContent = titleText;
   if (mobileTitleEl) mobileTitleEl.textContent = titleText;
 
-  toggleAdminSidebar(false);
+  closeAdminSidebar();
 
   if (tabName === 'ringkasan') renderAdminSummary();
   if (tabName === 'pendaftar') renderAdminApplicantsTable();

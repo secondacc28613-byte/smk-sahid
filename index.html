@@ -925,11 +925,11 @@
     ========================================================= -->
     <section id="view-admin" class="view-section hidden min-h-screen bg-slate-100">
       <!-- Backdrop Mobile Drawer -->
-      <div id="admin-sidebar-backdrop" onclick="toggleAdminSidebar(false)" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm hidden lg:hidden"></div>
+      <div id="admin-sidebar-backdrop" onclick="closeAdminSidebar()" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm hidden lg:hidden"></div>
 
-      <div class="flex min-h-screen">
-        <!-- SIDEBAR KIRI -->
-        <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-sahid-dark text-white flex flex-col border-r border-white/10 shadow-2xl transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen transition-transform duration-200 ease-out">
+      <div id="admin-shell" class="admin-shell flex min-h-screen">
+        <!-- SIDEBAR KIRI (terkunci / fixed saat halaman di-scroll) -->
+        <aside id="admin-sidebar" class="admin-sidebar w-72 bg-sahid-dark text-white flex flex-col border-r border-white/10 shadow-2xl">
           <!-- Brand Header -->
           <div class="p-5 border-b border-white/10 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -939,7 +939,7 @@
                 <div class="font-display font-extrabold text-sm truncate">SMK SAHID JAKARTA</div>
               </div>
             </div>
-            <button type="button" onclick="toggleAdminSidebar(false)" aria-label="Tutup Sidebar" class="lg:hidden p-1.5 rounded-lg text-blue-200 hover:bg-white/10 hover:text-white">
+            <button type="button" onclick="closeAdminSidebar()" aria-label="Tutup Sidebar" class="lg:hidden p-1.5 rounded-lg text-blue-200 hover:bg-white/10 hover:text-white">
               <i class="fa-solid fa-xmark text-lg"></i>
             </button>
           </div>
@@ -1000,11 +1000,11 @@
         </aside>
 
         <!-- AREA KONTEN UTAMA -->
-        <div class="flex-1 flex flex-col min-w-0">
+        <div id="admin-main" class="admin-main flex-1 flex flex-col min-w-0">
           <!-- Mobile/Tablet Top Bar -->
           <div class="lg:hidden sticky top-0 z-30 bg-sahid-dark text-white px-4 py-3 flex items-center justify-between border-b-2 border-sahid-gold shadow-md">
             <div class="flex items-center gap-3 min-w-0">
-              <button type="button" onclick="toggleAdminSidebar(true)" aria-label="Buka Menu Admin" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+              <button type="button" onclick="openAdminSidebar()" aria-label="Buka Menu Admin" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white">
                 <i class="fa-solid fa-bars text-base"></i>
               </button>
               <div class="min-w-0">
@@ -1019,9 +1019,14 @@
 
           <!-- Desktop Header Bar -->
           <div class="hidden lg:flex bg-white border-b border-slate-200 px-8 py-4 items-center justify-between sticky top-0 z-20">
-            <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider text-sahid-navy">Dashboard Panitia SPMB</div>
-              <h1 id="admin-current-tab-title" class="text-xl font-extrabold text-sahid-dark">Ringkasan &amp; Statistik</h1>
+            <div class="flex items-center gap-3">
+              <button type="button" id="admin-sidebar-toggle-desktop" onclick="toggleAdminSidebarCollapse()" aria-label="Sembunyikan sidebar" title="Sembunyikan sidebar" class="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-sahid-panel text-sahid-navy transition shadow-sm">
+                <i id="admin-sidebar-toggle-icon" class="fa-solid fa-angles-left"></i>
+              </button>
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-sahid-navy">Dashboard Panitia SPMB</div>
+                <h1 id="admin-current-tab-title" class="text-xl font-extrabold text-sahid-dark">Ringkasan &amp; Statistik</h1>
+              </div>
             </div>
             <div class="flex items-center gap-2.5">
               <button type="button" onclick="refreshAdminFromServer(true)" class="px-3.5 py-2 rounded-xl bg-sahid-panel hover:bg-sahid-border/40 border border-sahid-border text-sahid-navy text-xs font-bold transition flex items-center gap-2">
