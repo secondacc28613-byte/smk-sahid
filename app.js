@@ -786,17 +786,17 @@ function updateStepperUI(step) {
     const label = btn.querySelector('.step-label');
 
     if (sNum < step) {
-      circle.className = 'step-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 bg-emerald-600 text-white';
+      circle.className = 'step-circle w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-extrabold text-sm sm:text-base mb-1.5 bg-[#d9b45a] text-[#092b55] shadow-sm transition';
       circle.innerHTML = '<i class="fa-solid fa-check"></i>';
-      label.className = 'step-label text-[11px] sm:text-xs font-bold text-emerald-700 leading-tight';
+      label.className = 'step-label text-[10px] sm:text-xs font-bold text-[#8a6a18] leading-tight';
     } else if (sNum === step) {
-      circle.className = 'step-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-extrabold text-xs sm:text-sm mb-1.5 bg-sahid-navy text-sahid-gold ring-4 ring-sahid-navy/15';
+      circle.className = 'step-circle w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-extrabold text-sm sm:text-base mb-1.5 bg-[#0758a5] text-white ring-4 ring-[#0758a5]/20 shadow-md transition';
       circle.textContent = sNum;
-      label.className = 'step-label text-[11px] sm:text-xs font-extrabold text-sahid-navy leading-tight';
+      label.className = 'step-label text-[10px] sm:text-xs font-extrabold text-[#0758a5] leading-tight';
     } else {
-      circle.className = 'step-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 bg-white border border-slate-300 text-slate-500';
+      circle.className = 'step-circle w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-sm sm:text-base mb-1.5 bg-[#d7e3f6] text-[#102750] transition';
       circle.textContent = sNum;
-      label.className = 'step-label text-[11px] sm:text-xs font-semibold text-slate-500 leading-tight';
+      label.className = 'step-label text-[10px] sm:text-xs font-semibold text-slate-500 leading-tight';
     }
   });
 

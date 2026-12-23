@@ -491,350 +491,401 @@
     </section>
 
     <!-- =========================================================
-         VIEW 4: DAFTAR ONLINE (5 LANGKAH + AUTO-SAVE)
+         VIEW 4: DAFTAR ONLINE (SPLIT POSTER + 5 LANGKAH + AUTO-SAVE)
     ========================================================= -->
-    <section id="view-daftar" class="view-section hidden py-10 sm:py-14">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Header Form -->
-        <div class="bg-sahid-navy text-white rounded-2xl p-6 sm:p-8 mb-6 border-b-4 border-sahid-gold flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider text-sahid-gold">Formulir Pendaftaran Resmi</span>
-            <h1 class="text-xl sm:text-2xl font-extrabold mt-1">SPMB Online TP <span class="js-tahun-pelajaran">2027/2028</span></h1>
-            <p class="text-xs sm:text-sm text-blue-100 mt-1">Isi data dengan lengkap dan benar sesuai dokumen kependudukan & rapor sekolah asal.</p>
-          </div>
-          <div class="flex items-center gap-2 text-xs bg-white/10 px-3.5 py-2 rounded-xl border border-white/15 shrink-0">
-            <i class="fa-solid fa-cloud-arrow-up text-sahid-gold"></i>
-            <span id="autosave-indicator">Draf tersimpan otomatis</span>
-          </div>
-        </div>
+    <section id="view-daftar" class="view-section hidden bg-gradient-to-br from-[#061d45] via-[#082b61] to-[#0b397a] pt-6 sm:pt-10">
+      <div class="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pb-10 sm:pb-14">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
 
-        <!-- Peringatan Jika Pendaftaran Ditutup oleh Admin -->
-        <div id="registration-closed-banner" class="hidden bg-rose-50 border-2 border-rose-200 rounded-2xl p-6 sm:p-8 text-center space-y-4">
-          <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-2xl">
-            <i class="fa-solid fa-lock"></i>
-          </div>
-          <h2 class="text-xl font-extrabold text-rose-900">Pendaftaran Online Sedang Ditutup</h2>
-          <p class="text-sm text-rose-700 max-w-lg mx-auto">Mohon maaf, portal pengisian formulir pendaftaran online saat ini sedang ditutup oleh Panitia SPMB SMK Sahid Jakarta. Silakan hubungi sekretariat untuk informasi lebih lanjut.</p>
-          <button type="button" onclick="navigateTo('cek-status')" class="px-5 py-2.5 rounded-xl bg-sahid-navy text-white text-sm font-bold">Cek Status Pendaftar Terdaftar</button>
-        </div>
+          <!-- Kolom Kiri: Poster Resmi & Info Ringkas (Sticky di Desktop) -->
+          <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+            <div class="rounded-3xl overflow-hidden border-2 border-[#b5d5ff]/60 shadow-[0_12px_40px_rgba(0,0,0,0.45)] bg-[#061d45]">
+              <img
+                src="assets/poster-spmb-sahid.jpg"
+                alt="Poster Aplikasi SPMB SMK Sahid Jakarta Tahun Pelajaran 2027/2028"
+                class="w-full h-auto max-h-[420px] sm:max-h-[500px] lg:max-h-none object-contain sm:object-cover lg:object-contain mx-auto block"
+              />
+            </div>
 
-        <!-- Wizard Container -->
-        <div id="registration-wizard-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <!-- Stepper Header -->
-          <div class="bg-sahid-panel border-b border-sahid-border p-4 sm:p-6">
-            <div class="grid grid-cols-5 gap-2">
-              <button type="button" onclick="goToStep(1)" class="step-indicator flex flex-col items-center text-center group" data-step="1">
-                <div class="step-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 transition">1</div>
-                <span class="step-label text-[11px] sm:text-xs font-semibold leading-tight">Jurusan</span>
-              </button>
-              <button type="button" onclick="goToStep(2)" class="step-indicator flex flex-col items-center text-center group" data-step="2">
-                <div class="step-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 transition">2</div>
-                <span class="step-label text-[11px] sm:text-xs font-semibold leading-tight">Biodata</span>
-              </button>
-              <button type="button" onclick="goToStep(3)" class="step-indicator flex flex-col items-center text-center group" data-step="3">
-                <div class="step-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 transition">3</div>
-                <span class="step-label text-[11px] sm:text-xs font-semibold leading-tight">Sekolah Asal</span>
-              </button>
-              <button type="button" onclick="goToStep(4)" class="step-indicator flex flex-col items-center text-center group" data-step="4">
-                <div class="step-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 transition">4</div>
-                <span class="step-label text-[11px] sm:text-xs font-semibold leading-tight">Orang Tua</span>
-              </button>
-              <button type="button" onclick="goToStep(5)" class="step-indicator flex flex-col items-center text-center group" data-step="5">
-                <div class="step-circle w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 transition">5</div>
-                <span class="step-label text-[11px] sm:text-xs font-semibold leading-tight">Konfirmasi</span>
-              </button>
+            <!-- Strip Info Cepat (Tampil di Tablet & Desktop) -->
+            <div class="hidden sm:grid grid-cols-3 gap-2.5 text-center">
+              <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3 text-white">
+                <i class="fa-solid fa-cloud-arrow-up text-sahid-gold text-base mb-1 block"></i>
+                <div class="text-[11px] font-bold leading-tight">Auto-Save Draf</div>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3 text-white">
+                <i class="fa-solid fa-camera text-sahid-gold text-base mb-1 block"></i>
+                <div class="text-[11px] font-bold leading-tight">Upload Pas Foto</div>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3 text-white">
+                <i class="fa-solid fa-qrcode text-sahid-gold text-base mb-1 block"></i>
+                <div class="text-[11px] font-bold leading-tight">Kartu Bukti QR</div>
+              </div>
             </div>
           </div>
 
-          <!-- Form Body -->
-          <form id="spmb-form" onsubmit="submitRegistration(event)" class="p-6 sm:p-8">
-
-            <!-- LANGKAH 1: JALUR & JURUSAN -->
-            <div id="form-step-1" class="form-step space-y-6">
-              <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
-                <div>
-                  <h2 class="text-lg font-extrabold text-sahid-dark">Langkah 1: Jalur Pendaftaran & Pilihan Jurusan</h2>
-                  <p class="text-xs text-slate-500">Pilih jalur pendaftaran dan dua pilihan kompetensi keahlian yang berbeda.</p>
-                </div>
-                <button type="button" onclick="resetDraftForm()" class="text-xs text-rose-600 hover:underline font-semibold">Reset Draf</button>
-              </div>
-
-              <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1.5">Jalur Pendaftaran <span class="text-rose-600">*</span></label>
-                <select id="f-jalur" name="jalur" onchange="saveDraft()" required class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none bg-white">
-                  <option value="Jalur Reguler">Jalur Reguler</option>
-                  <option value="Jalur SPMB Bersama">Jalur SPMB Bersama</option>
-                  <option value="Jalur Pindahan/Mutasi">Jalur Pindahan/Mutasi</option>
-                </select>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Pilihan Kompetensi Keahlian 1 (Utama) <span class="text-rose-600">*</span></label>
-                  <select id="f-jurusan1" name="jurusan1" onchange="updateMajorPreview(); saveDraft();" required class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none bg-white">
-                    <!-- Diisi oleh JS -->
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Pilihan Kompetensi Keahlian 2 (Cadangan) <span class="text-rose-600">*</span></label>
-                  <select id="f-jurusan2" name="jurusan2" onchange="updateMajorPreview(); saveDraft();" required class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none bg-white">
-                    <!-- Diisi oleh JS -->
-                  </select>
-                </div>
-              </div>
-
-              <!-- Info Dinamis Jurusan 1 -->
-              <div id="major-dynamic-info" class="bg-sahid-panel border border-sahid-border rounded-xl p-4 text-sm">
-                <!-- Diisi oleh JS -->
-              </div>
-
-              <div class="flex justify-end pt-4 border-t border-slate-100">
-                <button type="button" onclick="nextStep(1)" class="px-6 py-3 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white font-bold text-sm transition flex items-center gap-2">
-                  <span>Selanjutnya: Biodata Calon Murid</span>
-                  <i class="fa-solid fa-arrow-right"></i>
-                </button>
-              </div>
-            </div>
-
-            <!-- LANGKAH 2: BIODATA CALON MURID -->
-            <div id="form-step-2" class="form-step hidden space-y-5">
-              <div class="border-b border-slate-100 pb-3">
-                <h2 class="text-lg font-extrabold text-sahid-dark">Langkah 2: Biodata Calon Murid</h2>
-                <p class="text-xs text-slate-500">Pastikan NISN (10 digit) dan NIK (16 digit) sesuai Kartu Keluarga / Ijazah.</p>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="sm:col-span-2">
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Nama Lengkap (Sesuai Akta Kelahiran / Ijazah) <span class="text-rose-600">*</span></label>
-                  <input type="text" id="f-nama" name="nama" oninput="saveDraft()" placeholder="Contoh: Alya Putri Ramadhani" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">NISN (10 Digit Angka) <span class="text-rose-600">*</span></label>
-                  <input type="text" id="f-nisn" name="nisn" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,''); saveDraft();" placeholder="Contoh: 0091234567" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">NIK Calon Murid (16 Digit Angka) <span class="text-rose-600">*</span></label>
-                  <input type="text" id="f-nik" name="nik" maxlength="16" oninput="this.value=this.value.replace(/[^0-9]/g,''); saveDraft();" placeholder="Contoh: 3171012345670001" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Tempat Lahir <span class="text-rose-600">*</span></label>
-                  <input type="text" id="f-tempatLahir" name="tempatLahir" oninput="saveDraft()" placeholder="Contoh: Jakarta" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Tanggal Lahir <span class="text-rose-600">*</span></label>
-                  <input type="date" id="f-tanggalLahir" name="tanggalLahir" onchange="saveDraft()" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Jenis Kelamin <span class="text-rose-600">*</span></label>
-                  <select id="f-jenisKelamin" name="jenisKelamin" onchange="saveDraft()" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none bg-white">
-                    <option value="">-- Pilih Jenis Kelamin --</option>
-                    <option value="Laki-laki">Laki-laki</option>
-                    <option value="Perempuan">Perempuan</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Agama <span class="text-rose-600">*</span></label>
-                  <select id="f-agama" name="agama" onchange="saveDraft()" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none bg-white">
-                    <option value="Islam">Islam</option>
-                    <option value="Kristen Protestan">Kristen Protestan</option>
-                    <option value="Katolik">Katolik</option>
-                    <option value="Hindu">Hindu</option>
-                    <option value="Buddha">Buddha</option>
-                    <option value="Khonghucu">Khonghucu</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">No. WhatsApp Aktif Calon Murid <span class="text-rose-600">*</span></label>
-                  <input type="tel" id="f-waSiswa" name="waSiswa" oninput="this.value=this.value.replace(/[^0-9+]/g,''); saveDraft();" placeholder="Contoh: 081234567890" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Alamat Email Aktif <span class="text-rose-600">*</span></label>
-                  <input type="email" id="f-email" name="email" oninput="saveDraft()" placeholder="Contoh: alya.putri@email.com" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
-                </div>
-
-                <!-- Upload Pas Foto (Wajib untuk Pendaftaran Online) -->
-                <div class="sm:col-span-2 bg-sahid-panel/70 border border-sahid-border rounded-2xl p-4">
-                  <div class="flex flex-col sm:flex-row sm:items-center gap-4">
-                    <div id="f-foto-preview-box" class="w-24 h-32 rounded-xl bg-white border-2 border-dashed border-sahid-border flex flex-col items-center justify-center text-slate-400 overflow-hidden shrink-0 mx-auto sm:mx-0">
-                      <i class="fa-solid fa-user text-2xl mb-1"></i>
-                      <span class="text-[10px] font-semibold">Pas Foto</span>
-                    </div>
-                    <div class="flex-1 space-y-2">
-                      <div class="flex flex-wrap items-center gap-2">
-                        <label for="f-foto" class="block text-sm font-bold text-slate-700">
-                          Upload Pas Foto Calon Murid (3x4 / Formal) <span class="text-rose-600">*</span>
-                        </label>
-                        <span class="px-2 py-0.5 rounded-full bg-sahid-navy text-white text-[10px] font-bold">Metode Online</span>
-                      </div>
-                      <p class="text-xs text-slate-500">Format JPG, PNG, atau WEBP. Foto akan otomatis dikompresi agar ringan dan tampil pada Kartu Bukti Pendaftaran.</p>
-                      <div class="flex flex-wrap items-center gap-2 pt-1">
-                        <label for="f-foto" class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white text-xs font-bold transition">
-                          <i class="fa-solid fa-camera"></i>
-                          <span>Pilih / Ambil Foto</span>
-                        </label>
-                        <button type="button" id="btn-clear-foto" onclick="clearUploadedPhoto()" class="hidden px-3 py-2 rounded-xl border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 text-xs font-bold transition">
-                          Hapus Foto
-                        </button>
-                      </div>
-                      <input type="file" id="f-foto" accept="image/jpeg,image/png,image/webp" onchange="handlePhotoUpload(event)" class="hidden" />
-                    </div>
+          <!-- Kolom Kanan: Panel Formulir Pendaftaran SPMB -->
+          <div class="lg:col-span-7">
+            <div class="bg-[#f3f7ff] border-[3px] border-[#b5d5ff] rounded-3xl p-4 sm:p-6 lg:p-7 shadow-[0_0_28px_rgba(180,217,255,0.4)]">
+              <!-- Judul Panel & Indikator Auto-save -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-sahid-navy text-sahid-gold flex items-center justify-center shadow-sm shrink-0">
+                    <i class="fa-solid fa-clipboard-list text-lg"></i>
+                  </div>
+                  <div>
+                    <h1 class="font-display font-extrabold text-xl sm:text-2xl text-[#102750] leading-tight">Formulir Pendaftaran SPMB</h1>
+                    <p class="text-xs text-slate-600">TP <span class="js-tahun-pelajaran font-bold text-sahid-navy">2027/2028</span> • Metode Online (Upload Pas Foto)</p>
                   </div>
                 </div>
+                <div class="inline-flex items-center gap-2 text-xs font-semibold text-sahid-navy bg-white px-3.5 py-2 rounded-xl border border-[#b5d5ff] shadow-sm self-start sm:self-auto shrink-0">
+                  <i class="fa-solid fa-cloud-arrow-up text-[#0758a5]"></i>
+                  <span id="autosave-indicator">Draf tersimpan otomatis</span>
+                </div>
               </div>
 
-              <div class="flex justify-between pt-4 border-t border-slate-100">
-                <button type="button" onclick="goToStep(1)" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition">
-                  &larr; Sebelumnya
-                </button>
-                <button type="button" onclick="nextStep(2)" class="px-6 py-2.5 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white font-bold text-sm transition flex items-center gap-2">
-                  <span>Selanjutnya: Data Sekolah Asal</span>
-                  <i class="fa-solid fa-arrow-right"></i>
-                </button>
+              <!-- Peringatan Jika Pendaftaran Ditutup oleh Admin -->
+              <div id="registration-closed-banner" class="hidden bg-rose-50 border-2 border-rose-200 rounded-2xl p-6 sm:p-8 text-center space-y-4">
+                <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-2xl">
+                  <i class="fa-solid fa-lock"></i>
+                </div>
+                <h2 class="text-xl font-extrabold text-rose-900">Pendaftaran Online Sedang Ditutup</h2>
+                <p class="text-sm text-rose-700 max-w-lg mx-auto">Mohon maaf, portal pengisian formulir pendaftaran online saat ini sedang ditutup oleh Panitia SPMB SMK Sahid Jakarta. Silakan hubungi sekretariat untuk informasi lebih lanjut.</p>
+                <button type="button" onclick="navigateTo('cek-status')" class="px-5 py-2.5 rounded-xl bg-sahid-navy text-white text-sm font-bold">Cek Status Pendaftar Terdaftar</button>
+              </div>
+
+              <!-- Wizard Container -->
+              <div id="registration-wizard-card">
+                <!-- Stepper 5 Langkah -->
+                <div class="mb-5 px-1 sm:px-2">
+                  <div class="grid grid-cols-5 gap-1.5 sm:gap-3">
+                    <button type="button" onclick="goToStep(1)" class="step-indicator flex flex-col items-center text-center group focus:outline-none" data-step="1">
+                      <div class="step-circle w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-extrabold text-sm sm:text-base mb-1.5 transition">1</div>
+                      <span class="step-label text-[10px] sm:text-xs font-semibold leading-tight">Jurusan</span>
+                    </button>
+                    <button type="button" onclick="goToStep(2)" class="step-indicator flex flex-col items-center text-center group focus:outline-none" data-step="2">
+                      <div class="step-circle w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-extrabold text-sm sm:text-base mb-1.5 transition">2</div>
+                      <span class="step-label text-[10px] sm:text-xs font-semibold leading-tight">Biodata</span>
+                    </button>
+                    <button type="button" onclick="goToStep(3)" class="step-indicator flex flex-col items-center text-center group focus:outline-none" data-step="3">
+                      <div class="step-circle w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-extrabold text-sm sm:text-base mb-1.5 transition">3</div>
+                      <span class="step-label text-[10px] sm:text-xs font-semibold leading-tight">Asal Sekolah</span>
+                    </button>
+                    <button type="button" onclick="goToStep(4)" class="step-indicator flex flex-col items-center text-center group focus:outline-none" data-step="4">
+                      <div class="step-circle w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-extrabold text-sm sm:text-base mb-1.5 transition">4</div>
+                      <span class="step-label text-[10px] sm:text-xs font-semibold leading-tight">Orang Tua</span>
+                    </button>
+                    <button type="button" onclick="goToStep(5)" class="step-indicator flex flex-col items-center text-center group focus:outline-none" data-step="5">
+                      <div class="step-circle w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-extrabold text-sm sm:text-base mb-1.5 transition">5</div>
+                      <span class="step-label text-[10px] sm:text-xs font-semibold leading-tight">Konfirmasi</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Form Body -->
+                <form id="spmb-form" onsubmit="submitRegistration(event)" class="space-y-5">
+
+                  <!-- LANGKAH 1: JALUR & JURUSAN -->
+                  <div id="form-step-1" class="form-step space-y-5">
+                    <div class="bg-gradient-to-r from-[#06366f] to-[#3679bd] text-white px-4 py-3 rounded-xl flex items-center justify-between gap-3 shadow-sm">
+                      <div>
+                        <h2 class="text-sm sm:text-base font-extrabold leading-snug">Jalur Pendaftaran & Pilihan Jurusan</h2>
+                        <p class="text-[11px] sm:text-xs text-blue-100">Pilih jalur pendaftaran dan dua pilihan kompetensi keahlian yang berbeda.</p>
+                      </div>
+                      <button type="button" onclick="resetDraftForm()" class="text-[11px] bg-white/15 hover:bg-white/25 text-white px-2.5 py-1.5 rounded-lg font-semibold transition shrink-0">Reset Draf</button>
+                    </div>
+
+                    <div>
+                      <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Jalur Pendaftaran <span class="text-rose-600">*</span></label>
+                      <select id="f-jalur" name="jalur" onchange="saveDraft()" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-3 text-sm text-[#102750] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none bg-white">
+                        <option value="Jalur Reguler">Jalur Reguler</option>
+                        <option value="Jalur SPMB Bersama">Jalur SPMB Bersama</option>
+                        <option value="Jalur Pindahan/Mutasi">Jalur Pindahan/Mutasi</option>
+                      </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Pilihan Kompetensi Keahlian 1 (Utama) <span class="text-rose-600">*</span></label>
+                        <select id="f-jurusan1" name="jurusan1" onchange="updateMajorPreview(); saveDraft();" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-3 text-sm text-[#102750] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none bg-white">
+                          <!-- Diisi oleh JS -->
+                        </select>
+                      </div>
+
+                      <div>
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Pilihan Kompetensi Keahlian 2 (Cadangan) <span class="text-rose-600">*</span></label>
+                        <select id="f-jurusan2" name="jurusan2" onchange="updateMajorPreview(); saveDraft();" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-3 text-sm text-[#102750] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none bg-white">
+                          <!-- Diisi oleh JS -->
+                        </select>
+                      </div>
+                    </div>
+
+                    <!-- Info Dinamis Jurusan 1 -->
+                    <div id="major-dynamic-info" class="bg-white border border-[#b5d5ff] rounded-xl p-4 text-sm shadow-sm">
+                      <!-- Diisi oleh JS -->
+                    </div>
+
+                    <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-2">
+                      <button type="button" onclick="nextStep(1)" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#09356d] hover:bg-[#06244b] text-white border-2 border-[#e8bb50] font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm">
+                        <span>Selanjutnya: Biodata</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- LANGKAH 2: BIODATA CALON MURID -->
+                  <div id="form-step-2" class="form-step hidden space-y-5">
+                    <div class="bg-gradient-to-r from-[#06366f] to-[#3679bd] text-white px-4 py-3 rounded-xl shadow-sm">
+                      <h2 class="text-sm sm:text-base font-extrabold leading-snug">Data Diri Calon Murid</h2>
+                      <p class="text-[11px] sm:text-xs text-blue-100">Pastikan NISN (10 digit) dan NIK (16 digit) sesuai Kartu Keluarga / Ijazah.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div class="sm:col-span-2">
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Nama Lengkap (Sesuai Akta Kelahiran / Ijazah) <span class="text-rose-600">*</span></label>
+                        <input type="text" id="f-nama" name="nama" oninput="saveDraft()" placeholder="Contoh: Alya Putri Ramadhani" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] bg-white focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none" />
+                      </div>
+
+                      <div>
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">NISN (10 Digit Angka) <span class="text-rose-600">*</span></label>
+                        <input type="text" id="f-nisn" name="nisn" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,''); saveDraft();" placeholder="Contoh: 0091234567" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] bg-white focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none" />
+                      </div>
+
+                      <div>
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">NIK Calon Murid (16 Digit Angka) <span class="text-rose-600">*</span></label>
+                        <input type="text" id="f-nik" name="nik" maxlength="16" oninput="this.value=this.value.replace(/[^0-9]/g,''); saveDraft();" placeholder="Contoh: 3171012345670001" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] bg-white focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none" />
+                      </div>
+
+                      <div>
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Tempat Lahir <span class="text-rose-600">*</span></label>
+                        <input type="text" id="f-tempatLahir" name="tempatLahir" oninput="saveDraft()" placeholder="Contoh: Jakarta" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] bg-white focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none" />
+                      </div>
+
+                      <div>
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Tanggal Lahir <span class="text-rose-600">*</span></label>
+                        <input type="date" id="f-tanggalLahir" name="tanggalLahir" onchange="saveDraft()" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] bg-white focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none" />
+                      </div>
+
+                      <div>
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Jenis Kelamin <span class="text-rose-600">*</span></label>
+                        <select id="f-jenisKelamin" name="jenisKelamin" onchange="saveDraft()" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none bg-white">
+                          <option value="">-- Pilih Jenis Kelamin --</option>
+                          <option value="Laki-laki">Laki-laki</option>
+                          <option value="Perempuan">Perempuan</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Agama <span class="text-rose-600">*</span></label>
+                        <select id="f-agama" name="agama" onchange="saveDraft()" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none bg-white">
+                          <option value="Islam">Islam</option>
+                          <option value="Kristen Protestan">Kristen Protestan</option>
+                          <option value="Katolik">Katolik</option>
+                          <option value="Hindu">Hindu</option>
+                          <option value="Buddha">Buddha</option>
+                          <option value="Khonghucu">Khonghucu</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">No. WhatsApp Aktif Calon Murid <span class="text-rose-600">*</span></label>
+                        <input type="tel" id="f-waSiswa" name="waSiswa" oninput="this.value=this.value.replace(/[^0-9+]/g,''); saveDraft();" placeholder="Contoh: 081234567890" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] bg-white focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none" />
+                      </div>
+
+                      <div>
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Alamat Email Aktif <span class="text-rose-600">*</span></label>
+                        <input type="email" id="f-email" name="email" oninput="saveDraft()" placeholder="Contoh: alya.putri@email.com" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] bg-white focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none" />
+                      </div>
+
+                      <!-- Upload Pas Foto (Wajib untuk Pendaftaran Online) -->
+                      <div class="sm:col-span-2 bg-white border border-[#b5d5ff] rounded-2xl p-4 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                          <div id="f-foto-preview-box" class="w-24 h-32 rounded-xl bg-[#f3f7ff] border-2 border-dashed border-[#aabbd3] flex flex-col items-center justify-center text-slate-400 overflow-hidden shrink-0 mx-auto sm:mx-0">
+                            <i class="fa-solid fa-user text-2xl mb-1"></i>
+                            <span class="text-[10px] font-semibold">Pas Foto</span>
+                          </div>
+                          <div class="flex-1 space-y-2 text-center sm:text-left">
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                              <label for="f-foto" class="block text-sm font-bold text-[#102750]">
+                                Upload Pas Foto Calon Murid (3x4 / Formal) <span class="text-rose-600">*</span>
+                              </label>
+                              <span class="px-2 py-0.5 rounded-full bg-sahid-navy text-white text-[10px] font-bold">Metode Online</span>
+                            </div>
+                            <p class="text-xs text-slate-500">Format JPG, PNG, atau WEBP. Foto akan otomatis dikompresi agar ringan dan tampil pada Kartu Bukti Pendaftaran.</p>
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+                              <label for="f-foto" class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#09356d] hover:bg-[#06244b] text-white text-xs font-bold transition">
+                                <i class="fa-solid fa-camera"></i>
+                                <span>Pilih / Ambil Foto</span>
+                              </label>
+                              <button type="button" id="btn-clear-foto" onclick="clearUploadedPhoto()" class="hidden px-3 py-2 rounded-xl border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 text-xs font-bold transition">
+                                Hapus Foto
+                              </button>
+                            </div>
+                            <input type="file" id="f-foto" accept="image/jpeg,image/png,image/webp" onchange="handlePhotoUpload(event)" class="hidden" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="flex flex-col-reverse sm:flex-row justify-between sm:justify-end gap-2.5 pt-2">
+                      <button type="button" onclick="goToStep(1)" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#94a3b8]/40 hover:bg-[#94a3b8]/60 text-[#102750] font-bold text-sm transition">
+                        &larr; Sebelumnya
+                      </button>
+                      <button type="button" onclick="nextStep(2)" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#09356d] hover:bg-[#06244b] text-white border-2 border-[#e8bb50] font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm">
+                        <span>Selanjutnya: Asal Sekolah</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- LANGKAH 3: DATA ASAL SEKOLAH -->
+                  <div id="form-step-3" class="form-step hidden space-y-5">
+                    <div class="bg-gradient-to-r from-[#06366f] to-[#3679bd] text-white px-4 py-3 rounded-xl shadow-sm">
+                      <h2 class="text-sm sm:text-base font-extrabold leading-snug">Data Asal Sekolah (SMP / MTs Sederajat)</h2>
+                      <p class="text-[11px] sm:text-xs text-blue-100">Masukkan informasi sekolah asal dan rata-rata nilai rapor semester 1–5.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div class="sm:col-span-2">
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Nama Sekolah Asal (SMP / MTs) <span class="text-rose-600">*</span></label>
+                        <input type="text" id="f-asalSekolah" name="asalSekolah" oninput="saveDraft()" placeholder="Contoh: SMP Negeri 115 Jakarta" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] bg-white focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none" />
+                      </div>
+
+                      <div>
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">NPSN Sekolah Asal (8 Digit, Opsional)</label>
+                        <input type="text" id="f-npsn" name="npsn" maxlength="8" oninput="this.value=this.value.replace(/[^0-9]/g,''); saveDraft();" placeholder="Contoh: 20100234" class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] bg-white focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none" />
+                      </div>
+
+                      <div>
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Status Sekolah Asal <span class="text-rose-600">*</span></label>
+                        <select id="f-statusSekolah" name="statusSekolah" onchange="saveDraft()" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none bg-white">
+                          <option value="Negeri">Negeri</option>
+                          <option value="Swasta">Swasta</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Tahun Lulus <span class="text-rose-600">*</span></label>
+                        <select id="f-tahunLulus" name="tahunLulus" onchange="saveDraft()" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none bg-white">
+                          <option value="2027">2027</option>
+                          <option value="2026">2026</option>
+                          <option value="2025">2025</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Rata-rata Nilai Rapor (Sem. 1–5) <span class="text-rose-600">*</span></label>
+                        <input type="number" step="0.01" min="50" max="100" id="f-nilaiRapor" name="nilaiRapor" oninput="saveDraft()" placeholder="Contoh: 85.50" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] bg-white focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none" />
+                      </div>
+                    </div>
+
+                    <div class="flex flex-col-reverse sm:flex-row justify-between sm:justify-end gap-2.5 pt-2">
+                      <button type="button" onclick="goToStep(2)" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#94a3b8]/40 hover:bg-[#94a3b8]/60 text-[#102750] font-bold text-sm transition">
+                        &larr; Sebelumnya
+                      </button>
+                      <button type="button" onclick="nextStep(3)" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#09356d] hover:bg-[#06244b] text-white border-2 border-[#e8bb50] font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm">
+                        <span>Selanjutnya: Orang Tua</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- LANGKAH 4: DATA ORANG TUA & DOMISILI -->
+                  <div id="form-step-4" class="form-step hidden space-y-5">
+                    <div class="bg-gradient-to-r from-[#06366f] to-[#3679bd] text-white px-4 py-3 rounded-xl shadow-sm">
+                      <h2 class="text-sm sm:text-base font-extrabold leading-snug">Data Orang Tua / Wali & Domisili</h2>
+                      <p class="text-[11px] sm:text-xs text-blue-100">Informasi kontak orang tua/wali untuk koordinasi wawancara dan informasi kelulusan.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Nama Lengkap Ayah / Wali <span class="text-rose-600">*</span></label>
+                        <input type="text" id="f-namaAyah" name="namaAyah" oninput="saveDraft()" placeholder="Contoh: Budi Santoso" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] bg-white focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none" />
+                      </div>
+
+                      <div>
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Pekerjaan Ayah / Wali <span class="text-rose-600">*</span></label>
+                        <input type="text" id="f-pekerjaanAyah" name="pekerjaanAyah" oninput="saveDraft()" placeholder="Contoh: Karyawan Swasta / PNS / Wirausaha" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] bg-white focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none" />
+                      </div>
+
+                      <div>
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Nama Lengkap Ibu <span class="text-rose-600">*</span></label>
+                        <input type="text" id="f-namaIbu" name="namaIbu" oninput="saveDraft()" placeholder="Contoh: Siti Aminah" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] bg-white focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none" />
+                      </div>
+
+                      <div>
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Pekerjaan Ibu <span class="text-rose-600">*</span></label>
+                        <input type="text" id="f-pekerjaanIbu" name="pekerjaanIbu" oninput="saveDraft()" placeholder="Contoh: Ibu Rumah Tangga / Guru / Wirausaha" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] bg-white focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none" />
+                      </div>
+
+                      <div class="sm:col-span-2">
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Nomor WhatsApp Orang Tua / Wali Aktif <span class="text-rose-600">*</span></label>
+                        <input type="tel" id="f-waOrtu" name="waOrtu" oninput="this.value=this.value.replace(/[^0-9+]/g,''); saveDraft();" placeholder="Contoh: 081398765432" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] bg-white focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none" />
+                      </div>
+
+                      <div class="sm:col-span-2">
+                        <label class="block text-xs sm:text-sm font-bold text-[#102750] mb-1.5">Alamat Lengkap Domisili <span class="text-rose-600">*</span></label>
+                        <textarea id="f-alamat" name="alamat" rows="3" oninput="saveDraft()" placeholder="Nama Jalan, Nomor Rumah, RT/RW, Kelurahan, Kecamatan, Kota/Kabupaten" required class="w-full rounded-xl border border-[#aabbd3] px-4 py-2.5 text-sm text-[#102750] bg-white focus:border-[#0758a5] focus:ring-2 focus:ring-[#0758a5]/20 outline-none"></textarea>
+                      </div>
+                    </div>
+
+                    <div class="flex flex-col-reverse sm:flex-row justify-between sm:justify-end gap-2.5 pt-2">
+                      <button type="button" onclick="goToStep(3)" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#94a3b8]/40 hover:bg-[#94a3b8]/60 text-[#102750] font-bold text-sm transition">
+                        &larr; Sebelumnya
+                      </button>
+                      <button type="button" onclick="nextStep(4)" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#09356d] hover:bg-[#06244b] text-white border-2 border-[#e8bb50] font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm">
+                        <span>Selanjutnya: Konfirmasi</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- LANGKAH 5: RINGKASAN KONFIRMASI -->
+                  <div id="form-step-5" class="form-step hidden space-y-5">
+                    <div class="bg-gradient-to-r from-[#06366f] to-[#3679bd] text-white px-4 py-3 rounded-xl shadow-sm">
+                      <h2 class="text-sm sm:text-base font-extrabold leading-snug">Ringkasan Konfirmasi Pendaftaran</h2>
+                      <p class="text-[11px] sm:text-xs text-blue-100">Periksa kembali seluruh data sebelum dikirim ke sistem SPMB SMK Sahid Jakarta.</p>
+                    </div>
+
+                    <div id="summary-preview-box" class="bg-white border border-[#b5d5ff] rounded-2xl p-4 sm:p-5 space-y-4 text-sm shadow-sm">
+                      <!-- Diisi oleh JS -->
+                    </div>
+
+                    <label class="flex items-start gap-3 p-4 rounded-xl bg-amber-50 border border-amber-300 cursor-pointer">
+                      <input type="checkbox" id="f-persetujuan" required class="mt-1 w-4 h-4 rounded text-sahid-navy focus:ring-sahid-navy shrink-0" />
+                      <span class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        Saya menyatakan bahwa seluruh data yang diisikan pada formulir pendaftaran SPMB SMK Sahid Jakarta Tahun Pelajaran <span class="js-tahun-pelajaran font-bold">2027/2028</span> adalah benar dan dapat dipertanggungjawabkan. Apabila ditemukan ketidaksesuaian dokumen saat verifikasi, saya bersedia menerima keputusan panitia.
+                      </span>
+                    </label>
+
+                    <div class="flex flex-col-reverse sm:flex-row justify-between gap-2.5 pt-2">
+                      <button type="button" onclick="goToStep(4)" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#94a3b8]/40 hover:bg-[#94a3b8]/60 text-[#102750] font-bold text-sm transition">
+                        &larr; Perbaiki Data
+                      </button>
+                      <button type="submit" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-sahid-gold hover:bg-sahid-goldLight text-sahid-dark font-display font-extrabold text-sm sm:text-base shadow-lg border-2 border-[#d9b45a] transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Kirim Pendaftaran & Terbitkan Kartu Bukti</span>
+                      </button>
+                    </div>
+                  </div>
+
+                </form>
+              </div>
+
+              <!-- Catatan Bawah Panel -->
+              <div class="mt-5 pt-3 border-t border-[#b5d5ff]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] sm:text-xs text-[#52627a]">
+                <span><i class="fa-solid fa-shield-halved text-[#0758a5] mr-1"></i>Isian formulir tersimpan otomatis di perangkat Anda hingga pendaftaran dikirim ke server panitia.</span>
+                <button type="button" onclick="navigateTo('cek-status')" class="text-[#0758a5] hover:underline font-bold text-left sm:text-right shrink-0">Sudah daftar? Cek Status &rarr;</button>
               </div>
             </div>
+          </div>
 
-            <!-- LANGKAH 3: DATA ASAL SEKOLAH -->
-            <div id="form-step-3" class="form-step hidden space-y-5">
-              <div class="border-b border-slate-100 pb-3">
-                <h2 class="text-lg font-extrabold text-sahid-dark">Langkah 3: Data Asal Sekolah (SMP / MTs Sederajat)</h2>
-                <p class="text-xs text-slate-500">Masukkan informasi sekolah asal dan rata-rata nilai rapor semester 1–5.</p>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="sm:col-span-2">
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Nama Sekolah Asal (SMP / MTs) <span class="text-rose-600">*</span></label>
-                  <input type="text" id="f-asalSekolah" name="asalSekolah" oninput="saveDraft()" placeholder="Contoh: SMP Negeri 115 Jakarta" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">NPSN Sekolah Asal (8 Digit, Opsional)</label>
-                  <input type="text" id="f-npsn" name="npsn" maxlength="8" oninput="this.value=this.value.replace(/[^0-9]/g,''); saveDraft();" placeholder="Contoh: 20100234" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Status Sekolah Asal <span class="text-rose-600">*</span></label>
-                  <select id="f-statusSekolah" name="statusSekolah" onchange="saveDraft()" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none bg-white">
-                    <option value="Negeri">Negeri</option>
-                    <option value="Swasta">Swasta</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Tahun Lulus <span class="text-rose-600">*</span></label>
-                  <select id="f-tahunLulus" name="tahunLulus" onchange="saveDraft()" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none bg-white">
-                    <option value="2027">2027</option>
-                    <option value="2026">2026</option>
-                    <option value="2025">2025</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Rata-rata Nilai Rapor (Sem. 1–5) <span class="text-rose-600">*</span></label>
-                  <input type="number" step="0.01" min="50" max="100" id="f-nilaiRapor" name="nilaiRapor" oninput="saveDraft()" placeholder="Contoh: 85.50" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
-                </div>
-              </div>
-
-              <div class="flex justify-between pt-4 border-t border-slate-100">
-                <button type="button" onclick="goToStep(2)" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition">
-                  &larr; Sebelumnya
-                </button>
-                <button type="button" onclick="nextStep(3)" class="px-6 py-2.5 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white font-bold text-sm transition flex items-center gap-2">
-                  <span>Selanjutnya: Data Orang Tua</span>
-                  <i class="fa-solid fa-arrow-right"></i>
-                </button>
-              </div>
-            </div>
-
-            <!-- LANGKAH 4: DATA ORANG TUA & DOMISILI -->
-            <div id="form-step-4" class="form-step hidden space-y-5">
-              <div class="border-b border-slate-100 pb-3">
-                <h2 class="text-lg font-extrabold text-sahid-dark">Langkah 4: Data Orang Tua / Wali & Domisili</h2>
-                <p class="text-xs text-slate-500">Informasi kontak orang tua/wali untuk koordinasi wawancara dan informasi kelulusan.</p>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Nama Lengkap Ayah / Wali <span class="text-rose-600">*</span></label>
-                  <input type="text" id="f-namaAyah" name="namaAyah" oninput="saveDraft()" placeholder="Contoh: Budi Santoso" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Pekerjaan Ayah / Wali <span class="text-rose-600">*</span></label>
-                  <input type="text" id="f-pekerjaanAyah" name="pekerjaanAyah" oninput="saveDraft()" placeholder="Contoh: Karyawan Swasta / PNS / Wirausaha" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Nama Lengkap Ibu <span class="text-rose-600">*</span></label>
-                  <input type="text" id="f-namaIbu" name="namaIbu" oninput="saveDraft()" placeholder="Contoh: Siti Aminah" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Pekerjaan Ibu <span class="text-rose-600">*</span></label>
-                  <input type="text" id="f-pekerjaanIbu" name="pekerjaanIbu" oninput="saveDraft()" placeholder="Contoh: Ibu Rumah Tangga / Guru / Wirausaha" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
-                </div>
-
-                <div class="sm:col-span-2">
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Nomor WhatsApp Orang Tua / Wali Aktif <span class="text-rose-600">*</span></label>
-                  <input type="tel" id="f-waOrtu" name="waOrtu" oninput="this.value=this.value.replace(/[^0-9+]/g,''); saveDraft();" placeholder="Contoh: 081398765432" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none" />
-                </div>
-
-                <div class="sm:col-span-2">
-                  <label class="block text-sm font-bold text-slate-700 mb-1.5">Alamat Lengkap Domisili <span class="text-rose-600">*</span></label>
-                  <textarea id="f-alamat" name="alamat" rows="3" oninput="saveDraft()" placeholder="Nama Jalan, Nomor Rumah, RT/RW, Kelurahan, Kecamatan, Kota/Kabupaten" required class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-sahid-navy focus:ring-2 focus:ring-sahid-navy/20 outline-none"></textarea>
-                </div>
-              </div>
-
-              <div class="flex justify-between pt-4 border-t border-slate-100">
-                <button type="button" onclick="goToStep(3)" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition">
-                  &larr; Sebelumnya
-                </button>
-                <button type="button" onclick="nextStep(4)" class="px-6 py-2.5 rounded-xl bg-sahid-navy hover:bg-sahid-dark text-white font-bold text-sm transition flex items-center gap-2">
-                  <span>Selanjutnya: Ringkasan Data</span>
-                  <i class="fa-solid fa-arrow-right"></i>
-                </button>
-              </div>
-            </div>
-
-            <!-- LANGKAH 5: RINGKASAN KONFIRMASI -->
-            <div id="form-step-5" class="form-step hidden space-y-6">
-              <div class="border-b border-slate-100 pb-3">
-                <h2 class="text-lg font-extrabold text-sahid-dark">Langkah 5: Ringkasan Konfirmasi Pendaftaran</h2>
-                <p class="text-xs text-slate-500">Periksa kembali seluruh data sebelum dikirim ke sistem SPMB SMK Sahid Jakarta.</p>
-              </div>
-
-              <div id="summary-preview-box" class="bg-sahid-panel border border-sahid-border rounded-2xl p-5 space-y-4 text-sm">
-                <!-- Diisi oleh JS -->
-              </div>
-
-              <label class="flex items-start gap-3 p-4 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
-                <input type="checkbox" id="f-persetujuan" required class="mt-1 w-4 h-4 rounded text-sahid-navy focus:ring-sahid-navy" />
-                <span class="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                  Saya menyatakan bahwa seluruh data yang diisikan pada formulir pendaftaran SPMB SMK Sahid Jakarta Tahun Pelajaran <span class="js-tahun-pelajaran font-bold">2027/2028</span> adalah benar dan dapat dipertanggungjawabkan. Apabila ditemukan ketidaksesuaian dokumen saat verifikasi, saya bersedia menerima keputusan panitia.
-                </span>
-              </label>
-
-              <div class="flex flex-col sm:flex-row justify-between gap-3 pt-4 border-t border-slate-100">
-                <button type="button" onclick="goToStep(4)" class="px-5 py-3 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition">
-                  &larr; Perbaiki Data
-                </button>
-                <button type="submit" class="px-7 py-3.5 rounded-xl bg-sahid-gold hover:bg-sahid-goldLight text-sahid-dark font-display font-extrabold text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2">
-                  <i class="fa-solid fa-paper-plane"></i>
-                  <span>Kirim Pendaftaran & Terbitkan Kartu Bukti</span>
-                </button>
-              </div>
-            </div>
-
-          </form>
         </div>
+      </div>
+
+      <!-- Pita Tagline Emas -->
+      <div class="bg-[#f3ca68] text-[#092b55] text-center py-3 px-4 font-display font-extrabold text-xs sm:text-sm tracking-wide">
+        Unggul &bull; Berkarakter &bull; Profesional &bull; Berdaya Saing Global &bull; Berorientasi Dunia Kerja
       </div>
     </section>
 
